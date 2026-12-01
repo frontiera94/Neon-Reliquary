@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useCharacterStore } from '../store/useCharacterStore'
 import { useSessionStore } from '../store/useSessionStore'
 import { useBattlemapStore, getCachedMapImage } from '../store/useBattlemapStore'
 import { useSyncRoster } from '../lib/useSyncRoster'
 import { BattlemapViewport } from '../components/map/BattlemapViewport'
 import { FacingCompassDial } from '../components/map/FacingCompassDial'
+import { LanguageFlagSwitcher } from '../components/layout/LanguageFlagButton'
 import { useTranslation } from '../i18n'
 import type { FacingDirectionDeg } from '../types/map'
 
@@ -79,6 +81,13 @@ export function PlayerMapPage() {
             {t('battlemap.noActiveMapTitle')}
           </h1>
           <p className="text-sm text-tertiary max-w-md">{t('battlemap.noActiveMapHint')}</p>
+          <Link
+            to="/master-map"
+            className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary/15 border border-primary/40 text-primary hover:bg-primary/25 font-label text-xs font-bold uppercase tracking-wider transition-all"
+          >
+            <span className="material-symbols-outlined text-sm">tune</span>
+            <span>{t('battlemap.openMasterConsole')}</span>
+          </Link>
         </div>
       </div>
     )
@@ -118,6 +127,7 @@ export function PlayerMapPage() {
         </div>
 
         <div className="flex items-center gap-2">
+          <LanguageFlagSwitcher variant="pill" />
           <button
             type="button"
             data-testid="toggle-ping-mode"

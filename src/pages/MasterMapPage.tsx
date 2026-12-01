@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { nanoid } from 'nanoid'
 import { useCharacterStore } from '../store/useCharacterStore'
 import { useBattlemapStore, getCachedMapImage } from '../store/useBattlemapStore'
@@ -79,6 +80,16 @@ export function MasterMapPage() {
     void fetchLibrary()
   }, [fetchLibrary])
 
+
+  useEffect(() => {
+    if (masterMap || library.length === 0) return
+    const target = library.find((m) => m.isActive) ?? library[0]
+    if (target) {
+      void loadMasterMap(target.id)
+    }
+  }, [masterMap, library, loadMasterMap])
+
+
   useEffect(() => {
     if (!masterMap?.isActive) return
     const timer = setInterval(() => {
@@ -96,7 +107,7 @@ export function MasterMapPage() {
 
   const handleCreateMap = async (e: React.FormEvent) => {
     e.preventDefault()
-    const title = newMapName.trim() || 'Dungeon Livello 1'
+    const title = newMapName.trim() || t('battlemap.defaultMapName')
     const created = await createMap({
       name: title,
       setActive: library.length === 0,
@@ -114,7 +125,7 @@ export function MasterMapPage() {
 
     const prepared = await prepareMapImageFile(file)
     if (!masterMap) {
-      const baseName = file.name.replace(/\.[^.]+$/, '') || 'Mappa Caricata'
+      const baseName = file.name.replace(/\.[^.]+$/, '') || t('battlemap.uploadedMapName')
       await createMap({
         name: baseName,
         imageData: prepared.dataUrl,
@@ -244,7 +255,7 @@ export function MasterMapPage() {
     e.preventDefault()
     if (!masterMap) return
     const count = masterMap.tokens.filter((tok) => tok.type === 'enemy').length + 1
-    const cleanName = enemyName.trim() || `Nemico ${count}`
+    const cleanName = enemyName.trim() || t('battlemap.defaultEnemyName', { count })
     const maxCol = Math.max(0, masterMap.grid.cols - enemySize)
     const maxRow = Math.max(0, masterMap.grid.rows - enemySize)
     const spawnCol = Math.min(maxCol, Math.floor(masterMap.grid.cols / 2))
@@ -381,8 +392,15 @@ export function MasterMapPage() {
       {/* Top Master Console Header */}
       <header className="sticky top-0 z-40 px-4 md:px-6 py-3 bg-surface-container/90 backdrop-blur-xl border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
+          <Link
+            to="/characters"
+            className="px-2.5 py-1 rounded-lg bg-white/[0.05] border border-white/10 hover:border-primary/40 text-tertiary hover:text-primary font-label text-xs uppercase tracking-wider transition-colors flex items-center gap-1"
+          >
+            <span className="material-symbols-outlined text-sm">arrow_back</span>
+            <span className="hidden sm:inline">{t('nav.status')}</span>
+          </Link>
           <span className="px-2.5 py-1 rounded-lg bg-secondary/15 border border-secondary/40 font-mono text-xs text-secondary font-bold uppercase">
-            GM CONSOLE
+            {t('battlemap.masterConsoleBadge')}
           </span>
           <h1 className="font-headline text-sm md:text-lg font-black uppercase tracking-wider text-primary">
             {t('battlemap.masterTitle')}
@@ -567,7 +585,7 @@ export function MasterMapPage() {
                         : 'bg-surface-container-high/50 text-tertiary border-white/5 hover:text-on-surface'
                     }`}
                   >
-                    {book.shortLabel}
+                    {t('battlemap.hvBookLabel', { id: book.id })}
                   </button>
                 )
               })}
@@ -598,8 +616,8 @@ export function MasterMapPage() {
                         {preset.name}
                       </div>
                       <div className="text-[10px] text-tertiary truncate">
-                        {preset.grid.cols}×{preset.grid.rows} · {preset.walls.length} muri ·{' '}
-                        {preset.enemies.length} nemici
+                        {preset.grid.cols}×{preset.grid.rows} · {t('battlemap.wallsCount', { count: preset.walls.length })} ·{' '}
+                        {t('battlemap.enemiesCount', { count: preset.enemies.length })}
                       </div>
                     </div>
                     <button
@@ -670,7 +688,7 @@ export function MasterMapPage() {
                           : 'bg-amber-500/15 border-amber-500/40 text-amber-300'
                       }`}
                     >
-                      <span>Porta #{idx + 1}</span>
+                      <span>{t('battlemap.doorNumber', { num: idx + 1 })}</span>
                       <span className="font-bold uppercase text-[10px]">
                         {d.open ? t('battlemap.doorOpen') : t('battlemap.doorClosed')}
                       </span>
@@ -761,7 +779,7 @@ export function MasterMapPage() {
                 add_photo_alternate
               </span>
               <p className="text-sm text-tertiary">
-                Crea una mappa nella libreria a sinistra o carica direttamente un&apos;immagine per iniziare.
+                {t('battlemap.emptyMasterHint')}
               </p>
             </div>
           )}
@@ -792,7 +810,7 @@ export function MasterMapPage() {
                       value={enemySize}
                       onChange={(e) => setEnemySize(Number(e.target.value) as TokenSizeCells)}
                       data-testid="enemy-size-select"
-                      aria-label="Taglia nemico"
+                      aria-label={t('battlemap.enemySizeAria')}
                       className="rounded-xl bg-black/40 border border-white/10 px-2 py-1.5 text-xs text-on-surface"
                     >
                       <option value={1}>{t('battlemap.sizeMedium')}</option>
@@ -807,7 +825,7 @@ export function MasterMapPage() {
                       value={enemyHp}
                       onChange={(e) => setEnemyHp(Math.max(1, Number(e.target.value) || 1))}
                       data-testid="enemy-hp-input"
-                      aria-label="PF massimi nemico"
+                      aria-label={t('battlemap.enemyHpAria')}
                       className="rounded-xl bg-black/40 border border-white/10 px-2.5 py-1.5 text-xs font-mono text-on-surface"
                     />
                   </div>
@@ -939,7 +957,7 @@ export function MasterMapPage() {
                                   : 'bg-black/30 border-white/10 text-tertiary'
                               }`}
                             >
-                              {tok.isHidden ? 'INV ON' : 'INV OFF'}
+                              {tok.isHidden ? t('battlemap.stealthOn') : t('battlemap.stealthOff')}
                             </button>
                           </div>
                         )}

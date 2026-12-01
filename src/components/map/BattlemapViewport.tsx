@@ -389,7 +389,7 @@ export function BattlemapViewport({
           type="button"
           onClick={() => setPan((p) => ({ ...p, x: p.x + 96 }))}
           className="px-1.5 py-0.5 hover:text-primary cursor-pointer"
-          aria-label="Pan Left"
+          aria-label={t('battlemap.panLeft')}
         >
           ◀
         </button>
@@ -397,7 +397,7 @@ export function BattlemapViewport({
           type="button"
           onClick={() => setPan((p) => ({ ...p, y: p.y + 96 }))}
           className="px-1.5 py-0.5 hover:text-primary cursor-pointer"
-          aria-label="Pan Up"
+          aria-label={t('battlemap.panUp')}
         >
           ▲
         </button>
@@ -405,7 +405,7 @@ export function BattlemapViewport({
           type="button"
           onClick={() => setPan((p) => ({ ...p, y: p.y - 96 }))}
           className="px-1.5 py-0.5 hover:text-primary cursor-pointer"
-          aria-label="Pan Down"
+          aria-label={t('battlemap.panDown')}
         >
           ▼
         </button>
@@ -413,7 +413,7 @@ export function BattlemapViewport({
           type="button"
           onClick={() => setPan((p) => ({ ...p, x: p.x - 96 }))}
           className="px-1.5 py-0.5 hover:text-primary cursor-pointer"
-          aria-label="Pan Right"
+          aria-label={t('battlemap.panRight')}
         >
           ▶
         </button>
@@ -435,7 +435,7 @@ export function BattlemapViewport({
             src={imageUrl}
             alt={map.name}
             draggable={false}
-            style={{ width: `${map.imageWidth}px`, height: `${map.imageHeight}px` }}
+            style={{ width: `${map.imageWidth || stageWidth}px`, height: `${map.imageHeight || stageHeight}px` }}
             className="absolute top-0 left-0 object-fill pointer-events-none select-none"
           />
         ) : (
