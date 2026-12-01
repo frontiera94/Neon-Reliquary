@@ -356,4 +356,32 @@ describe('/api/maps — Library CRUD, Player Permissions & Enemy Redaction', () 
     )
     expect(executedQueries.some((q) => q.includes('INSERT INTO tactical_maps'))).toBe(true)
   })
+
+  it('accepts safe static /maps/*.webp paths and rejects unsafe paths', async () => {
+    const validStatic = await invokeMaps({
+      method: 'POST',
+      body: {
+        role: 'master',
+        name: "Conceria di Louslik (Louslik's Tannery)",
+        imageData: '/maps/hells-vengeance/b1-tannery.webp',
+        imageWidth: 1350,
+        imageHeight: 1080,
+        setActive: true,
+      },
+    })
+    expect(validStatic.statusCode).toBe(201)
+    const created = validStatic.body.map as TacticalMapState
+    expect(created.imageData).toBe('/maps/hells-vengeance/b1-tannery.webp')
+    expect(created.imageHash).not.toBe('blank')
+
+    const unsafePath = await invokeMaps({
+      method: 'POST',
+      body: {
+        role: 'master',
+        name: 'Bad Path',
+        imageData: '/etc/passwd',
+      },
+    })
+    expect(unsafePath.statusCode).toBe(400)
+  })
 })

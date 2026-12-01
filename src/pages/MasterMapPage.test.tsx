@@ -159,4 +159,25 @@ describe('MasterMapPage (/master-map) — Library, Party Deploy, Enemies, Doors 
       expect(useBattlemapStore.getState().masterMap?.grid.visionRangeCells).toBe(10)
     })
   })
+
+  it("loads a Hell's Vengeance Book 2 preset map with walls and PF1e enemies from the GM catalog", async () => {
+    render(
+      <MemoryRouter initialEntries={['/master-map']}>
+        <MasterMapPage />
+      </MemoryRouter>
+    )
+
+    fireEvent.click(screen.getByTestId('hv-book-tab-2'))
+    fireEvent.click(screen.getByTestId('hv-load-hv-b2-valors-fastness-upper'))
+
+    await waitFor(() => {
+      const m = useBattlemapStore.getState().masterMap
+      expect(m?.name).toContain('Fortezza del Valore')
+      expect(m?.imageData).toBe('/maps/hells-vengeance/b2-valors-fastness-upper.webp')
+      expect(m?.walls.length).toBeGreaterThan(20)
+      expect(
+        m?.tokens.some((tok) => tok.type === 'enemy' && tok.name.includes('Oppian Nevilindor'))
+      ).toBe(true)
+    })
+  })
 })

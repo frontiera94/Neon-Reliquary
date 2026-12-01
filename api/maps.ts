@@ -83,8 +83,13 @@ function hashImageData(data: string): string {
   return createHash('sha256').update(data).digest('hex').slice(0, 16)
 }
 
+function isStaticMapPath(data: string): boolean {
+  return /^\/maps\/[a-zA-Z0-9/_-]+\.(webp|png|jpe?g)$/i.test(data)
+}
+
 function isValidImageDataUrl(data: string): boolean {
   if (data === '') return true
+  if (isStaticMapPath(data)) return true
   return /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(data)
 }
 
@@ -361,7 +366,7 @@ function recordToMapState(rec: StoredMapRecord, includeImage: boolean): Tactical
     updatedAt: rec.updatedAt,
   }
 
-  if (includeImage) {
+  if (includeImage || isStaticMapPath(rec.imageData)) {
     state.imageData = rec.imageData
   }
 

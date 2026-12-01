@@ -243,13 +243,28 @@ export default defineConfig({
         clientsClaim: true,
         cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2,pdf}'],
+        globIgnores: ['maps/**'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/pdfs\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/pdfs\//, /^\/maps\//],
         runtimeCaching: [
           {
             urlPattern: /^\/api\/.*/i,
             handler: 'NetworkOnly',
+          },
+          {
+            urlPattern: /^\/maps\/.*/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'tactical-battlemaps',
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+              expiration: {
+                maxEntries: 100,
+                maxAgeSeconds: 60 * 60 * 24 * 90,
+              },
+            },
           },
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
