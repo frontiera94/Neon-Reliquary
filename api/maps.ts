@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { neon } from '@neondatabase/serverless'
 import type { ApiRequest, ApiResponse, SqlTagFn } from './sessions'
 import type {
+  EnemyHealthStatus,
   FacingDirectionDeg,
   GridConfig,
   MapFogState,
@@ -13,15 +14,438 @@ import type {
   TokenAccentColor,
   TokenSizeCells,
 } from '../src/types/map'
-import {
-  computePartyVisibility,
-  filterMapStateForPlayer,
-  isCellInBounds,
-  isTokenInBounds,
-  isValidFacingDeg,
-  parseCellKey,
-  validatePlayerTokenMove,
-} from '../src/lib/battlemap-engine'
+
+
+
+
+
+
+
+
+const FACING_DIRS: readonly FacingDirectionDeg[] = [0, 45, 90, 135, 180, 225, 270, 315]
+const ENGINE_EPS = 1e-7
+const INNER_CELL_SAMPLES: readonly [number, number][] = [
+  [0.24, 0.24],
+  [0.76, 0.24],
+  [0.24, 0.76],
+  [0.76, 0.76],
+]
+const STEP_DIRS: readonly [number, number][] = [
+  [0, -1],
+  [1, 0],
+  [0, 1],
+  [-1, 0],
+  [1, -1],
+  [1, 1],
+  [-1, 1],
+  [-1, -1],
+]
+
+function cellKey(col: number, row: number): string {
+  return `${col},${row}`
+}
+
+function parseCellKey(key: string): { col: number; row: number } | null {
+  const parts = key.split(',')
+  if (parts.length !== 2) return null
+  const col = Number(parts[0])
+  const row = Number(parts[1])
+  if (!Number.isInteger(col) || !Number.isInteger(row)) return null
+  return { col, row }
+}
+
+function isCellInBounds(col: number, row: number, cols: number, rows: number): boolean {
+  return Number.isInteger(col) && Number.isInteger(row) && col >= 0 && row >= 0 && col < cols && row < rows
+}
+
+function isTokenInBounds(
+  col: number,
+  row: number,
+  size: TokenSizeCells,
+  cols: number,
+  rows: number
+): boolean {
+  return (
+    Number.isInteger(col) &&
+    Number.isInteger(row) &&
+    col >= 0 &&
+    row >= 0 &&
+    col + size <= cols &&
+    row + size <= rows
+  )
+}
+
+function getTokenOccupiedCells(token: Pick<MapToken, 'col' | 'row' | 'size'>): { col: number; row: number }[] {
+  const cells: { col: number; row: number }[] = []
+  for (let dr = 0; dr < token.size; dr++) {
+    for (let dc = 0; dc < token.size; dc++) {
+      cells.push({ col: token.col + dc, row: token.row + dr })
+    }
+  }
+  return cells
+}
+
+function normalizeDeg(deg: number): number {
+  const mod = deg % 360
+  return mod < 0 ? mod + 360 : mod
+}
+
+function shortestAngleDiffDeg(a: number, b: number): number {
+  const diff = normalizeDeg(a - b)
+  return diff > 180 ? diff - 360 : diff
+}
+
+function isValidFacingDeg(value: unknown): value is FacingDirectionDeg {
+  return typeof value === 'number' && (FACING_DIRS as readonly number[]).includes(value)
+}
+
+function getBlockingSegments(walls: readonly MapWallSegment[]): MapWallSegment[] {
+  return walls.filter((w) => w.kind === 'wall' || !w.open)
+}
+
+function segmentsIntersectClosed(
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+  cx: number,
+  cy: number,
+  dx: number,
+  dy: number
+): boolean {
+  const rX = bx - ax
+  const rY = by - ay
+  const sX = dx - cx
+  const sY = dy - cy
+  const denom = rX * sY - rY * sX
+  const qpX = cx - ax
+  const qpY = cy - ay
+  const qpCrossR = qpX * rY - qpY * rX
+
+  if (Math.abs(denom) < 1e-9) {
+    if (Math.abs(qpCrossR) > 1e-7) return false
+    const rLenSq = rX * rX + rY * rY
+    if (rLenSq < 1e-12) return false
+    const t0 = (qpX * rX + qpY * rY) / rLenSq
+    const t1 = ((dx - ax) * rX + (dy - ay) * rY) / rLenSq
+    const minT = Math.min(t0, t1)
+    const maxT = Math.max(t0, t1)
+    return maxT >= -ENGINE_EPS && minT <= 1 + ENGINE_EPS
+  }
+
+  const t = (qpX * sY - qpY * sX) / denom
+  const u = (qpX * rY - qpY * rX) / denom
+  return t >= 1e-5 && t <= 1 + ENGINE_EPS && u >= -ENGINE_EPS && u <= 1 + ENGINE_EPS
+}
+
+function isSegmentBlocked(
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+  blockingWalls: readonly MapWallSegment[]
+): boolean {
+  for (const seg of blockingWalls) {
+    if (segmentsIntersectClosed(ax, ay, bx, by, seg.x1, seg.y1, seg.x2, seg.y2)) {
+      return true
+    }
+  }
+  return false
+}
+
+function computeTokenVisibleCells(
+  token: Pick<MapToken, 'col' | 'row' | 'size' | 'facingDeg'>,
+  grid: Pick<GridConfig, 'cols' | 'rows' | 'visionRangeCells' | 'coneAngleDeg'>,
+  walls: readonly MapWallSegment[]
+): Set<string> {
+  const visible = new Set<string>()
+  const occupied = getTokenOccupiedCells(token)
+  const origins: { x: number; y: number }[] = []
+
+  for (const cell of occupied) {
+    if (isCellInBounds(cell.col, cell.row, grid.cols, grid.rows)) {
+      visible.add(cellKey(cell.col, cell.row))
+      origins.push({ x: cell.col + 0.5, y: cell.row + 0.5 })
+    }
+  }
+
+  if (origins.length === 0) return visible
+
+  const blocking = getBlockingSegments(walls)
+  const range = Math.max(1, grid.visionRangeCells)
+  const coneDeg = grid.coneAngleDeg > 0 ? grid.coneAngleDeg : 90
+  const halfCone = coneDeg / 2
+
+  const minCol = Math.max(0, Math.floor(token.col - range - 1))
+  const maxCol = Math.min(grid.cols - 1, Math.ceil(token.col + token.size + range + 1))
+  const minRow = Math.max(0, Math.floor(token.row - range - 1))
+  const maxRow = Math.min(grid.rows - 1, Math.ceil(token.row + token.size + range + 1))
+
+  for (let r = minRow; r <= maxRow; r++) {
+    for (let c = minCol; c <= maxCol; c++) {
+      const key = cellKey(c, r)
+      if (visible.has(key)) continue
+
+      const cx = c + 0.5
+      const cy = r + 0.5
+
+      for (const origin of origins) {
+        const dx = cx - origin.x
+        const dy = cy - origin.y
+        const dist = Math.hypot(dx, dy)
+        if (dist > range + 0.08) continue
+
+        const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI
+        if (Math.abs(shortestAngleDiffDeg(angleDeg, token.facingDeg)) > halfCone + 0.5) {
+          continue
+        }
+
+        if (!isSegmentBlocked(origin.x, origin.y, cx, cy, blocking)) {
+          visible.add(key)
+          break
+        }
+
+        let clearCount = 0
+        for (const [sx, sy] of INNER_CELL_SAMPLES) {
+          const px = c + sx
+          const py = r + sy
+          const sdx = px - origin.x
+          const sdy = py - origin.y
+          if (Math.hypot(sdx, sdy) > range + 0.35) continue
+          const sAngle = (Math.atan2(sdy, sdx) * 180) / Math.PI
+          if (Math.abs(shortestAngleDiffDeg(sAngle, token.facingDeg)) > halfCone + 2) continue
+          if (!isSegmentBlocked(origin.x, origin.y, px, py, blocking)) {
+            clearCount++
+            if (clearCount >= 2) break
+          }
+        }
+
+        if (clearCount >= 2) {
+          visible.add(key)
+          break
+        }
+      }
+    }
+  }
+
+  return visible
+}
+
+function computePartyVisibility(
+  tokens: readonly MapToken[],
+  grid: Pick<GridConfig, 'cols' | 'rows' | 'visionRangeCells' | 'coneAngleDeg'>,
+  walls: readonly MapWallSegment[],
+  fog: MapFogState
+): {
+  visibleCells: string[]
+  exploredCells: string[]
+  visibleSet: Set<string>
+  exploredSet: Set<string>
+} {
+  const rawVisible = new Set<string>()
+  for (const token of tokens) {
+    if (token.type !== 'pc' && token.type !== 'companion') continue
+    const tokenVis = computeTokenVisibleCells(token, grid, walls)
+    for (const k of tokenVis) rawVisible.add(k)
+  }
+
+  const manualHidden = new Set(fog.manualHiddenCells)
+  const manualRevealed = new Set(fog.manualRevealedCells)
+
+  const visibleSet = new Set<string>()
+  for (const k of rawVisible) {
+    if (!manualHidden.has(k)) visibleSet.add(k)
+  }
+  for (const k of manualRevealed) {
+    const parsed = parseCellKey(k)
+    if (parsed && isCellInBounds(parsed.col, parsed.row, grid.cols, grid.rows) && !manualHidden.has(k)) {
+      visibleSet.add(k)
+    }
+  }
+
+  const exploredSet = new Set<string>()
+  for (const k of fog.exploredCells) {
+    const parsed = parseCellKey(k)
+    if (parsed && isCellInBounds(parsed.col, parsed.row, grid.cols, grid.rows) && !manualHidden.has(k)) {
+      exploredSet.add(k)
+    }
+  }
+  for (const k of visibleSet) exploredSet.add(k)
+
+  return {
+    visibleCells: Array.from(visibleSet),
+    exploredCells: Array.from(exploredSet),
+    visibleSet,
+    exploredSet,
+  }
+}
+
+function canStepToken(
+  fromCol: number,
+  fromRow: number,
+  toCol: number,
+  toRow: number,
+  size: TokenSizeCells,
+  grid: Pick<GridConfig, 'cols' | 'rows'>,
+  walls: readonly MapWallSegment[]
+): boolean {
+  const dCol = toCol - fromCol
+  const dRow = toRow - fromRow
+  if (Math.abs(dCol) > 1 || Math.abs(dRow) > 1) return false
+  if (dCol === 0 && dRow === 0) return true
+  if (!isTokenInBounds(fromCol, fromRow, size, grid.cols, grid.rows)) return false
+  if (!isTokenInBounds(toCol, toRow, size, grid.cols, grid.rows)) return false
+
+  const blocking = getBlockingSegments(walls)
+  for (let sr = 0; sr < size; sr++) {
+    for (let sc = 0; sc < size; sc++) {
+      const c1 = fromCol + sc
+      const r1 = fromRow + sr
+      const c2 = toCol + sc
+      const r2 = toRow + sr
+      const x1 = c1 + 0.5
+      const y1 = r1 + 0.5
+      const x2 = c2 + 0.5
+      const y2 = r2 + 0.5
+      if (isSegmentBlocked(x1, y1, x2, y2, blocking)) return false
+      if (dCol !== 0 && dRow !== 0) {
+        const midAx = c2 + 0.5
+        const midAy = r1 + 0.5
+        const midBx = c1 + 0.5
+        const midBy = r2 + 0.5
+        if (
+          isSegmentBlocked(x1, y1, midAx, midAy, blocking) ||
+          isSegmentBlocked(midAx, midAy, x2, y2, blocking) ||
+          isSegmentBlocked(x1, y1, midBx, midBy, blocking) ||
+          isSegmentBlocked(midBx, midBy, x2, y2, blocking)
+        ) {
+          return false
+        }
+      }
+    }
+  }
+  return true
+}
+
+function validatePlayerTokenMove(
+  token: MapToken,
+  toCol: number,
+  toRow: number,
+  grid: Pick<GridConfig, 'cols' | 'rows'>,
+  walls: readonly MapWallSegment[]
+): { ok: boolean; reason?: 'forbidden_token_type' | 'out_of_bounds' | 'blocked_by_wall'; distanceFeet?: number } {
+  if (token.type !== 'pc' && token.type !== 'companion') {
+    return { ok: false, reason: 'forbidden_token_type' }
+  }
+  if (!isTokenInBounds(toCol, toRow, token.size, grid.cols, grid.rows)) {
+    return { ok: false, reason: 'out_of_bounds' }
+  }
+  if (token.col === toCol && token.row === toRow) {
+    return { ok: true, distanceFeet: 0 }
+  }
+
+  const maxPossibleCost = grid.cols * grid.rows * 2
+  const bestStateCost = new Map<string, number>()
+  const startState = `${token.col},${token.row},0`
+  bestStateCost.set(startState, 0)
+  const queue: { col: number; row: number; costCells: number; diagParity: 0 | 1 }[] = [
+    { col: token.col, row: token.row, costCells: 0, diagParity: 0 },
+  ]
+
+  while (queue.length > 0) {
+    let bestIdx = 0
+    for (let i = 1; i < queue.length; i++) {
+      if (queue[i].costCells < queue[bestIdx].costCells) bestIdx = i
+    }
+    const curr = queue[bestIdx]
+    queue[bestIdx] = queue[queue.length - 1]
+    queue.pop()
+
+    if (curr.col === toCol && curr.row === toRow) {
+      return { ok: true, distanceFeet: curr.costCells * 5 }
+    }
+
+    const currStateKey = `${curr.col},${curr.row},${curr.diagParity}`
+    const known = bestStateCost.get(currStateKey)
+    if (known !== undefined && curr.costCells > known) continue
+
+    for (const [dc, dr] of STEP_DIRS) {
+      const nextCol = curr.col + dc
+      const nextRow = curr.row + dr
+      if (!canStepToken(curr.col, curr.row, nextCol, nextRow, token.size, grid, walls)) continue
+      const isDiag = dc !== 0 && dr !== 0
+      const stepCost = isDiag ? (curr.diagParity === 1 ? 2 : 1) : 1
+      const nextCost = curr.costCells + stepCost
+      if (nextCost > maxPossibleCost) continue
+      const nextParity: 0 | 1 = isDiag ? (curr.diagParity === 0 ? 1 : 0) : curr.diagParity
+      const nextStateKey = `${nextCol},${nextRow},${nextParity}`
+      const prev = bestStateCost.get(nextStateKey)
+      if (prev === undefined || nextCost < prev) {
+        bestStateCost.set(nextStateKey, nextCost)
+        queue.push({ col: nextCol, row: nextRow, costCells: nextCost, diagParity: nextParity })
+      }
+    }
+  }
+
+  return { ok: false, reason: 'blocked_by_wall' }
+}
+
+function computeEnemyHealthStatus(
+  currentHp: number | undefined,
+  maxHp: number | undefined
+): EnemyHealthStatus {
+  const max = typeof maxHp === 'number' && maxHp > 0 ? maxHp : 10
+  const cur = typeof currentHp === 'number' ? currentHp : max
+  if (cur <= 0) return 'defeated'
+  const ratio = cur / max
+  if (ratio <= 0.25) return 'critical'
+  if (ratio <= 0.5) return 'wounded'
+  return 'healthy'
+}
+
+function isEnemyVisibleToParty(
+  enemy: MapToken,
+  visibleCellSet: ReadonlySet<string>
+): boolean {
+  if (enemy.isHidden) return false
+  const cells = getTokenOccupiedCells(enemy)
+  return cells.some((c) => visibleCellSet.has(cellKey(c.col, c.row)))
+}
+
+function filterMapStateForPlayer(map: TacticalMapState): TacticalMapState {
+  const visibility = computePartyVisibility(map.tokens, map.grid, map.walls, map.fog)
+  const filteredTokens: MapToken[] = []
+  for (const tok of map.tokens) {
+    if (tok.type === 'pc' || tok.type === 'companion') {
+      filteredTokens.push({ ...tok })
+      continue
+    }
+    if (isEnemyVisibleToParty(tok, visibility.visibleSet)) {
+      filteredTokens.push({
+        id: tok.id,
+        type: 'enemy',
+        name: tok.name,
+        label: tok.label,
+        color: tok.color,
+        col: tok.col,
+        row: tok.row,
+        size: tok.size,
+        facingDeg: tok.facingDeg,
+        healthStatus: computeEnemyHealthStatus(tok.currentHp, tok.maxHp),
+      })
+    }
+  }
+
+  return {
+    ...map,
+    tokens: filteredTokens,
+    fog: {
+      exploredCells: visibility.exploredCells,
+      manualRevealedCells: [...map.fog.manualRevealedCells],
+      manualHiddenCells: [...map.fog.manualHiddenCells],
+    },
+  }
+}
 
 export const MAX_MAP_IMAGE_CHARS = 4_200_000 // ~3.1 MB binary in Base64, within Vercel 4.5 MB limit
 export const PING_TTL_MS = 8_000

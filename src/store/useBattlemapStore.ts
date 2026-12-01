@@ -410,7 +410,7 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => ({
       })
       if (!res.ok) {
         const errBody = (await res.json().catch(() => ({}))) as { error?: string }
-        set({ loading: false, error: errBody.error ?? 'Errore creazione mappa' })
+        set({ loading: false, error: errBody.error ?? `HTTP ${res.status}: Errore creazione mappa` })
         return null
       }
       const data = (await res.json()) as {
