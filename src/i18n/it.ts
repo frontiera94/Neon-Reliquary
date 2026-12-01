@@ -665,5 +665,12 @@ export const it = {
     doorClosed: 'Porta Chiusa',
     toggleDoor: 'Apri/Chiudi Porta',
     removeToken: 'Rimuovi Tondino',
+    hvCatalogTitle: "Hell's Vengeance · Libri 1–3",
+    hvCatalogHint: 'Mappe pronte con griglia, muri/porte e nemici PF1e',
+    hvIncludeEnemies: 'Includi nemici PF1e',
+    hvLoadMap: 'Carica',
+    hvOpenMap: 'Apri',
+    hvImportBook: 'Importa Libro',
+    hvImporting: 'Importazione...',
   },
 } as const

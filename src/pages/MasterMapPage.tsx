@@ -9,6 +9,14 @@ import { BattlemapViewport, type MasterMapTool } from '../components/map/Battlem
 import { FacingCompassDial } from '../components/map/FacingCompassDial'
 import { LanguageFlagSwitcher } from '../components/layout/LanguageFlagButton'
 import { useTranslation } from '../i18n'
+import {
+  HELLS_VENGEANCE_BOOKS,
+  buildCreateMapInputFromPreset,
+  findPresetByMapName,
+  getMapsByBook,
+  type HellsVengeanceBookId,
+  type HellsVengeanceMapPreset,
+} from '../data/hells-vengeance-maps'
 import type {
   FacingDirectionDeg,
   GridConfig,
@@ -54,6 +62,9 @@ export function MasterMapPage() {
   const [masterTool, setMasterTool] = useState<MasterMapTool>('select')
   const [snapWallsToGrid, setSnapWallsToGrid] = useState(true)
   const [selectedTokenId, setSelectedTokenId] = useState<string | null>(null)
+  const [selectedHvBook, setSelectedHvBook] = useState<HellsVengeanceBookId>(1)
+  const [includeHvEnemies, setIncludeHvEnemies] = useState(true)
+  const [importingHvBook, setImportingHvBook] = useState(false)
 
   // Enemy spawner form
   const [enemyName, setEnemyName] = useState('')
@@ -129,12 +140,16 @@ export function MasterMapPage() {
         .map((tok) => tok.characterId!)
     )
 
+    const preset = findPresetByMapName(masterMap.name)
+    const baseCol = preset ? Math.max(0, preset.partySpawn.col - 1) : 1
+    const baseRow = preset ? Math.max(0, preset.partySpawn.row - 1) : 1
+
     const additions: MapToken[] = []
     characters.forEach((char, idx) => {
       if (existingPcIds.has(char.id)) return
       const lore = getCharacterLore(char.id)
-      const col = Math.min(masterMap.grid.cols - 1, 1 + (idx % 3))
-      const row = Math.min(masterMap.grid.rows - 1, 1 + Math.floor(idx / 3))
+      const col = Math.min(masterMap.grid.cols - 1, baseCol + (idx % 3))
+      const row = Math.min(masterMap.grid.rows - 1, baseRow + Math.floor(idx / 3))
       additions.push({
         id: `pc_${char.id}`,
         type: 'pc',
@@ -145,7 +160,7 @@ export function MasterMapPage() {
         col,
         row,
         size: 1,
-        facingDeg: 0,
+        facingDeg: 270,
         speedFeet: char.speed,
       })
     })
@@ -154,6 +169,46 @@ export function MasterMapPage() {
     await updateMasterMap(masterMap.id, {
       tokens: [...masterMap.tokens, ...additions],
     })
+  }
+
+  const handleLoadHvPreset = async (preset: HellsVengeanceMapPreset) => {
+    const existing = library.find((m) => m.name === preset.name)
+    if (existing) {
+      await loadMasterMap(existing.id)
+      setSelectedTokenId(null)
+      return
+    }
+    const created = await createMap(
+      buildCreateMapInputFromPreset(preset, {
+        includeEnemies: includeHvEnemies,
+        setActive: library.length === 0,
+      })
+    )
+    if (created) {
+      setSelectedTokenId(null)
+    }
+  }
+
+  const handleImportHvBook = async (bookId: HellsVengeanceBookId) => {
+    if (importingHvBook) return
+    setImportingHvBook(true)
+    try {
+      const presets = getMapsByBook(bookId)
+      const existingNames = new Set(library.map((m) => m.name))
+      let firstCreated = library.length === 0
+      for (const preset of presets) {
+        if (existingNames.has(preset.name)) continue
+        await createMap(
+          buildCreateMapInputFromPreset(preset, {
+            includeEnemies: includeHvEnemies,
+            setActive: firstCreated,
+          })
+        )
+        firstCreated = false
+      }
+    } finally {
+      setImportingHvBook(false)
+    }
   }
 
   const handleDeployCompanion = async (charId: string, compId: string, compName: string, maxHp: number) => {
@@ -318,6 +373,9 @@ export function MasterMapPage() {
     [masterMap?.walls]
   )
 
+  const hvBookMaps = useMemo(() => getMapsByBook(selectedHvBook), [selectedHvBook])
+  const libraryNameSet = useMemo(() => new Set(library.map((m) => m.name)), [library])
+
   return (
     <div className="min-h-screen bg-surface text-on-surface dark flex flex-col">
       {/* Top Master Console Header */}
@@ -463,6 +521,99 @@ export function MasterMapPage() {
                         ✕
                       </button>
                     </div>
+                  </div>
+                )
+              })}
+            </div>
+          </section>
+
+          {/* Hell's Vengeance Books 1-3 Quick Catalog */}
+          <section
+            data-testid="hv-catalog-panel"
+            className="rounded-2xl bg-surface-container/85 backdrop-blur-md border border-white/10 p-4 space-y-2.5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-headline text-xs font-bold uppercase tracking-widest text-amber-300">
+                {t('battlemap.hvCatalogTitle')}
+              </h2>
+              <button
+                type="button"
+                data-testid="hv-import-book-btn"
+                disabled={importingHvBook}
+                onClick={() => void handleImportHvBook(selectedHvBook)}
+                className="px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[10px] font-bold uppercase tracking-wider hover:bg-amber-500/25 disabled:opacity-50 cursor-pointer"
+              >
+                {importingHvBook ? t('battlemap.hvImporting') : t('battlemap.hvImportBook')}
+              </button>
+            </div>
+            <p className="text-[11px] text-tertiary leading-snug">
+              {t('battlemap.hvCatalogHint')}
+            </p>
+
+            {/* Book Tabs */}
+            <div className="grid grid-cols-3 gap-1">
+              {HELLS_VENGEANCE_BOOKS.map((book) => {
+                const active = selectedHvBook === book.id
+                return (
+                  <button
+                    key={book.id}
+                    type="button"
+                    data-testid={`hv-book-tab-${book.id}`}
+                    onClick={() => setSelectedHvBook(book.id)}
+                    title={`${book.title} (${book.levelRange})`}
+                    className={`py-1.5 px-1.5 rounded-lg text-[11px] font-bold uppercase border transition-all cursor-pointer ${
+                      active
+                        ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
+                        : 'bg-surface-container-high/50 text-tertiary border-white/5 hover:text-on-surface'
+                    }`}
+                  >
+                    {book.shortLabel}
+                  </button>
+                )
+              })}
+            </div>
+
+            <label className="flex items-center gap-2 text-[11px] text-tertiary cursor-pointer">
+              <input
+                type="checkbox"
+                data-testid="hv-include-enemies"
+                checked={includeHvEnemies}
+                onChange={(e) => setIncludeHvEnemies(e.target.checked)}
+              />
+              <span>{t('battlemap.hvIncludeEnemies')}</span>
+            </label>
+
+            <div className="space-y-1.5 max-h-64 overflow-y-auto pr-0.5">
+              {hvBookMaps.map((preset) => {
+                const alreadyLoaded = libraryNameSet.has(preset.name)
+                return (
+                  <div
+                    key={preset.id}
+                    data-testid={`hv-preset-${preset.id}`}
+                    className="rounded-xl bg-surface-container-high/45 border border-white/5 px-2.5 py-2 flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-semibold text-on-surface truncate">
+                        <span className="font-mono text-amber-300/90 mr-1">{preset.code}</span>
+                        {preset.name}
+                      </div>
+                      <div className="text-[10px] text-tertiary truncate">
+                        {preset.grid.cols}×{preset.grid.rows} · {preset.walls.length} muri ·{' '}
+                        {preset.enemies.length} nemici
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      data-testid={`hv-load-${preset.id}`}
+                      onClick={() => void handleLoadHvPreset(preset)}
+                      className={`px-2 py-1 rounded-lg text-[10px] font-bold uppercase flex-shrink-0 border cursor-pointer ${
+                        alreadyLoaded
+                          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35 hover:bg-emerald-500/25'
+                          : 'bg-primary/15 text-primary border-primary/40 hover:bg-primary/25'
+                      }`}
+                    >
+                      {alreadyLoaded ? t('battlemap.hvOpenMap') : t('battlemap.hvLoadMap')}
+                    </button>
                   </div>
                 )
               })}

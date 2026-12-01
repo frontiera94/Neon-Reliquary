@@ -23,6 +23,6 @@
   ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },
-    { "source": "/((?!api/|sw\\.js|registerSW\\.js|manifest\\.webmanifest|workbox-).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|maps/|pdfs/|sw\\.js|registerSW\\.js|manifest\\.webmanifest|workbox-).*)", "destination": "/index.html" }
   ]
 }

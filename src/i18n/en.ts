@@ -665,5 +665,12 @@ export const en = {
     doorClosed: 'Closed Door',
     toggleDoor: 'Toggle Door',
     removeToken: 'Remove Token',
+    hvCatalogTitle: "Hell's Vengeance · Books 1–3",
+    hvCatalogHint: 'Ready maps with calibrated grid, walls/doors & PF1e foes',
+    hvIncludeEnemies: 'Include PF1e enemies',
+    hvLoadMap: 'Load',
+    hvOpenMap: 'Open',
+    hvImportBook: 'Import Book',
+    hvImporting: 'Importing...',
   },
 } as const
