@@ -10,6 +10,16 @@ import { useLocaleStore } from '../../src/store/useLocaleStore'
 import { handleMapsRequest, resetMemoryMaps } from '../../api/maps'
 import type { ApiResponse } from '../../api/sessions'
 
+function clickGridCell(
+  col: number,
+  row: number,
+  map: { grid: { offsetX: number; offsetY: number; cellSizePx: number } }
+) {
+  const clientX = 16 + map.grid.offsetX + (col + 0.5) * map.grid.cellSizePx
+  const clientY = 16 + map.grid.offsetY + (row + 0.5) * map.grid.cellSizePx
+  fireEvent.click(screen.getByTestId('grid-interaction-surface'), { clientX, clientY })
+}
+
 function installMapsFetchBridge() {
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const urlStr = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
@@ -184,7 +194,8 @@ describe('E2E Scenario — Full Live Table Session between Master (/master-map) 
     expect(screen.queryByTestId('map-token-en_imp')).not.toBeInTheDocument()
 
     // Player moves BOTH Shotrix (to 4,3 right in front of closed door) AND teammate Agelmund (to 4,4)
-    fireEvent.click(screen.getByTestId('map-cell-4-3'))
+    const active1 = useBattlemapStore.getState().activeMap!
+    clickGridCell(4, 3, active1)
     await waitFor(() => {
       expect(
         useBattlemapStore.getState().activeMap?.tokens.find((t) => t.id === 'pc_shotrix')?.col
@@ -192,7 +203,7 @@ describe('E2E Scenario — Full Live Table Session between Master (/master-map) 
     })
 
     fireEvent.click(screen.getByTestId('party-pill-pc_agelmund'))
-    fireEvent.click(screen.getByTestId('map-cell-4-4'))
+    clickGridCell(4, 4, active1)
     await waitFor(() => {
       expect(
         useBattlemapStore.getState().activeMap?.tokens.find((t) => t.id === 'pc_agelmund')?.col
@@ -200,7 +211,7 @@ describe('E2E Scenario — Full Live Table Session between Master (/master-map) 
     })
 
     // Player tries to walk Agelmund through the closed door to (6, 3) -> blocked!
-    fireEvent.click(screen.getByTestId('map-cell-6-3'))
+    clickGridCell(6, 3, active1)
     expect(await screen.findByTestId('map-feedback-alert')).toBeInTheDocument()
 
     playerView.unmount()
@@ -251,7 +262,7 @@ describe('E2E Scenario — Full Live Table Session between Master (/master-map) 
 
     // And now Shotrix can step through the open doorway to (6, 3)!
     fireEvent.click(screen.getByTestId('party-pill-pc_shotrix'))
-    fireEvent.click(screen.getByTestId('map-cell-6-3'))
+    clickGridCell(6, 3, useBattlemapStore.getState().activeMap!)
     await waitFor(() => {
       expect(
         useBattlemapStore.getState().activeMap?.tokens.find((t) => t.id === 'pc_shotrix')?.col

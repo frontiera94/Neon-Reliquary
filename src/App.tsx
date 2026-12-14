@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { MotionConfig } from 'framer-motion'
 import { MainLayout } from './components/layout/MainLayout'
@@ -14,7 +14,10 @@ import { InventoryPage } from './pages/InventoryPage'
 import { CompanionPage } from './pages/CompanionPage'
 import { NotesPage } from './pages/NotesPage'
 import { PlayerMapPage } from './pages/PlayerMapPage'
-import { MasterMapPage } from './pages/MasterMapPage'
+
+const MasterMapPage = lazy(() =>
+  import('./pages/MasterMapPage').then((m) => ({ default: m.MasterMapPage }))
+)
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -35,7 +38,20 @@ export default function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/characters" element={<CharacterSelectionPage />} />
-          <Route path="/master-map" element={<MasterMapPage />} />
+          <Route
+            path="/master-map"
+            element={
+              <Suspense
+                fallback={
+                  <div className="min-h-screen bg-surface text-on-surface flex items-center justify-center font-label text-xs uppercase tracking-widest text-tertiary">
+                    Loading GM Console...
+                  </div>
+                }
+              >
+                <MasterMapPage />
+              </Suspense>
+            }
+          />
           <Route element={<MainLayout />}>
             <Route path="/status" element={<StatusPage />} />
             <Route path="/skills" element={<SkillsPage />} />

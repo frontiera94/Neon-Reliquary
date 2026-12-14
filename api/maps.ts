@@ -105,8 +105,12 @@ function clampNum(val: unknown, fallback: number, min: number, max: number): num
   return Math.max(min, Math.min(max, n))
 }
 
+const ALLOWED_CONE_ANGLES = new Set([90, 120, 180, 360])
+
 export function normalizeGridConfig(raw: unknown): GridConfig {
   const obj = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {}
+  const rawAngle = Number(obj.coneAngleDeg)
+  const coneAngleDeg = ALLOWED_CONE_ANGLES.has(rawAngle) ? rawAngle : 90
   return {
     cols: clampInt(obj.cols, 24, 4, 80),
     rows: clampInt(obj.rows, 16, 4, 80),
@@ -115,7 +119,7 @@ export function normalizeGridConfig(raw: unknown): GridConfig {
     cellSizePx: clampNum(obj.cellSizePx, 64, 12, 512),
     gridOpacity: clampNum(obj.gridOpacity, 0.35, 0, 1),
     visionRangeCells: clampInt(obj.visionRangeCells, 8, 1, 40),
-    coneAngleDeg: 90,
+    coneAngleDeg,
   }
 }
 
@@ -412,7 +416,7 @@ async function fetchRecordById(
     if (!mem) return null
     return {
       ...mem,
-      imageData: includeImage ? mem.imageData : '',
+      imageData: includeImage || isStaticMapPath(mem.imageData) ? mem.imageData : '',
     }
   }
 
@@ -428,7 +432,9 @@ async function fetchRecordById(
       `
     : await sql`
         SELECT
-          id, name, is_active, image_hash, image_width, image_height, state,
+          id, name, is_active, image_hash,
+          CASE WHEN image_data LIKE '/maps/%' THEN image_data ELSE '' END AS image_data,
+          image_width, image_height, state,
           (EXTRACT(EPOCH FROM created_at) * 1000)::bigint AS created_at_ms,
           (EXTRACT(EPOCH FROM updated_at) * 1000)::bigint AS updated_at_ms
         FROM tactical_maps
@@ -449,7 +455,7 @@ async function fetchActiveRecord(
       if (rec.isActive) {
         return {
           ...rec,
-          imageData: includeImage ? rec.imageData : '',
+          imageData: includeImage || isStaticMapPath(rec.imageData) ? rec.imageData : '',
         }
       }
     }
@@ -469,7 +475,9 @@ async function fetchActiveRecord(
       `
     : await sql`
         SELECT
-          id, name, is_active, image_hash, image_width, image_height, state,
+          id, name, is_active, image_hash,
+          CASE WHEN image_data LIKE '/maps/%' THEN image_data ELSE '' END AS image_data,
+          image_width, image_height, state,
           (EXTRACT(EPOCH FROM created_at) * 1000)::bigint AS created_at_ms,
           (EXTRACT(EPOCH FROM updated_at) * 1000)::bigint AS updated_at_ms
         FROM tactical_maps
@@ -970,8 +978,34 @@ export async function handleMapsRequest(
             manualRevealedCells: revealed,
             manualHiddenCells: Array.from(hidden),
           }
+        } else if (mode === 'revealAll') {
+          const allCells: string[] = []
+          for (let r = 0; r < grid.rows; r++) {
+            for (let c = 0; c < grid.cols; c++) {
+              allCells.push(`${c},${r}`)
+            }
+          }
+          nextFog = {
+            exploredCells: allCells,
+            manualRevealedCells: allCells,
+            manualHiddenCells: [],
+          }
+        } else if (mode === 'hideAll') {
+          const allCells: string[] = []
+          for (let r = 0; r < grid.rows; r++) {
+            for (let c = 0; c < grid.cols; c++) {
+              allCells.push(`${c},${r}`)
+            }
+          }
+          nextFog = {
+            exploredCells: [],
+            manualRevealedCells: [],
+            manualHiddenCells: allCells,
+          }
         } else {
-          res.status(400).json({ error: 'Modalità fogOverride non valida (reset, reveal o hide)' })
+          res.status(400).json({
+            error: 'Modalità fogOverride non valida (reset, reveal, hide, revealAll o hideAll)',
+          })
           return
         }
 

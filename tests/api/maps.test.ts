@@ -383,5 +383,42 @@ describe('/api/maps — Library CRUD, Player Permissions & Enemy Redaction', () 
       },
     })
     expect(unsafePath.statusCode).toBe(400)
+
+    // Static /maps/*.webp path is included even when includeImage=0
+    const activeNoImg = await invokeMaps({ method: 'GET', url: '/api/maps?active=1&role=player' })
+    expect(activeNoImg.statusCode).toBe(200)
+    expect((activeNoImg.body.map as TacticalMapState).imageData).toBe(
+      '/maps/hells-vengeance/b1-tannery.webp'
+    )
+  })
+
+  it('persists configurable coneAngleDeg (e.g. 360) and supports revealAll/hideAll fog overrides', async () => {
+    const create = await invokeMaps({
+      method: 'POST',
+      body: {
+        role: 'master',
+        name: 'Arena 360',
+        grid: { cols: 8, rows: 6, coneAngleDeg: 360 },
+        setActive: true,
+      },
+    })
+    expect(create.statusCode).toBe(201)
+    const created = create.body.map as TacticalMapState
+    expect(created.grid.coneAngleDeg).toBe(360)
+
+    const revealAll = await invokeMaps({
+      method: 'PATCH',
+      body: { role: 'master', action: 'fogOverride', mapId: created.id, mode: 'revealAll' },
+    })
+    expect(revealAll.statusCode).toBe(200)
+    expect((revealAll.body.map as TacticalMapState).fog.manualRevealedCells).toHaveLength(48)
+
+    const hideAll = await invokeMaps({
+      method: 'PATCH',
+      body: { role: 'master', action: 'fogOverride', mapId: created.id, mode: 'hideAll' },
+    })
+    expect(hideAll.statusCode).toBe(200)
+    expect((hideAll.body.map as TacticalMapState).fog.manualHiddenCells).toHaveLength(48)
+    expect((hideAll.body.map as TacticalMapState).fog.exploredCells).toHaveLength(0)
   })
 })

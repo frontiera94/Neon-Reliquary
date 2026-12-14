@@ -18,6 +18,7 @@ import {
   facingFromDelta,
   filterMapStateForPlayer,
   isEnemyVisibleToParty,
+  isWallVisibleToParty,
   parseCellKey,
   rotateFacingStep,
   snapFacingDeg,
@@ -131,6 +132,25 @@ describe('battlemap-engine — 8-direction vision cones & Line of Sight', () => 
 
     const poly = computeTokenVisionPolygon(doorLooker, baseGrid, wallsOpened, 48)
     expect(poly.length).toBe(50)
+  })
+
+  it('supports 360° all-around vision and samples along full wall segments for player visibility', () => {
+    const circleGrid: GridConfig = { ...baseGrid, coneAngleDeg: 360, visionRangeCells: 4 }
+    const pc = makePc({ col: 6, row: 6, facingDeg: 0 })
+    const vis360 = computeTokenVisibleCells(pc, circleGrid, [])
+    // Sees ahead, behind, north, and south
+    expect(vis360.has(cellKey(9, 6))).toBe(true)
+    expect(vis360.has(cellKey(3, 6))).toBe(true)
+    expect(vis360.has(cellKey(6, 3))).toBe(true)
+    expect(vis360.has(cellKey(6, 9))).toBe(true)
+
+    const poly360 = computeTokenVisionPolygon(pc, circleGrid, [], 36)
+    expect(poly360).toHaveLength(36)
+
+    // Long wall from (2, 2) to (12, 2): explored only at (2, 2), midpoint (7, 2) unexplored -> visible!
+    const longWall: MapWallSegment = { id: 'w_long', x1: 2, y1: 2, x2: 12, y2: 2, kind: 'wall' }
+    expect(isWallVisibleToParty(longWall, new Set([cellKey(2, 2)]))).toBe(true)
+    expect(isWallVisibleToParty(longWall, new Set([cellKey(0, 0)]))).toBe(false)
   })
 })
 

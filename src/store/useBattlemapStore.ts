@@ -78,7 +78,7 @@ export interface BattlemapStoreState {
   updateMasterMap: (mapId: string, patch: UpdateMasterMapPatch) => Promise<boolean>
   fogOverride: (
     mapId: string,
-    mode: 'reset' | 'reveal' | 'hide',
+    mode: 'reset' | 'reveal' | 'hide' | 'revealAll' | 'hideAll',
     cells?: string[]
   ) => Promise<boolean>
   deleteMap: (mapId: string) => Promise<boolean>
@@ -86,6 +86,7 @@ export interface BattlemapStoreState {
 
 const inFlightImages = new Set<string>()
 let masterMutationSeq = 0
+let playerMutationSeq = 0
 let masterPatchChain: Promise<void> = Promise.resolve()
 
 function getEndpoint(): string {
@@ -140,6 +141,7 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => ({
   },
 
   pollActiveMap: async (role = 'player', force = false) => {
+    const startSeq = role === 'master' ? masterMutationSeq : playerMutationSeq
     const current = role === 'master' ? get().masterMap : get().activeMap
     const sinceParam =
       !force && current && current.isActive ? `&since=${current.updatedAt}` : ''
@@ -153,6 +155,9 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => ({
         unchanged?: boolean
         map?: TacticalMapState | null
       }
+
+      const currentSeq = role === 'master' ? masterMutationSeq : playerMutationSeq
+      if (currentSeq !== startSeq) return
 
       if (data.unchanged) return
 
@@ -204,13 +209,14 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => ({
       return validation
     }
 
+    const seq = ++playerMutationSeq
     const nextFacing = facingDeg ?? tok.facingDeg
     const nextTokens = prevMap.tokens.map((t) =>
       t.id === tokenId ? { ...t, col, row, facingDeg: nextFacing } : t
     )
     const vis = computePartyVisibility(nextTokens, prevMap.grid, prevMap.walls, prevMap.fog)
 
-    // Optimistic update
+    // Optimistic update (preserve server updatedAt so polling `since` stays synchronized)
     set({
       lastFeedback: null,
       activeMap: {
@@ -220,7 +226,6 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => ({
           ...prevMap.fog,
           exploredCells: vis.exploredCells,
         },
-        updatedAt: Date.now(),
       },
     })
 
@@ -239,16 +244,20 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => ({
         }),
       })
       if (!res.ok) {
-        set({ activeMap: prevMap, lastFeedback: 'blocked_by_wall' })
+        if (seq === playerMutationSeq) {
+          set({ activeMap: prevMap, lastFeedback: 'blocked_by_wall' })
+        }
         return { ok: false, reason: 'blocked_by_wall' }
       }
       const data = (await res.json()) as { map?: TacticalMapState }
-      if (data.map) {
+      if (data.map && seq === playerMutationSeq) {
         set({ activeMap: data.map, error: null })
       }
       return validation
     } catch {
-      set({ activeMap: prevMap })
+      if (seq === playerMutationSeq) {
+        set({ activeMap: prevMap })
+      }
       return { ok: false, reason: 'blocked_by_wall' }
     }
   },
@@ -263,6 +272,7 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => ({
       return false
     }
 
+    const seq = ++playerMutationSeq
     const nextTokens = prevMap.tokens.map((t) =>
       t.id === tokenId ? { ...t, facingDeg } : t
     )
@@ -274,7 +284,6 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => ({
         ...prevMap,
         tokens: nextTokens,
         fog: { ...prevMap.fog, exploredCells: vis.exploredCells },
-        updatedAt: Date.now(),
       },
     })
 
@@ -291,16 +300,16 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => ({
         }),
       })
       if (!res.ok) {
-        set({ activeMap: prevMap })
+        if (seq === playerMutationSeq) set({ activeMap: prevMap })
         return false
       }
       const data = (await res.json()) as { map?: TacticalMapState }
-      if (data.map) {
+      if (data.map && seq === playerMutationSeq) {
         set({ activeMap: data.map })
       }
       return true
     } catch {
-      set({ activeMap: prevMap })
+      if (seq === playerMutationSeq) set({ activeMap: prevMap })
       return false
     }
   },
@@ -495,7 +504,6 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => ({
             manualRevealedCells: nextFogBase.manualRevealedCells,
             manualHiddenCells: nextFogBase.manualHiddenCells,
           },
-          updatedAt: Date.now(),
         },
       })
     }
@@ -557,29 +565,115 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => ({
   },
 
   fogOverride: async (mapId, mode, cells) => {
-    try {
-      const res = await fetch(getEndpoint(), {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          role: 'master',
-          action: 'fogOverride',
-          mapId,
-          mode,
-          ...(cells ? { cells } : {}),
-        }),
-      })
-      if (!res.ok) return false
-      const data = (await res.json()) as { map?: TacticalMapState }
-      if (data.map) {
-        set((s) => ({
-          masterMap: s.masterMap?.id === mapId ? data.map! : s.masterMap,
-        }))
+    const seq = ++masterMutationSeq
+    const prev = get().masterMap
+    if (prev && prev.id === mapId) {
+      const { grid, walls, tokens } = prev
+      let nextFog: MapFogState = { ...prev.fog }
+      if (mode === 'reset') {
+        const vis = computePartyVisibility(tokens, grid, walls, {
+          exploredCells: [],
+          manualRevealedCells: [],
+          manualHiddenCells: [],
+        })
+        nextFog = {
+          exploredCells: vis.exploredCells,
+          manualRevealedCells: [],
+          manualHiddenCells: [],
+        }
+      } else if (mode === 'reveal') {
+        const targetCells = cells ?? []
+        const targetSet = new Set(targetCells)
+        nextFog = {
+          exploredCells: Array.from(new Set([...prev.fog.exploredCells, ...targetCells])),
+          manualRevealedCells: Array.from(
+            new Set([...prev.fog.manualRevealedCells, ...targetCells])
+          ),
+          manualHiddenCells: prev.fog.manualHiddenCells.filter((k) => !targetSet.has(k)),
+        }
+      } else if (mode === 'hide') {
+        const targetCells = cells ?? []
+        const targetSet = new Set(targetCells)
+        nextFog = {
+          exploredCells: prev.fog.exploredCells.filter((k) => !targetSet.has(k)),
+          manualRevealedCells: prev.fog.manualRevealedCells.filter((k) => !targetSet.has(k)),
+          manualHiddenCells: Array.from(new Set([...prev.fog.manualHiddenCells, ...targetCells])),
+        }
+      } else if (mode === 'revealAll') {
+        const allCells: string[] = []
+        for (let r = 0; r < grid.rows; r++) {
+          for (let c = 0; c < grid.cols; c++) {
+            allCells.push(`${c},${r}`)
+          }
+        }
+        nextFog = {
+          exploredCells: allCells,
+          manualRevealedCells: allCells,
+          manualHiddenCells: [],
+        }
+      } else if (mode === 'hideAll') {
+        const allCells: string[] = []
+        for (let r = 0; r < grid.rows; r++) {
+          for (let c = 0; c < grid.cols; c++) {
+            allCells.push(`${c},${r}`)
+          }
+        }
+        nextFog = {
+          exploredCells: [],
+          manualRevealedCells: [],
+          manualHiddenCells: allCells,
+        }
       }
-      return true
-    } catch {
-      return false
+
+      const vis = computePartyVisibility(tokens, grid, walls, nextFog)
+      set({
+        masterMap: {
+          ...prev,
+          fog: {
+            ...nextFog,
+            exploredCells: vis.exploredCells,
+          },
+        },
+      })
     }
+
+    const runFog = async (): Promise<boolean> => {
+      try {
+        const res = await fetch(getEndpoint(), {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            role: 'master',
+            action: 'fogOverride',
+            mapId,
+            mode,
+            ...(cells ? { cells } : {}),
+          }),
+        })
+        if (!res.ok) {
+          if (prev && seq === masterMutationSeq) set({ masterMap: prev })
+          return false
+        }
+        const data = (await res.json()) as { map?: TacticalMapState }
+        if (data.map) {
+          set((s) => ({
+            masterMap:
+              seq === masterMutationSeq && s.masterMap?.id === mapId ? data.map! : s.masterMap,
+          }))
+        }
+        return true
+      } catch {
+        if (prev && seq === masterMutationSeq) set({ masterMap: prev })
+        return false
+      }
+    }
+
+    const chained = masterPatchChain.then(runFog, runFog)
+    masterPatchChain = chained.then(
+      () => undefined,
+      () => undefined
+    )
+    return chained
   },
 
   deleteMap: async (mapId) => {

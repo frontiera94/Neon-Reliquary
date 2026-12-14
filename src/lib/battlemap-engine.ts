@@ -231,13 +231,17 @@ export function computeTokenVisionPolygon(
   const blocking = getBlockingSegments(walls)
   const range = Math.max(1, grid.visionRangeCells)
   const coneDeg = grid.coneAngleDeg > 0 ? grid.coneAngleDeg : 90
+  const isFullCircle = coneDeg >= 360
   const halfCone = coneDeg / 2
 
-  const points: Point2D[] = [{ x: center.x, y: center.y }]
+  const points: Point2D[] = isFullCircle ? [] : [{ x: center.x, y: center.y }]
   const steps = Math.max(12, numRays)
+  const endStep = isFullCircle ? steps - 1 : steps
 
-  for (let i = 0; i <= steps; i++) {
-    const angleDeg = token.facingDeg - halfCone + (coneDeg * i) / steps
+  for (let i = 0; i <= endStep; i++) {
+    const angleDeg = isFullCircle
+      ? (360 * i) / steps
+      : token.facingDeg - halfCone + (coneDeg * i) / steps
     const rad = (angleDeg * Math.PI) / 180
     const dirX = Math.cos(rad)
     const dirY = Math.sin(rad)
@@ -290,6 +294,7 @@ export function computeTokenVisibleCells(
   const blocking = getBlockingSegments(walls)
   const range = Math.max(1, grid.visionRangeCells)
   const coneDeg = grid.coneAngleDeg > 0 ? grid.coneAngleDeg : 90
+  const isFullCircle = coneDeg >= 360
   const halfCone = coneDeg / 2
 
   const minCol = Math.max(0, Math.floor(token.col - range - 1))
@@ -311,9 +316,11 @@ export function computeTokenVisibleCells(
         const dist = Math.hypot(dx, dy)
         if (dist > range + 0.08) continue
 
-        const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI
-        if (Math.abs(shortestAngleDiffDeg(angleDeg, token.facingDeg)) > halfCone + 0.5) {
-          continue
+        if (!isFullCircle) {
+          const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI
+          if (Math.abs(shortestAngleDiffDeg(angleDeg, token.facingDeg)) > halfCone + 0.5) {
+            continue
+          }
         }
 
         // Primary check: direct center-to-center ray unobstructed
@@ -331,8 +338,10 @@ export function computeTokenVisibleCells(
           const sdx = px - origin.x
           const sdy = py - origin.y
           if (Math.hypot(sdx, sdy) > range + 0.35) continue
-          const sAngle = (Math.atan2(sdy, sdx) * 180) / Math.PI
-          if (Math.abs(shortestAngleDiffDeg(sAngle, token.facingDeg)) > halfCone + 2) continue
+          if (!isFullCircle) {
+            const sAngle = (Math.atan2(sdy, sdx) * 180) / Math.PI
+            if (Math.abs(shortestAngleDiffDeg(sAngle, token.facingDeg)) > halfCone + 2) continue
+          }
           if (!isSegmentBlocked(origin.x, origin.y, px, py, blocking)) {
             clearCount++
             if (clearCount >= 2) break
@@ -691,6 +700,32 @@ export function isEnemyVisibleToParty(
   if (enemy.isHidden) return false
   const cells = getTokenOccupiedCells(enemy)
   return cells.some((c) => visibleCellSet.has(cellKey(c.col, c.row)))
+}
+
+/**
+ * Checks whether any point along a wall/door segment borders an explored cell.
+ * Samples along the entire segment so long walls are visible as soon as any part is discovered.
+ */
+export function isWallVisibleToParty(
+  seg: MapWallSegment,
+  exploredSet: ReadonlySet<string>
+): boolean {
+  const len = Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1)
+  const samples = Math.max(2, Math.ceil(len * 2))
+  for (let i = 0; i <= samples; i++) {
+    const t = i / samples
+    const px = seg.x1 + (seg.x2 - seg.x1) * t
+    const py = seg.y1 + (seg.y2 - seg.y1) * t
+    if (
+      exploredSet.has(cellKey(Math.floor(px), Math.floor(py))) ||
+      exploredSet.has(cellKey(Math.floor(px - 0.01), Math.floor(py))) ||
+      exploredSet.has(cellKey(Math.floor(px), Math.floor(py - 0.01))) ||
+      exploredSet.has(cellKey(Math.floor(px - 0.01), Math.floor(py - 0.01)))
+    ) {
+      return true
+    }
+  }
+  return false
 }
 
 /**
