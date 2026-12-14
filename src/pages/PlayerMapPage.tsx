@@ -30,6 +30,7 @@ export function PlayerMapPage() {
   } = useBattlemapStore()
 
   const [selectedTokenId, setSelectedTokenId] = useState<string | null>(null)
+  const [userDeselected, setUserDeselected] = useState(false)
   const [pingMode, setPingMode] = useState(false)
 
   useEffect(() => {
@@ -46,6 +47,7 @@ export function PlayerMapPage() {
   )
 
   const effectiveSelectedId = useMemo(() => {
+    if (userDeselected) return null
     if (selectedTokenId && alliedTokens.some((tok) => tok.id === selectedTokenId)) {
       return selectedTokenId
     }
@@ -56,7 +58,7 @@ export function PlayerMapPage() {
       if (own) return own.id
     }
     return alliedTokens[0]?.id ?? null
-  }, [selectedTokenId, alliedTokens, activeChar])
+  }, [userDeselected, selectedTokenId, alliedTokens, activeChar])
 
   const selectedToken = useMemo(
     () => alliedTokens.find((tok) => tok.id === effectiveSelectedId) ?? null,
@@ -114,6 +116,9 @@ export function PlayerMapPage() {
             <p className="text-[11px] text-tertiary">
               {pingMode ? t('battlemap.pingHint') : t('battlemap.moveHint')}
             </p>
+            <p className="text-[10px] text-tertiary/70 hidden sm:block">
+              {t('battlemap.panZoomHint')}
+            </p>
           </div>
         </div>
 
@@ -165,7 +170,13 @@ export function PlayerMapPage() {
           selectedTokenId={effectiveSelectedId}
           onSelectToken={(id) => {
             clearFeedback()
-            setSelectedTokenId(id)
+            if (id === null) {
+              setUserDeselected(true)
+              setSelectedTokenId(null)
+            } else {
+              setUserDeselected(false)
+              setSelectedTokenId(id)
+            }
           }}
           onMoveToken={handleMoveToken}
           onCellPing={handlePing}
@@ -198,6 +209,7 @@ export function PlayerMapPage() {
                     data-testid={`party-pill-${tok.id}`}
                     onClick={() => {
                       clearFeedback()
+                      setUserDeselected(false)
                       setSelectedTokenId(tok.id)
                     }}
                     className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs border transition-all cursor-pointer ${
@@ -221,14 +233,31 @@ export function PlayerMapPage() {
 
           {selectedToken && (
             <div className="pt-3 border-t border-white/10">
-              <div className="mb-2 flex items-center justify-between text-xs">
+              <div className="mb-2 flex items-center justify-between gap-2 text-xs">
                 <span className="font-bold text-primary truncate">{selectedToken.name}</span>
-                <span className="font-mono text-[10px] text-tertiary">
-                  ({selectedToken.col}, {selectedToken.row})
-                </span>
+                <div className="flex items-center gap-1.5 flex-shrink-0">
+                  <span className="font-mono text-[10px] text-tertiary">
+                    ({selectedToken.col}, {selectedToken.row})
+                  </span>
+                  <button
+                    type="button"
+                    data-testid="deselect-token-btn"
+                    title="Deseleziona (Esc)"
+                    aria-label="Deseleziona tondino"
+                    onClick={() => {
+                      clearFeedback()
+                      setUserDeselected(true)
+                      setSelectedTokenId(null)
+                    }}
+                    className="px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 text-[10px] text-tertiary hover:text-white cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                </div>
               </div>
               <FacingCompassDial
                 facingDeg={selectedToken.facingDeg}
+                coneAngleDeg={activeMap.grid.coneAngleDeg}
                 onChangeFacing={handleRotate}
               />
             </div>

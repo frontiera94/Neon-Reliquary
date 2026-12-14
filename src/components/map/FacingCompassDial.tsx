@@ -5,6 +5,7 @@ import { useTranslation } from '../../i18n'
 interface FacingCompassDialProps {
   facingDeg: FacingDirectionDeg
   onChangeFacing: (deg: FacingDirectionDeg) => void
+  coneAngleDeg?: number
   disabled?: boolean
 }
 
@@ -26,15 +27,17 @@ const COMPASS_GRID: readonly (
 export function FacingCompassDial({
   facingDeg,
   onChangeFacing,
+  coneAngleDeg = 90,
   disabled = false,
 }: FacingCompassDialProps) {
   const { t } = useTranslation()
+  const facingTitle = t('battlemap.facingLabel').replace('(90°)', `(${coneAngleDeg}°)`)
 
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <span className="font-label text-[10px] uppercase tracking-widest text-tertiary">
-          {t('battlemap.facingLabel')}
+          {facingTitle}
         </span>
         <div className="flex items-center gap-1">
           <button

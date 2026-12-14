@@ -5,7 +5,11 @@ import { useBattlemapStore, getCachedMapImage } from '../store/useBattlemapStore
 import { useSyncRoster } from '../lib/useSyncRoster'
 import { getCharacterLore } from '../lib/character-lore'
 import { prepareMapImageFile } from '../lib/map-image-utils'
-import { BattlemapViewport, type MasterMapTool } from '../components/map/BattlemapViewport'
+import {
+  BattlemapViewport,
+  type FogBrushSize,
+  type MasterMapTool,
+} from '../components/map/BattlemapViewport'
 import { FacingCompassDial } from '../components/map/FacingCompassDial'
 import { LanguageFlagSwitcher } from '../components/layout/LanguageFlagButton'
 import { useTranslation } from '../i18n'
@@ -59,12 +63,29 @@ export function MasterMapPage() {
   } = useBattlemapStore()
 
   const [newMapName, setNewMapName] = useState('')
+  const [renamingMap, setRenamingMap] = useState(false)
+  const [renameDraft, setRenameDraft] = useState('')
   const [masterTool, setMasterTool] = useState<MasterMapTool>('select')
   const [snapWallsToGrid, setSnapWallsToGrid] = useState(true)
+  const [fogBrushSize, setFogBrushSize] = useState<FogBrushSize>(1)
   const [selectedTokenId, setSelectedTokenId] = useState<string | null>(null)
   const [selectedHvBook, setSelectedHvBook] = useState<HellsVengeanceBookId>(1)
   const [includeHvEnemies, setIncludeHvEnemies] = useState(true)
   const [importingHvBook, setImportingHvBook] = useState(false)
+
+  // Buffered grid inputs so partial typing (e.g. clearing "24" to type "26") never destroys tokens/fog
+  const [gridDraft, setGridDraft] = useState<{
+    cols: string
+    rows: string
+    cellSizePx: string
+    offsetX: string
+    offsetY: string
+    visionRangeCells: string
+    gridOpacity: number
+    coneAngleDeg: number
+  } | null>(null)
+  const gridDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const pendingGridMapIdRef = useRef<string | null>(null)
 
   // Enemy spawner form
   const [enemyName, setEnemyName] = useState('')
@@ -86,6 +107,43 @@ export function MasterMapPage() {
     }, MASTER_POLL_MS)
     return () => clearInterval(timer)
   }, [masterMap?.isActive, pollActiveMap])
+
+  const masterMapId = masterMap?.id
+  const masterMapGrid = masterMap?.grid
+
+  // Sync gridDraft when switching maps or when external grid updates arrive without pending local edits
+  useEffect(() => {
+    if (!masterMapId || !masterMapGrid) {
+      setGridDraft(null)
+      setRenamingMap(false)
+      return
+    }
+    if (gridDebounceRef.current && pendingGridMapIdRef.current === masterMapId) {
+      return
+    }
+    if (gridDebounceRef.current) {
+      clearTimeout(gridDebounceRef.current)
+      gridDebounceRef.current = null
+    }
+    pendingGridMapIdRef.current = null
+    setGridDraft({
+      cols: String(masterMapGrid.cols),
+      rows: String(masterMapGrid.rows),
+      cellSizePx: String(masterMapGrid.cellSizePx),
+      offsetX: String(masterMapGrid.offsetX),
+      offsetY: String(masterMapGrid.offsetY),
+      visionRangeCells: String(masterMapGrid.visionRangeCells),
+      gridOpacity: masterMapGrid.gridOpacity,
+      coneAngleDeg: masterMapGrid.coneAngleDeg || 90,
+    })
+    setRenamingMap(false)
+  }, [masterMapId, masterMapGrid])
+
+  useEffect(() => {
+    return () => {
+      if (gridDebounceRef.current) clearTimeout(gridDebounceRef.current)
+    }
+  }, [])
 
   const selectedToken = useMemo(
     () => masterMap?.tokens.find((tok) => tok.id === selectedTokenId) ?? null,
@@ -300,6 +358,33 @@ export function MasterMapPage() {
     })
   }
 
+  const handleDuplicateEnemy = (tok: MapToken) => {
+    if (!masterMap || tok.type !== 'enemy') return
+    const maxCol = Math.max(0, masterMap.grid.cols - tok.size)
+    const nextCol = Math.min(maxCol, tok.col + 1)
+    const maxHp = tok.maxHp ?? 15
+    const clone: MapToken = {
+      ...tok,
+      id: `enemy_${nanoid(8)}`,
+      col: nextCol,
+      currentHp: maxHp,
+      maxHp,
+    }
+    void updateMasterMap(masterMap.id, {
+      tokens: [...masterMap.tokens, clone],
+    })
+    setSelectedTokenId(clone.id)
+  }
+
+  const handleRenameSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!masterMap) return
+    const trimmed = renameDraft.trim()
+    setRenamingMap(false)
+    if (!trimmed || trimmed === masterMap.name) return
+    await updateMasterMap(masterMap.id, { name: trimmed })
+  }
+
   const handleAdjustEnemyHp = (tokenId: string, delta: number) => {
     if (!masterMap) return
     const nextTokens = masterMap.tokens.map((tok) => {
@@ -351,11 +436,101 @@ export function MasterMapPage() {
     })
   }
 
-  const handleGridChange = (patch: Partial<GridConfig>) => {
+  const buildValidatedGrid = (draft: NonNullable<typeof gridDraft>): GridConfig | null => {
+    const cols = Number(draft.cols)
+    const rows = Number(draft.rows)
+    const cellSizePx = Number(draft.cellSizePx)
+    const offsetX = Number(draft.offsetX)
+    const offsetY = Number(draft.offsetY)
+    const visionRangeCells = Number(draft.visionRangeCells)
+    if (
+      !Number.isFinite(cols) ||
+      cols < 4 ||
+      cols > 80 ||
+      !Number.isFinite(rows) ||
+      rows < 4 ||
+      rows > 80 ||
+      !Number.isFinite(cellSizePx) ||
+      cellSizePx < 12 ||
+      cellSizePx > 512 ||
+      !Number.isFinite(offsetX) ||
+      !Number.isFinite(offsetY) ||
+      !Number.isFinite(visionRangeCells) ||
+      visionRangeCells < 1 ||
+      visionRangeCells > 40
+    ) {
+      return null
+    }
+    return {
+      cols: Math.round(cols),
+      rows: Math.round(rows),
+      cellSizePx: Math.round(cellSizePx),
+      offsetX,
+      offsetY,
+      gridOpacity: draft.gridOpacity,
+      visionRangeCells: Math.round(visionRangeCells),
+      coneAngleDeg: draft.coneAngleDeg,
+    }
+  }
+
+  const commitGridDraft = (draft: NonNullable<typeof gridDraft>, immediate = false) => {
     if (!masterMap) return
-    void updateMasterMap(masterMap.id, {
-      grid: { ...masterMap.grid, ...patch },
-    })
+    if (gridDebounceRef.current) {
+      clearTimeout(gridDebounceRef.current)
+      gridDebounceRef.current = null
+    }
+    const valid = buildValidatedGrid(draft)
+    if (!valid) {
+      pendingGridMapIdRef.current = masterMap.id
+      return
+    }
+    const targetMapId = masterMap.id
+    if (immediate) {
+      pendingGridMapIdRef.current = null
+      void updateMasterMap(targetMapId, { grid: valid })
+      return
+    }
+    pendingGridMapIdRef.current = targetMapId
+    gridDebounceRef.current = setTimeout(() => {
+      gridDebounceRef.current = null
+      pendingGridMapIdRef.current = null
+      void updateMasterMap(targetMapId, { grid: valid })
+    }, 300)
+  }
+
+  const handleGridDraftChange = (
+    patch: Partial<NonNullable<typeof gridDraft>>,
+    immediate = false
+  ) => {
+    if (!gridDraft) return
+    const next = { ...gridDraft, ...patch }
+    setGridDraft(next)
+    commitGridDraft(next, immediate)
+  }
+
+  const handleGridBlur = () => {
+    if (!masterMap || !gridDraft) return
+    const valid = buildValidatedGrid(gridDraft)
+    if (valid) {
+      commitGridDraft(gridDraft, true)
+    } else {
+      // Revert invalid partial draft back to persisted map grid
+      if (gridDebounceRef.current) {
+        clearTimeout(gridDebounceRef.current)
+        gridDebounceRef.current = null
+      }
+      pendingGridMapIdRef.current = null
+      setGridDraft({
+        cols: String(masterMap.grid.cols),
+        rows: String(masterMap.grid.rows),
+        cellSizePx: String(masterMap.grid.cellSizePx),
+        offsetX: String(masterMap.grid.offsetX),
+        offsetY: String(masterMap.grid.offsetY),
+        visionRangeCells: String(masterMap.grid.visionRangeCells),
+        gridOpacity: masterMap.grid.gridOpacity,
+        coneAngleDeg: masterMap.grid.coneAngleDeg || 90,
+      })
+    }
   }
 
   const toolButtons: { key: MasterMapTool; icon: string; label: string }[] = [
@@ -387,6 +562,40 @@ export function MasterMapPage() {
           <h1 className="font-headline text-sm md:text-lg font-black uppercase tracking-wider text-primary">
             {t('battlemap.masterTitle')}
           </h1>
+          {masterMap &&
+            (renamingMap ? (
+              <form onSubmit={handleRenameSubmit} className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value={renameDraft}
+                  onChange={(e) => setRenameDraft(e.target.value)}
+                  data-testid="rename-map-input"
+                  autoFocus
+                  className="rounded-lg bg-black/50 border border-primary/50 px-2.5 py-1 text-xs text-on-surface focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  data-testid="rename-map-save"
+                  className="px-2 py-1 rounded-lg bg-primary/20 border border-primary/40 text-primary text-[10px] font-bold uppercase cursor-pointer"
+                >
+                  OK
+                </button>
+              </form>
+            ) : (
+              <button
+                type="button"
+                data-testid="rename-map-btn"
+                title={t('battlemap.renameMap')}
+                onClick={() => {
+                  setRenameDraft(masterMap.name)
+                  setRenamingMap(true)
+                }}
+                className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container-high/60 border border-white/10 hover:border-primary/40 text-xs text-tertiary hover:text-on-surface cursor-pointer"
+              >
+                <span className="truncate max-w-[200px]">{masterMap.name}</span>
+                <span className="material-symbols-outlined text-xs">edit</span>
+              </button>
+            ))}
         </div>
 
         <div className="flex items-center gap-2.5">
@@ -710,7 +919,7 @@ export function MasterMapPage() {
                   })}
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {(masterTool === 'wall' || masterTool === 'door') && (
                     <button
                       type="button"
@@ -727,6 +936,47 @@ export function MasterMapPage() {
                         : t('battlemap.freeAngleWalls')}
                     </button>
                   )}
+
+                  {(masterTool === 'fogReveal' || masterTool === 'fogHide') && (
+                    <div className="flex items-center gap-1 px-1.5 py-1 rounded-xl bg-surface-container-high/60 border border-white/10">
+                      <span className="text-[10px] text-tertiary uppercase px-1">
+                        {t('battlemap.fogBrush')}
+                      </span>
+                      {([1, 3, 5] as const).map((sz) => (
+                        <button
+                          key={sz}
+                          type="button"
+                          data-testid={`fog-brush-${sz}`}
+                          onClick={() => setFogBrushSize(sz)}
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-bold cursor-pointer ${
+                            fogBrushSize === sz
+                              ? 'bg-primary/25 text-primary border border-primary/50'
+                              : 'text-tertiary hover:text-white'
+                          }`}
+                        >
+                          {sz}×{sz}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    data-testid="reveal-all-fog-btn"
+                    onClick={() => void fogOverride(masterMap.id, 'revealAll')}
+                    className="px-2.5 py-1.5 rounded-xl bg-surface-container-high/60 border border-white/10 hover:border-emerald-400/50 text-emerald-300 font-label text-[10px] uppercase tracking-wider cursor-pointer"
+                  >
+                    {t('battlemap.revealAllFog')}
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="hide-all-fog-btn"
+                    onClick={() => void fogOverride(masterMap.id, 'hideAll')}
+                    className="px-2.5 py-1.5 rounded-xl bg-surface-container-high/60 border border-white/10 hover:border-error/50 text-error font-label text-[10px] uppercase tracking-wider cursor-pointer"
+                  >
+                    {t('battlemap.hideAllFog')}
+                  </button>
 
                   <button
                     type="button"
@@ -749,6 +999,7 @@ export function MasterMapPage() {
                 onCellPing={(col, row) => void sendPing(masterMap.id, col, row, 'Master', 'master', 'magenta')}
                 masterTool={masterTool}
                 snapWallsToGrid={snapWallsToGrid}
+                fogBrushSize={fogBrushSize}
                 onAddWall={handleAddWall}
                 onDeleteWall={handleDeleteWall}
                 onToggleDoor={handleToggleDoor}
@@ -886,15 +1137,28 @@ export function MasterMapPage() {
                               ({tok.col},{tok.row})
                             </span>
                           </button>
-                          <button
-                            type="button"
-                            data-testid={`remove-token-${tok.id}`}
-                            onClick={() => handleRemoveToken(tok.id)}
-                            title={t('battlemap.removeToken')}
-                            className="text-tertiary hover:text-error cursor-pointer"
-                          >
-                            ✕
-                          </button>
+                          <div className="flex items-center gap-1">
+                            {tok.type === 'enemy' && (
+                              <button
+                                type="button"
+                                data-testid={`duplicate-token-${tok.id}`}
+                                onClick={() => handleDuplicateEnemy(tok)}
+                                title={t('battlemap.duplicateEnemy')}
+                                className="text-tertiary hover:text-primary px-1 cursor-pointer"
+                              >
+                                ⧉
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              data-testid={`remove-token-${tok.id}`}
+                              onClick={() => handleRemoveToken(tok.id)}
+                              title={t('battlemap.removeToken')}
+                              className="text-tertiary hover:text-error cursor-pointer"
+                            >
+                              ✕
+                            </button>
+                          </div>
                         </div>
 
                         {tok.type === 'enemy' && (
@@ -955,97 +1219,146 @@ export function MasterMapPage() {
                   <section className="rounded-2xl bg-surface-container/85 backdrop-blur-md border border-white/10 p-4">
                     <FacingCompassDial
                       facingDeg={selectedToken.facingDeg}
+                      coneAngleDeg={masterMap.grid.coneAngleDeg}
                       onChangeFacing={(deg) => handleMasterRotateToken(selectedToken.id, deg)}
                     />
                   </section>
                 )}
 
               {/* Grid & Vision Range Calibration */}
-              <section className="rounded-2xl bg-surface-container/85 backdrop-blur-md border border-white/10 p-4 space-y-2.5">
-                <h2 className="font-headline text-xs font-bold uppercase tracking-widest text-primary">
-                  {t('battlemap.gridSettings')}
-                </h2>
+              {gridDraft && (
+                <section className="rounded-2xl bg-surface-container/85 backdrop-blur-md border border-white/10 p-4 space-y-2.5">
+                  <h2 className="font-headline text-xs font-bold uppercase tracking-widest text-primary">
+                    {t('battlemap.gridSettings')}
+                  </h2>
 
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <label className="space-y-1">
-                    <span className="text-[10px] text-tertiary uppercase">{t('battlemap.cols')}</span>
-                    <input
-                      type="number"
-                      min={4}
-                      max={80}
-                      value={masterMap.grid.cols}
-                      data-testid="grid-cols-input"
-                      onChange={(e) => handleGridChange({ cols: Number(e.target.value) || 24 })}
-                      className="w-full rounded-lg bg-black/40 border border-white/10 px-2 py-1 font-mono text-on-surface"
-                    />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="text-[10px] text-tertiary uppercase">{t('battlemap.rows')}</span>
-                    <input
-                      type="number"
-                      min={4}
-                      max={80}
-                      value={masterMap.grid.rows}
-                      data-testid="grid-rows-input"
-                      onChange={(e) => handleGridChange({ rows: Number(e.target.value) || 16 })}
-                      className="w-full rounded-lg bg-black/40 border border-white/10 px-2 py-1 font-mono text-on-surface"
-                    />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="text-[10px] text-tertiary uppercase">
-                      {t('battlemap.cellSizePx')}
-                    </span>
-                    <input
-                      type="number"
-                      min={16}
-                      max={512}
-                      value={masterMap.grid.cellSizePx}
-                      onChange={(e) =>
-                        handleGridChange({ cellSizePx: Number(e.target.value) || 64 })
-                      }
-                      className="w-full rounded-lg bg-black/40 border border-white/10 px-2 py-1 font-mono text-on-surface"
-                    />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="text-[10px] text-tertiary uppercase">
-                      {t('battlemap.visionRange')}
-                    </span>
-                    <input
-                      type="number"
-                      min={1}
-                      max={40}
-                      value={masterMap.grid.visionRangeCells}
-                      data-testid="vision-range-input"
-                      onChange={(e) =>
-                        handleGridChange({ visionRangeCells: Number(e.target.value) || 8 })
-                      }
-                      className="w-full rounded-lg bg-black/40 border border-white/10 px-2 py-1 font-mono text-primary font-bold"
-                    />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="text-[10px] text-tertiary uppercase">
-                      {t('battlemap.offsetX')}
-                    </span>
-                    <input
-                      type="number"
-                      value={masterMap.grid.offsetX}
-                      onChange={(e) => handleGridChange({ offsetX: Number(e.target.value) || 0 })}
-                      className="w-full rounded-lg bg-black/40 border border-white/10 px-2 py-1 font-mono text-on-surface"
-                    />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="text-[10px] text-tertiary uppercase">
-                      {t('battlemap.offsetY')}
-                    </span>
-                    <input
-                      type="number"
-                      value={masterMap.grid.offsetY}
-                      onChange={(e) => handleGridChange({ offsetY: Number(e.target.value) || 0 })}
-                      className="w-full rounded-lg bg-black/40 border border-white/10 px-2 py-1 font-mono text-on-surface"
-                    />
-                  </label>
-                </div>
-              </section>
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <label className="space-y-1">
+                      <span className="text-[10px] text-tertiary uppercase">{t('battlemap.cols')}</span>
+                      <input
+                        type="number"
+                        min={4}
+                        max={80}
+                        value={gridDraft.cols}
+                        data-testid="grid-cols-input"
+                        onChange={(e) => handleGridDraftChange({ cols: e.target.value })}
+                        onBlur={handleGridBlur}
+                        className="w-full rounded-lg bg-black/40 border border-white/10 px-2 py-1 font-mono text-on-surface"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-[10px] text-tertiary uppercase">{t('battlemap.rows')}</span>
+                      <input
+                        type="number"
+                        min={4}
+                        max={80}
+                        value={gridDraft.rows}
+                        data-testid="grid-rows-input"
+                        onChange={(e) => handleGridDraftChange({ rows: e.target.value })}
+                        onBlur={handleGridBlur}
+                        className="w-full rounded-lg bg-black/40 border border-white/10 px-2 py-1 font-mono text-on-surface"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-[10px] text-tertiary uppercase">
+                        {t('battlemap.cellSizePx')}
+                      </span>
+                      <input
+                        type="number"
+                        min={12}
+                        max={512}
+                        value={gridDraft.cellSizePx}
+                        onChange={(e) => handleGridDraftChange({ cellSizePx: e.target.value })}
+                        onBlur={handleGridBlur}
+                        className="w-full rounded-lg bg-black/40 border border-white/10 px-2 py-1 font-mono text-on-surface"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-[10px] text-tertiary uppercase">
+                        {t('battlemap.visionRange')}
+                      </span>
+                      <input
+                        type="number"
+                        min={1}
+                        max={40}
+                        value={gridDraft.visionRangeCells}
+                        data-testid="vision-range-input"
+                        onChange={(e) =>
+                          handleGridDraftChange({ visionRangeCells: e.target.value })
+                        }
+                        onBlur={handleGridBlur}
+                        className="w-full rounded-lg bg-black/40 border border-white/10 px-2 py-1 font-mono text-primary font-bold"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-[10px] text-tertiary uppercase">
+                        {t('battlemap.offsetX')}
+                      </span>
+                      <input
+                        type="number"
+                        value={gridDraft.offsetX}
+                        onChange={(e) => handleGridDraftChange({ offsetX: e.target.value })}
+                        onBlur={handleGridBlur}
+                        className="w-full rounded-lg bg-black/40 border border-white/10 px-2 py-1 font-mono text-on-surface"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-[10px] text-tertiary uppercase">
+                        {t('battlemap.offsetY')}
+                      </span>
+                      <input
+                        type="number"
+                        value={gridDraft.offsetY}
+                        onChange={(e) => handleGridDraftChange({ offsetY: e.target.value })}
+                        onBlur={handleGridBlur}
+                        className="w-full rounded-lg bg-black/40 border border-white/10 px-2 py-1 font-mono text-on-surface"
+                      />
+                    </label>
+                  </div>
+
+                  <div className="space-y-2 pt-1 border-t border-white/10 text-xs">
+                    <label className="block space-y-1">
+                      <span className="text-[10px] text-tertiary uppercase">
+                        {t('battlemap.coneAngle')}
+                      </span>
+                      <select
+                        value={gridDraft.coneAngleDeg}
+                        data-testid="vision-cone-select"
+                        onChange={(e) =>
+                          handleGridDraftChange({ coneAngleDeg: Number(e.target.value) }, true)
+                        }
+                        className="w-full rounded-lg bg-black/40 border border-white/10 px-2 py-1.5 text-xs text-on-surface"
+                      >
+                        <option value={90}>90°</option>
+                        <option value={120}>120°</option>
+                        <option value={180}>180°</option>
+                        <option value={360}>{t('battlemap.cone360')}</option>
+                      </select>
+                    </label>
+
+                    <label className="block space-y-1">
+                      <div className="flex items-center justify-between text-[10px] text-tertiary uppercase">
+                        <span>{t('battlemap.gridOpacity')}</span>
+                        <span className="font-mono text-on-surface">
+                          {Math.round(gridDraft.gridOpacity * 100)}%
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={1}
+                        step={0.05}
+                        value={gridDraft.gridOpacity}
+                        data-testid="grid-opacity-input"
+                        onChange={(e) =>
+                          handleGridDraftChange({ gridOpacity: Number(e.target.value) })
+                        }
+                        className="w-full accent-primary cursor-pointer"
+                      />
+                    </label>
+                  </div>
+                </section>
+              )}
             </>
           )}
         </aside>

@@ -38,9 +38,12 @@ export async function prepareMapImageFile(file: File): Promise<PreparedMapImage>
       resolve(res)
     }
 
+    const isJsdom = typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)
+    const timeoutMs = isJsdom ? 150 : 5000
+
     const fallbackTimer = setTimeout(() => {
       finish({ dataUrl: rawDataUrl, width: 1600, height: 1000 })
-    }, 350)
+    }, timeoutMs)
 
     const img = new Image()
     img.onload = () => {
@@ -62,6 +65,9 @@ export async function prepareMapImageFile(file: File): Promise<PreparedMapImage>
         }
         ctx.drawImage(img, 0, 0, outW, outH)
         let compressed = canvas.toDataURL('image/webp', 0.84)
+        if (compressed.length > 3_800_000) {
+          compressed = canvas.toDataURL('image/jpeg', 0.78)
+        }
         if (!compressed.startsWith('data:image/')) {
           compressed = rawDataUrl
         }

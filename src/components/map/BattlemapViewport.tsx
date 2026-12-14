@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type {
   EnemyHealthStatus,
   MapToken,
@@ -13,7 +13,10 @@ import {
   computeReachableCellsPF1e,
   computeTokenVisionPolygon,
   getTokenOccupiedCells,
+  isCellInBounds,
   isEnemyVisibleToParty,
+  isWallVisibleToParty,
+  parseCellKey,
   snapGridCoordinate,
 } from '../../lib/battlemap-engine'
 import { useCharacterStore } from '../../store/useCharacterStore'
@@ -30,6 +33,8 @@ export type MasterMapTool =
   | 'fogReveal'
   | 'fogHide'
   | 'ping'
+
+export type FogBrushSize = 1 | 3 | 5
 
 const ACCENT_HEX: Record<TokenAccentColor, string> = {
   cyan: '#00f0ff',
@@ -50,6 +55,33 @@ const ENEMY_STATUS_STYLE: Record<
   defeated: { color: '#64748b', labelKey: 'battlemap.enemyDefeated' },
 }
 
+const MIN_ZOOM = 0.35
+const MAX_ZOOM = 2.75
+const DRAG_THRESHOLD_PX = 5
+const CLIENT_PING_TTL_MS = 8500
+
+function clampZoom(z: number): number {
+  return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Number(z.toFixed(2))))
+}
+
+function tryCapturePointer(el: HTMLElement | null, pointerId: number) {
+  try {
+    el?.setPointerCapture?.(pointerId)
+  } catch {
+    // Ignore in environments where pointer capture is unavailable (e.g. JSDOM)
+  }
+}
+
+function tryReleasePointer(el: HTMLElement | null, pointerId: number) {
+  try {
+    if (el?.hasPointerCapture?.(pointerId)) {
+      el.releasePointerCapture(pointerId)
+    }
+  } catch {
+    // Ignore
+  }
+}
+
 export interface BattlemapViewportProps {
   map: TacticalMapState
   imageUrl: string
@@ -61,10 +93,31 @@ export interface BattlemapViewportProps {
   pingMode?: boolean
   masterTool?: MasterMapTool
   snapWallsToGrid?: boolean
+  fogBrushSize?: FogBrushSize
   onAddWall?: (segment: Omit<MapWallSegment, 'id'>) => void
   onDeleteWall?: (wallId: string) => void
   onToggleDoor?: (wallId: string) => void
   onFogPaintCells?: (cells: string[], mode: 'reveal' | 'hide') => void
+}
+
+interface TokenDragState {
+  tokenId: string
+  startX: number
+  startY: number
+  col: number
+  row: number
+  size: 1 | 2 | 3
+  color: TokenAccentColor
+  active: boolean
+}
+
+interface PanCandidateState {
+  pointerId: number
+  startX: number
+  startY: number
+  panX: number
+  panY: number
+  active: boolean
 }
 
 export function BattlemapViewport({
@@ -78,6 +131,7 @@ export function BattlemapViewport({
   pingMode = false,
   masterTool = 'select',
   snapWallsToGrid = true,
+  fogBrushSize = 1,
   onAddWall,
   onDeleteWall,
   onToggleDoor,
@@ -86,17 +140,68 @@ export function BattlemapViewport({
   const { t, locale } = useTranslation()
   const characters = useCharacterStore((s) => s.characters)
   const sessions = useSessionStore((s) => s.sessions)
+  const gridPatternId = useId().replace(/:/g, '_')
 
   const containerRef = useRef<HTMLDivElement | null>(null)
   const [zoom, setZoom] = useState(1)
   const [pan, setPan] = useState({ x: 16, y: 16 })
+  const cameraRef = useRef({ zoom: 1, pan: { x: 16, y: 16 } })
+
+  useEffect(() => {
+    cameraRef.current = { zoom, pan }
+  }, [zoom, pan])
+
+  const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map())
+  const pinchStateRef = useRef<{
+    dist: number
+    zoom: number
+    panX: number
+    panY: number
+    midX: number
+    midY: number
+  } | null>(null)
+  const panCandidateRef = useRef<PanCandidateState | null>(null)
   const [isPanning, setIsPanning] = useState(false)
-  const panOriginRef = useRef<{ startX: number; startY: number; panX: number; panY: number } | null>(
-    null
+
+  const [dragState, setDragState] = useState<TokenDragState | null>(null)
+  const dragStateRef = useRef<TokenDragState | null>(null)
+  const updateDragState = useCallback((next: TokenDragState | null) => {
+    dragStateRef.current = next
+    setDragState(next)
+  }, [])
+
+  const fogStrokeRef = useRef<Set<string> | null>(null)
+  const [fogPreviewCells, setFogPreviewCells] = useState<string[]>([])
+  const [hoverCell, setHoverCell] = useState<{ col: number; row: number } | null>(null)
+
+  const suppressNextClickRef = useRef(false)
+  const [wallAnchorState, setWallAnchorState] = useState<{
+    mapId: string
+    tool: MasterMapTool
+    x: number
+    y: number
+  } | null>(null)
+  const [wallPreviewState, setWallPreviewState] = useState<{
+    mapId: string
+    tool: MasterMapTool
+    x: number
+    y: number
+  } | null>(null)
+  const wallAnchor = useMemo(
+    () =>
+      wallAnchorState && wallAnchorState.mapId === map.id && wallAnchorState.tool === masterTool
+        ? { x: wallAnchorState.x, y: wallAnchorState.y }
+        : null,
+    [wallAnchorState, map.id, masterTool]
   )
-  const [draggingTokenId, setDraggingTokenId] = useState<string | null>(null)
-  const [wallAnchor, setWallAnchor] = useState<{ x: number; y: number } | null>(null)
-  const [wallPreview, setWallPreview] = useState<{ x: number; y: number } | null>(null)
+  const wallPreview = useMemo(
+    () =>
+      wallPreviewState && wallPreviewState.mapId === map.id && wallPreviewState.tool === masterTool
+        ? { x: wallPreviewState.x, y: wallPreviewState.y }
+        : null,
+    [wallPreviewState, map.id, masterTool]
+  )
+  const [now, setNow] = useState(() => Date.now())
 
   const { grid, walls, tokens, fog, pings } = map
   const cellPx = grid.cellSizePx
@@ -104,6 +209,88 @@ export function BattlemapViewport({
   const gridHeightPx = grid.rows * cellPx
   const stageWidth = Math.max(map.imageWidth || gridWidthPx, grid.offsetX + gridWidthPx)
   const stageHeight = Math.max(map.imageHeight || gridHeightPx, grid.offsetY + gridHeightPx)
+
+  const fitToScreen = useCallback(() => {
+    const container = containerRef.current
+    if (!container) return
+    const rect = container.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
+    const fitZoom = Math.max(
+      MIN_ZOOM,
+      Math.min(
+        1.5,
+        Number(
+          Math.min((rect.width - 32) / stageWidth, (rect.height - 32) / stageHeight).toFixed(2)
+        )
+      )
+    )
+    setZoom(fitZoom)
+    setPan({
+      x: Math.round((rect.width - stageWidth * fitZoom) / 2),
+      y: Math.round((rect.height - stageHeight * fitZoom) / 2),
+    })
+  }, [stageWidth, stageHeight])
+
+  // Auto-fit when switching maps (no-op in JSDOM where rect.width === 0)
+  useEffect(() => {
+    fitToScreen()
+  }, [map.id, fitToScreen])
+
+  // Escape key cancels wall drawing or deselects token
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (wallAnchor) {
+        setWallAnchorState(null)
+        setWallPreviewState(null)
+      } else {
+        onSelectToken(null)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [wallAnchor, onSelectToken])
+
+  // Local ping expiry timer (active only while pings exist)
+  useEffect(() => {
+    if (pings.length === 0) return
+    const timer = setInterval(() => {
+      setNow(Date.now())
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [pings.length])
+
+  // Non-passive wheel listener for smooth cursor-centered zoom without scrolling page
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container) return
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      const rect = container.getBoundingClientRect()
+      const { zoom: prevZoom, pan: prevPan } = cameraRef.current
+      const factor = e.deltaY < 0 ? 1.12 : 0.89
+      const nextZoom = clampZoom(prevZoom * factor)
+      if (nextZoom === prevZoom) return
+
+      const mouseX = e.clientX - rect.left
+      const mouseY = e.clientY - rect.top
+      const scale = nextZoom / prevZoom
+      setZoom(nextZoom)
+      setPan({
+        x: Math.round(mouseX - (mouseX - prevPan.x) * scale),
+        y: Math.round(mouseY - (mouseY - prevPan.y) * scale),
+      })
+    }
+    container.addEventListener('wheel', onWheel, { passive: false })
+    return () => container.removeEventListener('wheel', onWheel)
+  }, [])
+
+  const scheduleResetSuppressClick = () => {
+    suppressNextClickRef.current = true
+    setTimeout(() => {
+      suppressNextClickRef.current = false
+    }, 0)
+  }
 
   const visibility = useMemo(
     () => computePartyVisibility(tokens, grid, walls, fog),
@@ -115,7 +302,6 @@ export function BattlemapViewport({
     [tokens, selectedTokenId]
   )
 
-  // Compute live speed in feet for selected allied token
   const selectedTokenSpeedFeet = useMemo(() => {
     if (!selectedToken) return 30
     if (selectedToken.type === 'pc' && selectedToken.characterId) {
@@ -125,7 +311,6 @@ export function BattlemapViewport({
     return selectedToken.speedFeet ?? 30
   }, [selectedToken, characters])
 
-  // Only visible enemies act as obstacles in PF1e reachability highlight (no metagame leak)
   const visibleEnemyCellSet = useMemo(() => {
     const set = new Set<string>()
     for (const tok of tokens) {
@@ -155,7 +340,65 @@ export function BattlemapViewport({
     )
   }, [selectedToken, selectedTokenSpeedFeet, grid, walls, visibleEnemyCellSet, role, masterTool])
 
-  // Smooth vision cone polygons for allied tokens
+  // Single SVG path for PF1e reachable cells (expands multi-cell token footprints)
+  const reachablePath = useMemo(() => {
+    if (reachableCells.size === 0 || !selectedToken) return ''
+    const size = selectedToken.size
+    const rendered = new Set<string>()
+    const parts: string[] = []
+    for (const [key, cost] of reachableCells) {
+      if (cost <= 0) continue
+      const parsed = parseCellKey(key)
+      if (!parsed) continue
+      for (let dr = 0; dr < size; dr++) {
+        for (let dc = 0; dc < size; dc++) {
+          const c = parsed.col + dc
+          const r = parsed.row + dr
+          if (c < 0 || r < 0 || c >= grid.cols || r >= grid.rows) continue
+          const cellK = cellKey(c, r)
+          if (rendered.has(cellK)) continue
+          rendered.add(cellK)
+          parts.push(`M${c * cellPx} ${r * cellPx}h${cellPx}v${cellPx}h-${cellPx}z`)
+        }
+      }
+    }
+    return parts.join('')
+  }, [reachableCells, selectedToken, grid.cols, grid.rows, cellPx])
+
+  // Two memoized SVG paths for Fog of War (Unexplored vs Explored Shroud)
+  const { unexploredFogPath, exploredFogPath } = useMemo(() => {
+    const unexploredParts: string[] = []
+    const exploredParts: string[] = []
+    for (let r = 0; r < grid.rows; r++) {
+      for (let c = 0; c < grid.cols; c++) {
+        const key = cellKey(c, r)
+        if (visibility.visibleSet.has(key)) continue
+        const cmd = `M${c * cellPx} ${r * cellPx}h${cellPx}v${cellPx}h-${cellPx}z`
+        if (visibility.exploredSet.has(key)) {
+          exploredParts.push(cmd)
+        } else {
+          unexploredParts.push(cmd)
+        }
+      }
+    }
+    return {
+      unexploredFogPath: unexploredParts.join(''),
+      exploredFogPath: exploredParts.join(''),
+    }
+  }, [grid.rows, grid.cols, cellPx, visibility.visibleSet, visibility.exploredSet])
+
+  // Fog brush stroke preview path
+  const fogPreviewPath = useMemo(() => {
+    if (fogPreviewCells.length === 0) return ''
+    const parts: string[] = []
+    for (const key of fogPreviewCells) {
+      const parsed = parseCellKey(key)
+      if (!parsed) continue
+      parts.push(`M${parsed.col * cellPx} ${parsed.row * cellPx}h${cellPx}v${cellPx}h-${cellPx}z`)
+    }
+    return parts.join('')
+  }, [fogPreviewCells, cellPx])
+
   const alliedCones = useMemo(() => {
     return tokens
       .filter((tok) => tok.type === 'pc' || tok.type === 'companion')
@@ -165,7 +408,6 @@ export function BattlemapViewport({
       }))
   }, [tokens, grid, walls])
 
-  // Filter tokens rendered on canvas (players only see visible unhidden enemies)
   const renderedTokens = useMemo(() => {
     if (role === 'master') return tokens
     return tokens.filter(
@@ -176,7 +418,15 @@ export function BattlemapViewport({
     )
   }, [tokens, role, visibility.visibleSet])
 
-  const clientPointToGrid = (clientX: number, clientY: number): { gx: number; gy: number } | null => {
+  const activePings = useMemo(
+    () => pings.filter((p) => now - p.createdAt <= CLIENT_PING_TTL_MS),
+    [pings, now]
+  )
+
+  const clientPointToGrid = (
+    clientX: number,
+    clientY: number
+  ): { gx: number; gy: number } | null => {
     const container = containerRef.current
     if (!container) return null
     const rect = container.getBoundingClientRect()
@@ -185,6 +435,33 @@ export function BattlemapViewport({
     const gx = (stageX - grid.offsetX) / cellPx
     const gy = (stageY - grid.offsetY) / cellPx
     return { gx, gy }
+  }
+
+  const clientPointToCell = (
+    clientX: number,
+    clientY: number
+  ): { col: number; row: number } | null => {
+    const pt = clientPointToGrid(clientX, clientY)
+    if (!pt) return null
+    return {
+      col: Math.max(0, Math.min(grid.cols - 1, Math.floor(pt.gx))),
+      row: Math.max(0, Math.min(grid.rows - 1, Math.floor(pt.gy))),
+    }
+  }
+
+  const getBrushCells = (centerCol: number, centerRow: number): string[] => {
+    const radius = Math.floor(fogBrushSize / 2)
+    const cells: string[] = []
+    for (let dr = -radius; dr <= radius; dr++) {
+      for (let dc = -radius; dc <= radius; dc++) {
+        const c = centerCol + dc
+        const r = centerRow + dr
+        if (isCellInBounds(c, r, grid.cols, grid.rows)) {
+          cells.push(cellKey(c, r))
+        }
+      }
+    }
+    return cells
   }
 
   const normalizeWallPoint = (gx: number, gy: number) => {
@@ -209,7 +486,9 @@ export function BattlemapViewport({
         return
       }
       if (selectedToken && (selectedToken.type === 'pc' || selectedToken.type === 'companion')) {
-        onMoveToken(selectedToken.id, col, row)
+        const targetCol = Math.max(0, Math.min(grid.cols - selectedToken.size, col))
+        const targetRow = Math.max(0, Math.min(grid.rows - selectedToken.size, row))
+        onMoveToken(selectedToken.id, targetCol, targetRow)
       }
       return
     }
@@ -220,22 +499,44 @@ export function BattlemapViewport({
       return
     }
     if (masterTool === 'fogReveal') {
-      onFogPaintCells?.([cellKey(col, row)], 'reveal')
+      onFogPaintCells?.(getBrushCells(col, row), 'reveal')
       return
     }
     if (masterTool === 'fogHide') {
-      onFogPaintCells?.([cellKey(col, row)], 'hide')
+      onFogPaintCells?.(getBrushCells(col, row), 'hide')
       return
     }
     if (masterTool === 'select' && selectedToken) {
-      onMoveToken(selectedToken.id, col, row)
+      const targetCol = Math.max(0, Math.min(grid.cols - selectedToken.size, col))
+      const targetRow = Math.max(0, Math.min(grid.rows - selectedToken.size, row))
+      onMoveToken(selectedToken.id, targetCol, targetRow)
     }
   }
 
-  const handleCellPointerUp = (col: number, row: number) => {
-    if (draggingTokenId) {
-      onMoveToken(draggingTokenId, col, row)
-      setDraggingTokenId(null)
+  const handleGridSurfaceClick = (e: React.MouseEvent<SVGRectElement>) => {
+    if (suppressNextClickRef.current) {
+      suppressNextClickRef.current = false
+      return
+    }
+    const cell = clientPointToCell(e.clientX, e.clientY)
+    if (!cell) return
+    handleCellClick(cell.col, cell.row)
+  }
+
+  const handleGridSurfacePointerDown = (e: React.PointerEvent<SVGRectElement>) => {
+    if (
+      role === 'master' &&
+      (masterTool === 'fogReveal' || masterTool === 'fogHide') &&
+      e.button === 0 &&
+      !e.altKey
+    ) {
+      e.stopPropagation()
+      const cell = clientPointToCell(e.clientX, e.clientY)
+      if (!cell) return
+      const cells = getBrushCells(cell.col, cell.row)
+      fogStrokeRef.current = new Set(cells)
+      setFogPreviewCells(cells)
+      tryCapturePointer(containerRef.current, e.pointerId)
     }
   }
 
@@ -247,8 +548,8 @@ export function BattlemapViewport({
     const snapped = normalizeWallPoint(pt.gx, pt.gy)
 
     if (!wallAnchor) {
-      setWallAnchor(snapped)
-      setWallPreview(snapped)
+      setWallAnchorState({ mapId: map.id, tool: masterTool, ...snapped })
+      setWallPreviewState({ mapId: map.id, tool: masterTool, ...snapped })
       return
     }
 
@@ -262,15 +563,15 @@ export function BattlemapViewport({
         ...(masterTool === 'door' ? { open: false } : {}),
       })
     }
-    setWallAnchor(null)
-    setWallPreview(null)
+    setWallAnchorState(null)
+    setWallPreviewState(null)
   }
 
   const handleWallLayerMove = (e: React.MouseEvent<SVGRectElement>) => {
     if (!wallAnchor) return
     const pt = clientPointToGrid(e.clientX, e.clientY)
     if (!pt) return
-    setWallPreview(normalizeWallPoint(pt.gx, pt.gy))
+    setWallPreviewState({ mapId: map.id, tool: masterTool, ...normalizeWallPoint(pt.gx, pt.gy) })
   }
 
   const centerOnToken = (tok: MapToken | null) => {
@@ -290,57 +591,203 @@ export function BattlemapViewport({
     })
   }
 
-  const handleBackgroundPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button === 1 || (e.button === 0 && e.altKey)) {
-      setIsPanning(true)
-      panOriginRef.current = {
+  const isWallDrawingMode = role === 'master' && (masterTool === 'wall' || masterTool === 'door')
+  const isFogPaintingMode =
+    role === 'master' && (masterTool === 'fogReveal' || masterTool === 'fogHide')
+
+  const handleContainerPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+
+    // Two-finger touch pinch-to-zoom & pan
+    if (activePointersRef.current.size === 2) {
+      const pts = Array.from(activePointersRef.current.values())
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1
+      const rect = containerRef.current?.getBoundingClientRect()
+      const midX = (pts[0].x + pts[1].x) / 2 - (rect?.left ?? 0)
+      const midY = (pts[0].y + pts[1].y) / 2 - (rect?.top ?? 0)
+      pinchStateRef.current = {
+        dist,
+        zoom,
+        panX: pan.x,
+        panY: pan.y,
+        midX,
+        midY,
+      }
+      panCandidateRef.current = null
+      setIsPanning(false)
+      updateDragState(null)
+      return
+    }
+
+    const forcePan = e.button === 1 || (e.button === 0 && e.altKey)
+    const allowLeftPan = e.button === 0 && !isWallDrawingMode && !isFogPaintingMode
+
+    if (forcePan || allowLeftPan) {
+      panCandidateRef.current = {
+        pointerId: e.pointerId,
         startX: e.clientX,
         startY: e.clientY,
         panX: pan.x,
         panY: pan.y,
+        active: forcePan,
+      }
+      if (forcePan) {
+        setIsPanning(true)
+        tryCapturePointer(containerRef.current, e.pointerId)
       }
     }
   }
 
-  const handleBackgroundPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isPanning || !panOriginRef.current) return
-    const dx = e.clientX - panOriginRef.current.startX
-    const dy = e.clientY - panOriginRef.current.startY
-    setPan({
-      x: panOriginRef.current.panX + dx,
-      y: panOriginRef.current.panY + dy,
-    })
+  const handleContainerPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (activePointersRef.current.has(e.pointerId)) {
+      activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    }
+
+    // 1. Pinch-to-zoom
+    if (pinchStateRef.current && activePointersRef.current.size >= 2) {
+      const pts = Array.from(activePointersRef.current.values())
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1
+      const rect = containerRef.current?.getBoundingClientRect()
+      const midX = (pts[0].x + pts[1].x) / 2 - (rect?.left ?? 0)
+      const midY = (pts[0].y + pts[1].y) / 2 - (rect?.top ?? 0)
+      const ps = pinchStateRef.current
+      const nextZoom = clampZoom(ps.zoom * (dist / ps.dist))
+      const scale = nextZoom / ps.zoom
+      setZoom(nextZoom)
+      setPan({
+        x: Math.round(midX - (ps.midX - ps.panX) * scale),
+        y: Math.round(midY - (ps.midY - ps.panY) * scale),
+      })
+      return
+    }
+
+    // 2. Active Fog brush stroke
+    if (fogStrokeRef.current && isFogPaintingMode) {
+      const cell = clientPointToCell(e.clientX, e.clientY)
+      if (cell) {
+        const brush = getBrushCells(cell.col, cell.row)
+        let changed = false
+        for (const k of brush) {
+          if (!fogStrokeRef.current.has(k)) {
+            fogStrokeRef.current.add(k)
+            changed = true
+          }
+        }
+        if (changed) {
+          setFogPreviewCells(Array.from(fogStrokeRef.current))
+        }
+      }
+      return
+    }
+
+    // 3. Active Token drag
+    const currentDrag = dragStateRef.current
+    if (currentDrag) {
+      const movedPx = Math.hypot(e.clientX - currentDrag.startX, e.clientY - currentDrag.startY)
+      if (currentDrag.active || movedPx >= DRAG_THRESHOLD_PX) {
+        const pt = clientPointToGrid(e.clientX, e.clientY)
+        if (pt) {
+          const rawCol = Math.round(pt.gx - currentDrag.size / 2)
+          const rawRow = Math.round(pt.gy - currentDrag.size / 2)
+          const nextCol = Math.max(0, Math.min(grid.cols - currentDrag.size, rawCol))
+          const nextRow = Math.max(0, Math.min(grid.rows - currentDrag.size, rawRow))
+          updateDragState({ ...currentDrag, active: true, col: nextCol, row: nextRow })
+        }
+      }
+      return
+    }
+
+    // 4. Camera panning
+    const pc = panCandidateRef.current
+    if (pc && pc.pointerId === e.pointerId) {
+      const dx = e.clientX - pc.startX
+      const dy = e.clientY - pc.startY
+      if (!pc.active && Math.hypot(dx, dy) >= DRAG_THRESHOLD_PX) {
+        pc.active = true
+        setIsPanning(true)
+        tryCapturePointer(containerRef.current, e.pointerId)
+      }
+      if (pc.active) {
+        setPan({
+          x: pc.panX + dx,
+          y: pc.panY + dy,
+        })
+      }
+      return
+    }
+
+    // 5. Hover cell highlight
+    if (!isWallDrawingMode) {
+      const pt = clientPointToGrid(e.clientX, e.clientY)
+      if (pt && pt.gx >= 0 && pt.gy >= 0 && pt.gx < grid.cols && pt.gy < grid.rows) {
+        const col = Math.floor(pt.gx)
+        const row = Math.floor(pt.gy)
+        setHoverCell((prev) => (prev?.col === col && prev?.row === row ? prev : { col, row }))
+      } else if (hoverCell) {
+        setHoverCell(null)
+      }
+    }
   }
 
-  const handleBackgroundPointerUp = () => {
-    setIsPanning(false)
-    panOriginRef.current = null
-    setDraggingTokenId(null)
-  }
+  const handleContainerPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    activePointersRef.current.delete(e.pointerId)
+    if (activePointersRef.current.size < 2) {
+      pinchStateRef.current = null
+    }
+    tryReleasePointer(containerRef.current, e.pointerId)
 
-  const isWallDrawingMode = role === 'master' && (masterTool === 'wall' || masterTool === 'door')
+    // 1. Flush Fog brush stroke
+    if (fogStrokeRef.current) {
+      const painted = Array.from(fogStrokeRef.current)
+      fogStrokeRef.current = null
+      setFogPreviewCells([])
+      if (painted.length > 0) {
+        scheduleResetSuppressClick()
+        onFogPaintCells?.(painted, masterTool === 'fogReveal' ? 'reveal' : 'hide')
+      }
+      return
+    }
+
+    // 2. Finish Token drag
+    const currentDrag = dragStateRef.current
+    if (currentDrag) {
+      updateDragState(null)
+      if (currentDrag.active) {
+        scheduleResetSuppressClick()
+        onMoveToken(currentDrag.tokenId, currentDrag.col, currentDrag.row)
+      }
+      return
+    }
+
+    // 3. Finish Pan
+    const pc = panCandidateRef.current
+    if (pc && pc.pointerId === e.pointerId) {
+      if (pc.active) {
+        scheduleResetSuppressClick()
+      }
+      panCandidateRef.current = null
+      setIsPanning(false)
+    }
+  }
 
   return (
     <div
       ref={containerRef}
       data-testid="battlemap-viewport"
-      onPointerDown={handleBackgroundPointerDown}
-      onPointerMove={handleBackgroundPointerMove}
-      onPointerUp={handleBackgroundPointerUp}
-      onWheel={(e) => {
-        if (e.ctrlKey || e.metaKey) {
-          e.preventDefault()
-          const factor = e.deltaY < 0 ? 1.12 : 0.89
-          setZoom((z) => Math.max(0.35, Math.min(2.75, Number((z * factor).toFixed(2)))))
-        }
-      }}
-      className="relative w-full h-[68vh] min-h-[440px] rounded-2xl overflow-hidden bg-[#06060d] border border-white/10 shadow-2xl select-none"
+      onPointerDown={handleContainerPointerDown}
+      onPointerMove={handleContainerPointerMove}
+      onPointerUp={handleContainerPointerUp}
+      onPointerCancel={handleContainerPointerUp}
+      onPointerLeave={() => setHoverCell(null)}
+      className={`relative w-full h-[68vh] min-h-[440px] rounded-2xl overflow-hidden bg-[#06060d] border border-white/10 shadow-2xl select-none touch-none ${
+        isPanning ? 'cursor-grabbing' : ''
+      }`}
     >
       {/* Floating Zoom & Camera Controls */}
       <div className="absolute top-3 right-3 z-30 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-surface-container/90 backdrop-blur-md border border-white/10 shadow-lg">
         <button
           type="button"
-          onClick={() => setZoom((z) => Math.max(0.35, Number((z - 0.15).toFixed(2))))}
+          onClick={() => setZoom((z) => clampZoom(z - 0.15))}
           aria-label={t('battlemap.zoomOut')}
           title={t('battlemap.zoomOut')}
           className="px-2 py-1 rounded-lg text-xs font-mono text-tertiary hover:text-primary hover:bg-white/5 cursor-pointer"
@@ -352,7 +799,7 @@ export function BattlemapViewport({
         </span>
         <button
           type="button"
-          onClick={() => setZoom((z) => Math.min(2.75, Number((z + 0.15).toFixed(2))))}
+          onClick={() => setZoom((z) => clampZoom(z + 0.15))}
           aria-label={t('battlemap.zoomIn')}
           title={t('battlemap.zoomIn')}
           className="px-2 py-1 rounded-lg text-xs font-mono text-tertiary hover:text-primary hover:bg-white/5 cursor-pointer"
@@ -360,6 +807,16 @@ export function BattlemapViewport({
           +
         </button>
         <div className="w-px h-4 bg-white/10 mx-0.5" />
+        <button
+          type="button"
+          data-testid="viewport-fit-btn"
+          onClick={fitToScreen}
+          aria-label={t('battlemap.fitToScreen')}
+          title={t('battlemap.fitToScreen')}
+          className="px-2 py-1 rounded-lg text-[10px] font-label uppercase tracking-wider text-tertiary hover:text-primary hover:bg-white/5 cursor-pointer"
+        >
+          FIT
+        </button>
         <button
           type="button"
           onClick={() => {
@@ -445,43 +902,86 @@ export function BattlemapViewport({
           />
         )}
 
-        {/* 2. Main Tactical SVG Overlay (Grid, PF1e Reach, Cones, Fog, Walls/Doors, Pings) */}
+        {/* 2. Main Tactical SVG Overlay (Pattern Grid, PF1e Reach, Cones, Fog Paths, Walls/Doors, Pings) */}
         <svg
           width={stageWidth}
           height={stageHeight}
           viewBox={`0 0 ${stageWidth} ${stageHeight}`}
           className="absolute top-0 left-0 overflow-visible"
         >
-          <g transform={`translate(${grid.offsetX}, ${grid.offsetY})`}>
-            {/* 2A. Interactive Grid Cells + PF1e Movement Highlight */}
-            {Array.from({ length: grid.rows }).map((_, r) =>
-              Array.from({ length: grid.cols }).map((__, c) => {
-                const key = cellKey(c, r)
-                const moveCost = reachableCells.get(key)
-                const isReachable = moveCost !== undefined && moveCost > 0
+          <defs>
+            <pattern
+              id={gridPatternId}
+              width={cellPx}
+              height={cellPx}
+              patternUnits="userSpaceOnUse"
+            >
+              <path
+                d={`M ${cellPx} 0 L 0 0 0 ${cellPx}`}
+                fill="none"
+                stroke={`rgba(255, 255, 255, ${grid.gridOpacity})`}
+                strokeWidth={1}
+              />
+            </pattern>
+          </defs>
 
-                return (
-                  <rect
-                    key={key}
-                    data-testid={`map-cell-${c}-${r}`}
-                    x={c * cellPx}
-                    y={r * cellPx}
-                    width={cellPx}
-                    height={cellPx}
-                    fill={isReachable ? 'rgba(0, 240, 255, 0.14)' : 'transparent'}
-                    stroke={
-                      isReachable
-                        ? 'rgba(0, 240, 255, 0.55)'
-                        : `rgba(255, 255, 255, ${grid.gridOpacity})`
-                    }
-                    strokeWidth={isReachable ? 1.5 : 1}
-                    onClick={() => handleCellClick(c, r)}
-                    onPointerUp={() => handleCellPointerUp(c, r)}
-                    className="cursor-pointer"
-                  />
-                )
-              })
+          <g transform={`translate(${grid.offsetX}, ${grid.offsetY})`}>
+            {/* 2A. Pattern-based Grid + Single Interactive Grid Surface */}
+            <rect
+              x={0}
+              y={0}
+              width={gridWidthPx}
+              height={gridHeightPx}
+              fill={`url(#${gridPatternId})`}
+              stroke={`rgba(255, 255, 255, ${grid.gridOpacity})`}
+              strokeWidth={1}
+              pointerEvents="none"
+            />
+
+            {/* PF1e Reachable Movement Highlight (Single Path) */}
+            {reachablePath && (
+              <path
+                data-testid="reachable-cells-layer"
+                d={reachablePath}
+                fill="rgba(0, 240, 255, 0.14)"
+                stroke="rgba(0, 240, 255, 0.5)"
+                strokeWidth={1.2}
+                pointerEvents="none"
+              />
             )}
+
+            {/* Hover Cell Highlight */}
+            {hoverCell && !isWallDrawingMode && (
+              <rect
+                x={hoverCell.col * cellPx}
+                y={hoverCell.row * cellPx}
+                width={cellPx}
+                height={cellPx}
+                fill="rgba(255, 255, 255, 0.06)"
+                stroke="rgba(0, 240, 255, 0.4)"
+                strokeWidth={1}
+                pointerEvents="none"
+              />
+            )}
+
+            {/* Single Grid Interaction Surface */}
+            <rect
+              data-testid="grid-interaction-surface"
+              x={0}
+              y={0}
+              width={gridWidthPx}
+              height={gridHeightPx}
+              fill="transparent"
+              onClick={handleGridSurfaceClick}
+              onPointerDown={handleGridSurfacePointerDown}
+              className={
+                isFogPaintingMode
+                  ? 'cursor-crosshair'
+                  : isPanning
+                    ? 'cursor-grabbing'
+                    : 'cursor-pointer'
+              }
+            />
 
             {/* 2B. Smooth Vision Cone Glow Polygons */}
             {alliedCones.map(({ token, points }) => {
@@ -504,39 +1004,52 @@ export function BattlemapViewport({
               )
             })}
 
-            {/* 2C. Fog of War Cell Layer (Unexplored vs Explored Shroud vs Visible) */}
-            {Array.from({ length: grid.rows }).map((_, r) =>
-              Array.from({ length: grid.cols }).map((__, c) => {
-                const key = cellKey(c, r)
-                const isVisible = visibility.visibleSet.has(key)
-                const isExplored = visibility.exploredSet.has(key)
+            {/* 2C. Fog of War Composite Paths (Explored Shroud + Unexplored Darkness) */}
+            {exploredFogPath && (
+              <path
+                data-testid="fog-layer-explored"
+                d={exploredFogPath}
+                fill="#05050b"
+                fillOpacity={role === 'master' ? 0.22 : 0.68}
+                pointerEvents="none"
+              />
+            )}
+            {unexploredFogPath && (
+              <path
+                data-testid="fog-layer-unexplored"
+                d={unexploredFogPath}
+                fill="#05050b"
+                fillOpacity={role === 'master' ? 0.44 : 0.97}
+                pointerEvents="none"
+              />
+            )}
+            {fogPreviewPath && (
+              <path
+                data-testid="fog-brush-preview"
+                d={fogPreviewPath}
+                fill={masterTool === 'fogReveal' ? 'rgba(16, 185, 129, 0.32)' : 'rgba(255, 75, 96, 0.32)'}
+                stroke={masterTool === 'fogReveal' ? '#10b981' : '#ff4b60'}
+                strokeWidth={1.5}
+                pointerEvents="none"
+              />
+            )}
 
-                if (isVisible) return null
-
-                const fillOpacity =
-                  role === 'master'
-                    ? isExplored
-                      ? 0.22
-                      : 0.44
-                    : isExplored
-                      ? 0.68
-                      : 0.97
-
-                return (
-                  <rect
-                    key={`fog-${key}`}
-                    data-testid={`fog-cell-${c}-${r}`}
-                    data-fog-state={isExplored ? 'explored' : 'unexplored'}
-                    x={c * cellPx}
-                    y={r * cellPx}
-                    width={cellPx}
-                    height={cellPx}
-                    fill="#05050b"
-                    fillOpacity={fillOpacity}
-                    pointerEvents="none"
-                  />
-                )
-              })
+            {/* Token Drag Ghost Preview */}
+            {dragState?.active && (
+              <rect
+                data-testid="token-drag-ghost"
+                x={dragState.col * cellPx + 2}
+                y={dragState.row * cellPx + 2}
+                width={dragState.size * cellPx - 4}
+                height={dragState.size * cellPx - 4}
+                rx={dragState.size * cellPx * 0.5}
+                fill={ACCENT_HEX[dragState.color] ?? '#00f0ff'}
+                fillOpacity={0.18}
+                stroke={ACCENT_HEX[dragState.color] ?? '#00f0ff'}
+                strokeWidth={2.5}
+                strokeDasharray="6 4"
+                pointerEvents="none"
+              />
             )}
 
             {/* 2D. Walls & Doors Layer */}
@@ -544,15 +1057,8 @@ export function BattlemapViewport({
               const isDoor = seg.kind === 'door'
               const isOpen = Boolean(seg.open)
 
-              // Hide unseen walls/doors in completely unexplored dark areas for players
-              if (role === 'player') {
-                const midCol = Math.floor((seg.x1 + seg.x2) / 2)
-                const midRow = Math.floor((seg.y1 + seg.y2) / 2)
-                const nearExplored =
-                  visibility.exploredSet.has(cellKey(midCol, midRow)) ||
-                  visibility.exploredSet.has(cellKey(midCol - 1, midRow)) ||
-                  visibility.exploredSet.has(cellKey(midCol, midRow - 1))
-                if (!nearExplored) return null
+              if (role === 'player' && !isWallVisibleToParty(seg, visibility.exploredSet)) {
+                return null
               }
 
               const x1 = seg.x1 * cellPx
@@ -646,7 +1152,7 @@ export function BattlemapViewport({
             )}
 
             {/* 2F. Shared Radar Pings */}
-            {pings.map((p) => {
+            {activePings.map((p) => {
               const cx = (p.col + 0.5) * cellPx
               const cy = (p.row + 0.5) * cellPx
               const pingHex =
@@ -681,12 +1187,12 @@ export function BattlemapViewport({
         {/* 3. Interactive Token Pogs Layer */}
         {renderedTokens.map((tok) => {
           const isSelected = tok.id === selectedTokenId
+          const isDraggingThis = dragState?.active && dragState.tokenId === tok.id
           const sizePx = tok.size * cellPx
           const leftPx = grid.offsetX + tok.col * cellPx
           const topPx = grid.offsetY + tok.row * cellPx
           const accentHex = ACCENT_HEX[tok.color] ?? '#00f0ff'
 
-          // Live character / session binding for allied tokens
           const linkedChar =
             tok.characterId ? characters.find((c) => c.id === tok.characterId) : undefined
           const linkedSession =
@@ -743,6 +1249,7 @@ export function BattlemapViewport({
 
           const canInteract =
             !isWallDrawingMode &&
+            !isFogPaintingMode &&
             (role === 'master' ? masterTool === 'select' : !pingMode)
 
           return (
@@ -759,14 +1266,25 @@ export function BattlemapViewport({
                 top: `${topPx}px`,
                 width: `${sizePx}px`,
                 height: `${sizePx}px`,
-                opacity: tok.type === 'enemy' && tok.isHidden ? 0.55 : 1,
+                opacity: isDraggingThis ? 0.5 : tok.type === 'enemy' && tok.isHidden ? 0.55 : 1,
                 pointerEvents: canInteract ? 'auto' : 'none',
               }}
               onPointerDown={(e) => {
+                if (e.button === 1 || (e.button === 0 && e.altKey)) return
                 e.stopPropagation()
                 if (role === 'player' && tok.type === 'enemy') return
                 onSelectToken(tok.id)
-                setDraggingTokenId(tok.id)
+                updateDragState({
+                  tokenId: tok.id,
+                  startX: e.clientX,
+                  startY: e.clientY,
+                  col: tok.col,
+                  row: tok.row,
+                  size: tok.size,
+                  color: tok.color,
+                  active: false,
+                })
+                tryCapturePointer(containerRef.current, e.pointerId)
               }}
               onClick={(e) => {
                 e.stopPropagation()

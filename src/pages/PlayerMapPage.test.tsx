@@ -51,6 +51,16 @@ function installMapsFetchBridge() {
   })
 }
 
+function clickGridCell(
+  col: number,
+  row: number,
+  map: { grid: { offsetX: number; offsetY: number; cellSizePx: number } }
+) {
+  const clientX = 16 + map.grid.offsetX + (col + 0.5) * map.grid.cellSizePx
+  const clientY = 16 + map.grid.offsetY + (row + 0.5) * map.grid.cellSizePx
+  fireEvent.click(screen.getByTestId('grid-interaction-surface'), { clientX, clientY })
+}
+
 async function seedServerMap(body: Record<string, unknown>) {
   await fetch('/api/maps', {
     method: 'POST',
@@ -161,8 +171,9 @@ describe('PlayerMapPage (/map) & Navigation Isolation', () => {
     expect(screen.getByTestId('token-conditions-pc_shotrix')).toHaveTextContent('!1')
 
     // Player selects ANOTHER player's character (Mazikeen) and moves her to (3, 4) -> SUCCEEDS!
+    const currentMap = useBattlemapStore.getState().activeMap!
     fireEvent.click(screen.getByTestId('party-pill-pc_mazikeen'))
-    fireEvent.click(screen.getByTestId('map-cell-3-4'))
+    clickGridCell(3, 4, currentMap)
 
     await waitFor(() => {
       const maze = useBattlemapStore.getState().activeMap?.tokens.find((t) => t.id === 'pc_mazikeen')
@@ -178,7 +189,7 @@ describe('PlayerMapPage (/map) & Navigation Isolation', () => {
     })
 
     // Attempt to move Mazikeen across sealed wall x=5 to (7, 4) -> BLOCKED with alert!
-    fireEvent.click(screen.getByTestId('map-cell-7-4'))
+    clickGridCell(7, 4, currentMap)
     expect(await screen.findByTestId('map-feedback-alert')).toBeInTheDocument()
     expect(
       useBattlemapStore.getState().activeMap?.tokens.find((t) => t.id === 'pc_mazikeen')?.col
@@ -186,7 +197,7 @@ describe('PlayerMapPage (/map) & Navigation Isolation', () => {
 
     // Activate Shared Ping mode and ping cell (2, 3)
     fireEvent.click(screen.getByTestId('toggle-ping-mode'))
-    fireEvent.click(screen.getByTestId('map-cell-2-3'))
+    clickGridCell(2, 3, currentMap)
 
     await waitFor(() => {
       expect(screen.getByTestId('map-ping-2-3')).toBeInTheDocument()
