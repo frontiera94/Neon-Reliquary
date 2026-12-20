@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useCharacterStore } from '../store/useCharacterStore'
 import { useSessionStore } from '../store/useSessionStore'
@@ -129,6 +129,13 @@ const [settingsOpen, setSettingsOpen] = useState(false)
             <span className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
             {t('characterSelection.rosterBadge')}
           </span>
+          <Link
+            to="/master-map"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/[0.05] border border-white/10 hover:border-secondary/50 hover:text-secondary text-tertiary font-label text-xs uppercase tracking-wider transition-all"
+          >
+            <span className="material-symbols-outlined text-sm">map</span>
+            <span className="hidden sm:inline">{t('battlemap.masterConsoleBadge')}</span>
+          </Link>
           <LanguageToggle />
           <CloudSyncBadge compact />
           <button

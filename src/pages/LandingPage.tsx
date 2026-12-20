@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { useCharacterStore } from '../store/useCharacterStore'
 import { useSessionStore } from '../store/useSessionStore'
 import { CloudSyncBadge } from '../components/sync/CloudSyncBadge'
+import { LanguageFlagSwitcher } from '../components/layout/LanguageFlagButton'
 import { useSyncRoster } from '../lib/useSyncRoster'
 import { useTranslation } from '../i18n'
 
@@ -60,6 +61,15 @@ export function LandingPage() {
         </div>
 
         <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => navigate('/master-map')}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/[0.05] border border-white/10 hover:border-secondary/50 hover:text-secondary text-tertiary font-label text-[11px] uppercase tracking-wider transition-colors"
+          >
+            <span className="material-symbols-outlined text-sm">map</span>
+            <span className="hidden sm:inline">{t('battlemap.masterConsoleBadge')}</span>
+          </button>
+          <LanguageFlagSwitcher variant="pill" />
           <CloudSyncBadge compact={false} />
         </div>
       </header>
