@@ -67,6 +67,7 @@ export function MagusGuidedFlow({
     heldSpellstrike?.spellId ?? spellOptions[0]?.id ?? 'shocking-grasp'
   )
   const [spellCommitted, setSpellCommitted] = useState(false)
+  const [spentSpellIdThisTurn, setSpentSpellIdThisTurn] = useState<string | null>(null)
   const [swiftDone, setSwiftDone] = useState(false)
   const [threatened, setThreatened] = useState<boolean | null>(null)
   const [concRoll, setConcRoll] = useState<RollResult | null>(null)
@@ -166,7 +167,7 @@ export function MagusGuidedFlow({
   }, [session.spentPreparedSpells, char.spells])
 
   const handleArmAndCommitSpell = (consumeUse: boolean) => {
-    if (!selectedSpell) return
+    if (!selectedSpell || spellCommitted) return
     if (!isSpellCombatActive) {
       setSpellCombat(char.id, true, defensiveSacrifice)
     }
@@ -175,10 +176,19 @@ export function MagusGuidedFlow({
       if (built) setHeldSpellstrike(char.id, built)
       if (consumeUse && selectedSpell.preparedRemaining > 0) {
         spendPreparedSpell(char.id, selectedSpell.id, selectedSpell.preparedTotal)
+        setSpentSpellIdThisTurn(selectedSpell.id)
       }
     }
     markRoundActionUsed(char.id, 'fullRound')
     setSpellCommitted(true)
+  }
+
+  const handleConcentrationOutcome = (outcome: 'pass' | 'fail') => {
+    setConcOutcome(outcome)
+    if (outcome === 'fail') {
+      // PF1e: failing defensive concentration loses the spell, so clear any held Spellstrike charge
+      setHeldSpellstrike(char.id, null)
+    }
   }
 
   const handleRollWeaponAttack = (
@@ -461,8 +471,9 @@ export function MagusGuidedFlow({
         <div className="flex flex-wrap items-center gap-2 pt-1">
           <button
             type="button"
+            disabled={spellCommitted}
             onClick={() => handleArmAndCommitSpell(true)}
-            className="rounded-xl border border-primary/50 bg-primary/20 px-3.5 py-2 font-label text-xs font-bold uppercase tracking-wider text-primary hover:bg-primary/30 transition-all cursor-pointer"
+            className="rounded-xl border border-primary/50 bg-primary/20 px-3.5 py-2 font-label text-xs font-bold uppercase tracking-wider text-primary hover:bg-primary/30 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-default"
           >
             {spellCommitted
               ? isIt
@@ -483,6 +494,10 @@ export function MagusGuidedFlow({
               onClick={() => {
                 setSpellCombat(char.id, false, 0)
                 setHeldSpellstrike(char.id, null)
+                if (spentSpellIdThisTurn) {
+                  recoverPreparedSpell(char.id, spentSpellIdThisTurn)
+                  setSpentSpellIdThisTurn(null)
+                }
                 setSpellCommitted(false)
               }}
               className="rounded-lg border border-white/10 bg-surface-container px-2.5 py-1.5 font-label text-[10px] font-bold text-tertiary hover:text-white cursor-pointer"
@@ -505,6 +520,14 @@ export function MagusGuidedFlow({
             ? isIt
               ? 'Non minacciato — nessuna prova richiesta'
               : 'Not threatened — no check needed'
+            : concOutcome === 'pass'
+            ? isIt
+              ? `✓ Superata (CD ${selectedSpell?.defensiveDc ?? 17})`
+              : `✓ Passed (DC ${selectedSpell?.defensiveDc ?? 17})`
+            : concOutcome === 'fail'
+            ? isIt
+              ? '✕ Fallita — incantesimo perso'
+              : '✕ Failed — spell lost'
             : `1d20 ${formatSigned(concentration.total)} vs CD ${selectedSpell?.defensiveDc ?? 17}`
         }
       >
@@ -566,7 +589,7 @@ export function MagusGuidedFlow({
                     breakdown: concentration.breakdown,
                   })
                   setConcRoll(res)
-                  setConcOutcome(res.total >= selectedSpell.defensiveDc ? 'pass' : 'fail')
+                  handleConcentrationOutcome(res.total >= selectedSpell.defensiveDc ? 'pass' : 'fail')
                 }}
                 className="flex items-center gap-1.5 rounded-xl border border-amber-400/50 bg-amber-400/20 px-3 py-1.5 font-label text-xs font-black text-amber-100 hover:bg-amber-400/30 cursor-pointer"
               >
@@ -583,7 +606,7 @@ export function MagusGuidedFlow({
                 </span>
                 <button
                   type="button"
-                  onClick={() => setConcOutcome('pass')}
+                  onClick={() => handleConcentrationOutcome('pass')}
                   className={`rounded-lg border px-2 py-1 font-label text-[10px] font-bold cursor-pointer ${
                     concOutcome === 'pass'
                       ? 'border-emerald-400 bg-emerald-400 text-black'
@@ -594,7 +617,7 @@ export function MagusGuidedFlow({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setConcOutcome('fail')}
+                  onClick={() => handleConcentrationOutcome('fail')}
                   className={`rounded-lg border px-2 py-1 font-label text-[10px] font-bold cursor-pointer ${
                     concOutcome === 'fail'
                       ? 'border-error bg-error text-white'

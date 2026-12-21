@@ -270,6 +270,24 @@ export function MonkGuidedFlow({
                 : 'Style Strike: Defensive Spin (+4 AC on hit)'}
             </button>
           )}
+
+          {char.buffs.some((b) => b.id === 'axe-to-grind') && (
+            <button
+              type="button"
+              onClick={() => toggleBuff(char.id, 'axe-to-grind')}
+              className={`rounded-xl border px-2.5 py-1.5 font-label text-xs font-bold cursor-pointer ${
+                activeBuffIds.includes('axe-to-grind')
+                  ? 'border-amber-400 bg-amber-400 text-black'
+                  : 'border-white/15 bg-surface-container text-tertiary hover:text-white'
+              }`}
+            >
+              {activeBuffIds.includes('axe-to-grind')
+                ? '✓ Axe to Grind (+1 dmg)'
+                : isIt
+                ? 'Axe to Grind (+1 dmg vs unico nemico)'
+                : 'Axe to Grind (+1 dmg vs sole foe)'}
+            </button>
+          )}
         </div>
       </StepCard>
 
@@ -451,12 +469,15 @@ export function BloodragerGuidedFlow({
       allBuffs,
       activeBuffIds
     )
-    const ffBonus = calcFuriousFocusBonus(
-      hasFuriousFocus,
-      isPaActive,
-      isTwoHandedWeapon(mainWeapon),
-      true
-    )
+    const furiousBuffAlreadyActive = activeBuffIds.includes('furious-focus')
+    const ffBonus = furiousBuffAlreadyActive
+      ? 0
+      : calcFuriousFocusBonus(
+          hasFuriousFocus,
+          isPaActive,
+          isTwoHandedWeapon(mainWeapon),
+          true
+        )
     if (ffBonus <= 0) return base
     return {
       ...base,
@@ -465,8 +486,15 @@ export function BloodragerGuidedFlow({
     }
   }, [mainWeapon, char.abilities, effectiveAbilities, session.conditions, allBuffs, activeBuffIds, hasFuriousFocus, isPaActive])
 
-  const biteBonus = (char.baseAttackBonus[0] ?? 5) - 5 + effectiveAbilities.mods.str
-  const biteDmgMod = Math.floor(effectiveAbilities.mods.str * 0.5)
+  const condAtkPenalty =
+    (session.conditions.includes('shaken') || session.conditions.includes('frightened') ? -2 : 0) +
+    (session.conditions.includes('sickened') ? -2 : 0) +
+    (session.conditions.includes('prone') ? -4 : 0)
+  const condDmgPenalty = session.conditions.includes('sickened') ? -2 : 0
+  const bitePaAtk = isPaActive ? -2 : 0
+  const bitePaDmg = isPaActive ? 2 : 0
+  const biteBonus = (char.baseAttackBonus[0] ?? 5) - 5 + effectiveAbilities.mods.str + bitePaAtk + condAtkPenalty
+  const biteDmgMod = Math.floor(effectiveAbilities.mods.str * 0.5) + bitePaDmg + condDmgPenalty
 
   const step1Status: StepStatus = isRaging || rageStepDone ? 'done' : 'active'
   const step2Status: StepStatus = setupDone || isPaActive ? 'done' : step1Status === 'done' ? 'active' : 'pending'
@@ -653,21 +681,41 @@ export function BloodragerGuidedFlow({
               </button>
 
               {mainAtkRoll?.isCriticalThreat && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const res = rollInlineAndLog({
-                      diceType: 20,
-                      count: 1,
-                      modifier: effectiveMain.attackBonus[0] ?? 0,
-                      label: `${mainWeapon.name} ${isIt ? 'Conferma Critico' : 'Crit Confirm'}`,
-                    })
-                    setMainConfirmRoll(res)
-                  }}
-                  className="rounded-xl border border-secondary bg-secondary text-black px-3 py-2 font-label text-xs font-black cursor-pointer"
-                >
-                  {isIt ? `Conferma Critico (×${mainWeapon.critMultiplier})` : `Confirm Crit (×${mainWeapon.critMultiplier})`}
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const res = rollInlineAndLog({
+                        diceType: 20,
+                        count: 1,
+                        modifier: effectiveMain.attackBonus[0] ?? 0,
+                        label: `${mainWeapon.name} ${isIt ? 'Conferma Critico' : 'Crit Confirm'}`,
+                      })
+                      setMainConfirmRoll(res)
+                    }}
+                    className="rounded-xl border border-secondary bg-secondary text-black px-3 py-2 font-label text-xs font-black cursor-pointer"
+                  >
+                    {isIt ? `Conferma Critico (×${mainWeapon.critMultiplier})` : `Confirm Crit (×${mainWeapon.critMultiplier})`}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const { count, sides, bonus } = parseDiceFormula(mainWeapon.damageDice)
+                      const mult = mainWeapon.critMultiplier ?? 3
+                      const res = rollInlineAndLog({
+                        diceType: sides as DiceType,
+                        count: count * mult,
+                        modifier: (effectiveMain.damageBonus + bonus) * mult,
+                        label: `${mainWeapon.name} ${isIt ? 'Danni Critico' : 'Crit Damage'} [×${mult}]`,
+                        breakdown: effectiveMain.damageBreakdown,
+                      })
+                      setMainDmgRoll(res)
+                    }}
+                    className="rounded-xl border border-secondary/60 bg-secondary/20 text-secondary px-3 py-2 font-label text-xs font-black cursor-pointer"
+                  >
+                    {isIt ? `Danni Critico (×${mainWeapon.critMultiplier})` : `Crit Damage (×${mainWeapon.critMultiplier})`}
+                  </button>
+                </>
               )}
             </div>
             {mainAtkRoll && <InlineRollResultBadge result={mainAtkRoll} isIt={isIt} />}
@@ -899,6 +947,9 @@ export function RogueGuidedFlow({
             onClick={() => {
               const next = !useUnderhanded
               setUseUnderhanded(next)
+              if (next && sneakBuff && !isSneakActive) {
+                toggleBuff(char.id, sneakBuff.id)
+              }
               if (underhandedRes) {
                 if (next) {
                   spendResource(char.id, underhandedRes.id, underhandedMax)
@@ -1018,23 +1069,49 @@ export function RogueGuidedFlow({
       >
         <div className="flex flex-wrap items-center gap-2">
           {dagger && effectiveDagger && (
-            <button
-              type="button"
-              onClick={() => {
-                const { count, sides, bonus } = parseDiceFormula(dagger.damageDice)
-                const res = rollInlineAndLog({
-                  diceType: sides as DiceType,
-                  count,
-                  modifier: effectiveDagger.damageBonus + bonus,
-                  label: `${dagger.name} ${isIt ? 'Danni' : 'Damage'}`,
-                  breakdown: effectiveDagger.damageBreakdown,
-                })
-                setDmgRoll(res)
-              }}
-              className="rounded-xl border border-primary/45 bg-primary/15 px-3 py-1.5 font-label text-xs font-bold text-primary cursor-pointer"
-            >
-              {isIt ? 'Danni Pugnale' : 'Dagger Dmg'} ({formatDamage(dagger.damageDice, effectiveDagger.damageBonus)})
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  const { count, sides, bonus } = parseDiceFormula(dagger.damageDice)
+                  const res = rollInlineAndLog({
+                    diceType: sides as DiceType,
+                    count,
+                    modifier: effectiveDagger.damageBonus + bonus,
+                    label: `${dagger.name} ${isIt ? 'Danni Primario' : 'Primary Damage'}`,
+                    breakdown: effectiveDagger.damageBreakdown,
+                  })
+                  setDmgRoll(res)
+                }}
+                className="rounded-xl border border-primary/45 bg-primary/15 px-3 py-1.5 font-label text-xs font-bold text-primary cursor-pointer"
+              >
+                {isIt ? 'Danni Primario' : 'Primary Dmg'} ({formatDamage(dagger.damageDice, effectiveDagger.damageBonus)})
+              </button>
+
+              {isTwfActive && (() => {
+                const dexMod = effectiveAbilities.mods.dex
+                const offhandPenalty = dexMod > 0 ? Math.ceil(dexMod * 0.5) : 0
+                const offhandDmgBonus = effectiveDagger.damageBonus - offhandPenalty
+                return (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const { count, sides, bonus } = parseDiceFormula(dagger.damageDice)
+                      const res = rollInlineAndLog({
+                        diceType: sides as DiceType,
+                        count,
+                        modifier: offhandDmgBonus + bonus,
+                        label: `${dagger.name} ${isIt ? 'Danni Secondario (0.5×DES)' : 'Off-Hand Damage (0.5×DEX)'}`,
+                      })
+                      setDmgRoll(res)
+                    }}
+                    className="rounded-xl border border-secondary/45 bg-secondary/15 px-3 py-1.5 font-label text-xs font-bold text-secondary cursor-pointer"
+                  >
+                    {isIt ? 'Danni Secondario' : 'Off-Hand Dmg'} ({formatDamage(dagger.damageDice, offhandDmgBonus)})
+                  </button>
+                )
+              })()}
+            </>
           )}
 
           {isSneakActive && (
