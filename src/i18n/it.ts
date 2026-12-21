@@ -701,4 +701,11 @@ export const it = {
     hvBookLabel: 'Libro {{id}}',
     hvLevelLabel: 'Liv. {{range}}',
   },
+  guidedTurn: {
+    button: 'Turno Guidato',
+    buttonDesc: 'Sequenza passo-passo dei check e tiri della tua classe',
+    modalTitle: 'Turno Guidato',
+    restart: 'Ricomincia',
+    endTurn: 'Fine Turno (Round {{nextRound}})',
+  },
 } as const

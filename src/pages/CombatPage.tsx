@@ -22,6 +22,7 @@ import { CombatManeuversPanel } from '../components/combat/CombatManeuversPanel'
 import { FullAttackModal } from '../components/combat/FullAttackModal'
 import { CombatSpellsSection } from '../components/combat/CombatSpellsSection'
 import { ClassMechanicsPanel } from '../components/combat/ClassMechanicsPanel'
+import { GuidedTurnModal } from '../components/combat/guided-turn/GuidedTurnModal'
 import { WILD_SHAPE_PRESETS, type WildShapeFormId } from '../data/wild-shape-presets'
 import { DiceRollLog } from '../components/dice/DiceRollLog'
 import {
@@ -92,6 +93,7 @@ export function CombatPage({ embedded = false }: { embedded?: boolean } = {}) {
   const isIt = locale === 'it'
 
   const [showBuffModal, setShowBuffModal] = useState(false)
+  const [showGuidedTurn, setShowGuidedTurn] = useState(false)
   const [fullAttackWeapon, setFullAttackWeapon] = useState<Weapon | null>(null)
   const [selectedWildShapePreset, setSelectedWildShapePreset] = useState<WildShapeFormId>('wolf')
 
@@ -431,6 +433,32 @@ export function CombatPage({ embedded = false }: { embedded?: boolean } = {}) {
     <div className={embedded ? 'space-y-4' : 'space-y-4 px-4 py-4 md:px-8 md:py-6'}>
       {/* Restrictions only appear when a condition actually limits actions. */}
       <ActionAlertBanner restrictions={restrictions} />
+
+      {/* Guided Turn Playbook trigger */}
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/10 via-surface-container/80 to-secondary/10 px-4 py-2.5 backdrop-blur-sm shadow-[0_0_20px_rgba(0,240,255,0.08)]">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl border border-primary/40 bg-primary/15 text-primary">
+            <span className="material-symbols-outlined text-xl">playlist_play</span>
+          </div>
+          <div className="min-w-0">
+            <p className="font-headline text-sm font-bold text-white truncate">
+              {t('guidedTurn.button')} · {t('combat.round')} {session.currentRound ?? 1}
+            </p>
+            <p className="font-label text-[11px] text-tertiary truncate">
+              {t('guidedTurn.buttonDesc')}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          data-testid="open-guided-turn-btn"
+          onClick={() => setShowGuidedTurn(true)}
+          className="flex flex-shrink-0 items-center gap-1.5 rounded-xl border border-primary/50 bg-primary/20 hover:bg-primary/30 px-3.5 py-2 font-label text-xs font-black uppercase tracking-wider text-primary shadow-[0_0_14px_rgba(0,240,255,0.2)] transition-all active:scale-95 cursor-pointer"
+        >
+          <span className="material-symbols-outlined text-base">play_arrow</span>
+          <span>{t('guidedTurn.button')}</span>
+        </button>
+      </div>
 
       <motion.div
         variants={STAGGER_CONTAINER}
@@ -1487,6 +1515,17 @@ export function CombatPage({ embedded = false }: { embedded?: boolean } = {}) {
         isOpen={showBuffModal}
         onClose={() => setShowBuffModal(false)}
         initialTab="presets"
+      />
+
+      {/* Guided Turn Playbook Modal */}
+      <GuidedTurnModal
+        isOpen={showGuidedTurn}
+        onClose={() => setShowGuidedTurn(false)}
+        char={char}
+        session={session}
+        effectiveAbilities={effectiveAbilities}
+        allBuffs={allBuffs}
+        activeBuffIds={activeBuffIds}
       />
     </div>
   )
