@@ -55,7 +55,7 @@ describe('GuidedTurnModal integration in CombatPage', () => {
     })
   })
 
-  it('opens Magus guided turn, allows inline spell preparation correction, rolls concentration into DiceRollLog, and advances turn', () => {
+  it('opens Magus guided turn, progresses through collapsible steps, allows inline spell preparation correction, rolls concentration into DiceRollLog, and advances turn', () => {
     render(
       <MemoryRouter>
         <CombatPage />
@@ -67,28 +67,28 @@ describe('GuidedTurnModal integration in CombatPage', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     expect(screen.getByText(/Spell Combat \+ Spellstrike/i)).toBeInTheDocument()
 
-    // Shocking Grasp has 0 prepared -> inline correction banner appears
-    expect(screen.getByText(/Dimenticato di preparare Shocking Grasp/i)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /\+1 Prepara al volo/i }))
-
-    // Session store now has 1 prepared copy of shocking-grasp
-    expect(useSessionStore.getState().getSession(shotrix.id).preparedSpells?.['shocking-grasp']).toBe(1)
-
-    // Activate Arcane Pool (+2) and verify 1 pool point spent
+    // Step 1 is active: activate Arcane Pool (+2) and verify 1 pool point spent
     fireEvent.click(screen.getByRole('button', { name: /Potenzia Arma \+2/i }))
     expect(useSessionStore.getState().getSession(shotrix.id).spentResources['arcane-pool']).toBe(1)
 
-    // Inline correction: recover 1 pool point
+    // Re-expand Step 1 to verify inline correction (+1 Pool)
+    fireEvent.click(screen.getByText(/Azione Veloce: Arcane Pool o Recall/i))
     fireEvent.click(screen.getByRole('button', { name: /\+1 Pool/i }))
     expect(useSessionStore.getState().getSession(shotrix.id).spentResources['arcane-pool']).toBe(0)
+
+    // Step 2 is now active: Shocking Grasp has 0 prepared -> inline correction banner appears
+    expect(screen.getByText(/Dimenticato di preparare Shocking Grasp/i)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /\+1 Prepara al volo/i }))
+    expect(useSessionStore.getState().getSession(shotrix.id).preparedSpells?.['shocking-grasp']).toBe(1)
 
     // Commit Spell Combat & arm Shocking Grasp
     fireEvent.click(screen.getByRole('button', { name: /Attiva Spell Combat & Carica Shocking Grasp/i }))
     const afterArm = useSessionStore.getState().getSession(shotrix.id)
     expect(afterArm.classMechanics?.magus?.spellCombatActive).toBe(true)
     expect(afterArm.classMechanics?.magus?.heldSpellstrike?.spellId).toBe('shocking-grasp')
+    expect(afterArm.spentPreparedSpells?.['shocking-grasp']).toBe(1)
 
-    // Threatened in melee -> roll defensive concentration inline
+    // Step 3 is now active: threatened in melee -> roll defensive concentration inline
     fireEvent.click(screen.getByRole('button', { name: /Sì, lancio sulla difensiva/i }))
     fireEvent.click(screen.getByRole('button', { name: /Tira Concentrazione \(1d20 \+15\)/i }))
 
@@ -101,6 +101,38 @@ describe('GuidedTurnModal integration in CombatPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Fine Turno \(Round 2\)/i }))
     expect(useSessionStore.getState().getSession(shotrix.id).currentRound).toBe(2)
     expect(screen.getByTestId('guided-turn-round')).toHaveTextContent(/2/)
+  })
+
+  it('refunds spent prepared spell on Undo Setup and clears held Spellstrike on Concentration failure', () => {
+    useSessionStore.getState().prepareSpell(shotrix.id, 'shocking-grasp')
+
+    render(
+      <MemoryRouter>
+        <CombatPage />
+      </MemoryRouter>
+    )
+
+    fireEvent.click(screen.getByTestId('open-guided-turn-btn'))
+    // Skip Step 1
+    fireEvent.click(screen.getByRole('button', { name: /^Salta$/i }))
+
+    // Arm Shocking Grasp -> spends 1 use
+    fireEvent.click(screen.getByRole('button', { name: /Attiva Spell Combat & Carica Shocking Grasp/i }))
+    expect(useSessionStore.getState().getSession(shotrix.id).spentPreparedSpells?.['shocking-grasp']).toBe(1)
+
+    // Re-expand Step 2 and click Annulla Setup -> refunds the spent use
+    fireEvent.click(screen.getByText(/Setup Spell Combat & Incantesimo/i))
+    fireEvent.click(screen.getByRole('button', { name: /Annulla Setup/i }))
+    expect(useSessionStore.getState().getSession(shotrix.id).spentPreparedSpells?.['shocking-grasp'] ?? 0).toBe(0)
+    expect(useSessionStore.getState().getSession(shotrix.id).classMechanics?.magus?.heldSpellstrike).toBeNull()
+
+    // Re-arm and fail defensive concentration -> heldSpellstrike must be cleared
+    fireEvent.click(screen.getByRole('button', { name: /Attiva Spell Combat & Carica Shocking Grasp/i }))
+    expect(useSessionStore.getState().getSession(shotrix.id).classMechanics?.magus?.heldSpellstrike?.spellId).toBe('shocking-grasp')
+
+    fireEvent.click(screen.getByRole('button', { name: /Sì, lancio sulla difensiva/i }))
+    fireEvent.click(screen.getByRole('button', { name: /^Fallita$/i }))
+    expect(useSessionStore.getState().getSession(shotrix.id).classMechanics?.magus?.heldSpellstrike).toBeNull()
   })
 
   it('renders tailored signature routines for all other 5 party members', () => {

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { DiceRoll, RollResult } from '../../../types/dice'
 import { rollDice } from '../../../lib/dice-engine'
 import { useDiceStore } from '../../../store/useDiceStore'
@@ -42,6 +42,21 @@ export function StepCard({
   const isDone = status === 'done'
   const isSkipped = status === 'skipped'
 
+  // Manual expand/collapse override resets whenever the step's status changes
+  const [manualOpen, setManualOpen] = useState<boolean | null>(null)
+  const [prevStatus, setPrevStatus] = useState<StepStatus>(status)
+  if (status !== prevStatus) {
+    setPrevStatus(status)
+    setManualOpen(null)
+  }
+
+  const isExpanded = manualOpen !== null ? manualOpen : isActive
+
+  const handleHeaderClick = () => {
+    setManualOpen(!isExpanded)
+    onSelect?.()
+  }
+
   return (
     <div
       data-testid={`guided-step-${stepNumber}`}
@@ -52,27 +67,22 @@ export function StepCard({
           : isDone
           ? 'border-emerald-400/30 bg-emerald-950/20'
           : isSkipped
-          ? 'border-white/5 bg-surface-container/40 opacity-65'
+          ? 'border-white/5 bg-surface-container/40 opacity-70'
           : 'border-white/10 bg-surface-container/65'
       }`}
     >
       <div
-        role={onSelect ? 'button' : undefined}
-        tabIndex={onSelect ? 0 : undefined}
-        onClick={onSelect}
-        onKeyDown={
-          onSelect
-            ? (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  onSelect()
-                }
-              }
-            : undefined
-        }
-        className={`flex items-center justify-between gap-2 px-3.5 py-2.5 ${
-          onSelect ? 'cursor-pointer select-none' : ''
-        }`}
+        role="button"
+        tabIndex={0}
+        aria-expanded={isExpanded}
+        onClick={handleHeaderClick}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            handleHeaderClick()
+          }
+        }}
+        className="flex items-center justify-between gap-2 px-3.5 py-2.5 cursor-pointer select-none"
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <span
@@ -115,21 +125,30 @@ export function StepCard({
           </div>
         </div>
 
-        {onSkip && isActive && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation()
-              onSkip()
-            }}
-            className="flex-shrink-0 rounded-lg border border-white/10 bg-surface-container px-2 py-1 font-label text-[10px] font-bold uppercase tracking-wider text-tertiary hover:text-white hover:border-white/25 transition-colors cursor-pointer"
+        <div className="flex items-center gap-1.5 flex-shrink-0">
+          {onSkip && isActive && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                onSkip()
+              }}
+              className="rounded-lg border border-white/10 bg-surface-container px-2 py-1 font-label text-[10px] font-bold uppercase tracking-wider text-tertiary hover:text-white hover:border-white/25 transition-colors cursor-pointer"
+            >
+              {skipLabel}
+            </button>
+          )}
+          <span
+            className={`material-symbols-outlined text-base text-tertiary transition-transform ${
+              isExpanded ? 'rotate-180' : ''
+            }`}
           >
-            {skipLabel}
-          </button>
-        )}
+            expand_more
+          </span>
+        </div>
       </div>
 
-      <div className="px-3.5 pb-3.5 pt-0.5 space-y-2.5">{children}</div>
+      {isExpanded && <div className="px-3.5 pb-3.5 pt-0.5 space-y-2.5">{children}</div>}
     </div>
   )
 }
