@@ -13,7 +13,7 @@ import {
 } from '../components/map/BattlemapViewport'
 import { FacingCompassDial } from '../components/map/FacingCompassDial'
 import { LanguageFlagSwitcher } from '../components/layout/LanguageFlagButton'
-import { useTranslation } from '../i18n'
+import { useTranslation, getConditionInfo } from '../i18n'
 import {
   HELLS_VENGEANCE_BOOKS,
   buildCreateMapInputFromPreset,
@@ -22,7 +22,10 @@ import {
   type HellsVengeanceBookId,
   type HellsVengeanceMapPreset,
 } from '../data/hells-vengeance-maps'
+import type { ConditionType } from '../types/combat'
 import type {
+  AoEShape,
+  AoETemplate,
   FacingDirectionDeg,
   GridConfig,
   MapToken,
@@ -42,16 +45,51 @@ const ENEMY_COLORS: readonly TokenAccentColor[] = [
   'cyan',
 ]
 
+const ALL_CONDITIONS: readonly ConditionType[] = [
+  'shaken',
+  'sickened',
+  'fatigued',
+  'exhausted',
+  'blinded',
+  'confused',
+  'dazed',
+  'frightened',
+  'nauseated',
+  'paralyzed',
+  'prone',
+  'stunned',
+]
+
+const AOE_RADIUS_OPTIONS = [10, 15, 20, 30, 60] as const
+
+function nextAvailableDuplicateName(baseName: string, existingNames: ReadonlySet<string>): string {
+  const match = baseName.trim().match(/^(.*?)(?:\s+(\d+))?$/)
+  const prefix = (match?.[1] || baseName).trim()
+  let num = match?.[2] ? Number(match[2]) + 1 : 2
+  while (existingNames.has(`${prefix} ${num}`)) {
+    num++
+  }
+  return `${prefix} ${num}`
+}
+
 export function MasterMapPage() {
   useSyncRoster()
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
   const characters = useCharacterStore((s) => s.characters)
 
   const {
     masterMap,
     library,
     imageCache,
+    serverClockOffsetMs,
+    gmAuthRequired,
+    gmAuthError,
+    undoStack,
     error,
+    checkGmAuth,
+    setGmPasscode,
+    pushUndoSnapshot,
+    undoLastMasterAction,
     fetchLibrary,
     loadMasterMap,
     pollActiveMap,
@@ -62,6 +100,15 @@ export function MasterMapPage() {
     deleteMap,
     sendPing,
   } = useBattlemapStore()
+
+  const [passcodeInput, setPasscodeInput] = useState('')
+  const [confirmDeleteMapId, setConfirmDeleteMapId] = useState<string | null>(null)
+  const [highlightedWallId, setHighlightedWallId] = useState<string | null>(null)
+  const [aoeShape, setAoeShape] = useState<AoEShape>('burst')
+  const [aoeRadiusFeet, setAoeRadiusFeet] = useState<number>(20)
+  const [aoeColor, setAoeColor] = useState<TokenAccentColor>('amber')
+  const [customHpInputs, setCustomHpInputs] = useState<Record<string, string>>({})
+  const viewportCenterRef = useRef<{ col: number; row: number } | null>(null)
 
   const [newMapName, setNewMapName] = useState('')
   const [renamingMap, setRenamingMap] = useState(false)
@@ -84,6 +131,7 @@ export function MasterMapPage() {
     visionRangeCells: string
     gridOpacity: number
     coneAngleDeg: number
+    allowPlayerDoors: boolean
   } | null>(null)
   const gridDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pendingGridMapIdRef = useRef<string | null>(null)
@@ -98,26 +146,40 @@ export function MasterMapPage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   useEffect(() => {
-    void fetchLibrary()
-  }, [fetchLibrary])
-
+    void (async () => {
+      const ok = await checkGmAuth()
+      if (ok) {
+        await fetchLibrary()
+      }
+    })()
+  }, [checkGmAuth, fetchLibrary])
 
   useEffect(() => {
-    if (masterMap || library.length === 0) return
+    if (gmAuthRequired || masterMap || library.length === 0) return
     const target = library.find((m) => m.isActive) ?? library[0]
     if (target) {
       void loadMasterMap(target.id)
     }
-  }, [masterMap, library, loadMasterMap])
-
+  }, [gmAuthRequired, masterMap, library, loadMasterMap])
 
   useEffect(() => {
-    if (!masterMap?.isActive) return
+    if (!masterMap?.isActive || gmAuthRequired) return
     const timer = setInterval(() => {
-      void pollActiveMap('master', false)
+      if (!document.hidden) {
+        void pollActiveMap('master', false)
+      }
     }, MASTER_POLL_MS)
-    return () => clearInterval(timer)
-  }, [masterMap?.isActive, pollActiveMap])
+    const onVisibilityChange = () => {
+      if (!document.hidden) {
+        void pollActiveMap('master', false)
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
+  }, [masterMap?.isActive, gmAuthRequired, pollActiveMap])
 
   const masterMapId = masterMap?.id
   const masterMapGrid = masterMap?.grid
@@ -146,6 +208,7 @@ export function MasterMapPage() {
       visionRangeCells: String(masterMapGrid.visionRangeCells),
       gridOpacity: masterMapGrid.gridOpacity,
       coneAngleDeg: masterMapGrid.coneAngleDeg || 90,
+      allowPlayerDoors: Boolean(masterMapGrid.allowPlayerDoors),
     })
     setRenamingMap(false)
   }, [masterMapId, masterMapGrid])
@@ -159,6 +222,11 @@ export function MasterMapPage() {
   const selectedToken = useMemo(
     () => masterMap?.tokens.find((tok) => tok.id === selectedTokenId) ?? null,
     [masterMap?.tokens, selectedTokenId]
+  )
+
+  const canUndoCurrentMap = useMemo(
+    () => Boolean(masterMap && undoStack.some((item) => item.mapId === masterMap.id)),
+    [masterMap, undoStack]
   )
 
   const imageUrl = getCachedMapImage(imageCache, masterMap)
@@ -316,8 +384,9 @@ export function MasterMapPage() {
     const cleanName = enemyName.trim() || t('battlemap.defaultEnemyName', { count })
     const maxCol = Math.max(0, masterMap.grid.cols - enemySize)
     const maxRow = Math.max(0, masterMap.grid.rows - enemySize)
-    const spawnCol = Math.min(maxCol, Math.floor(masterMap.grid.cols / 2))
-    const spawnRow = Math.min(maxRow, Math.floor(masterMap.grid.rows / 2))
+    const center = viewportCenterRef.current
+    const spawnCol = Math.max(0, Math.min(maxCol, center ? center.col : Math.floor(masterMap.grid.cols / 2)))
+    const spawnRow = Math.max(0, Math.min(maxRow, center ? center.row : Math.floor(masterMap.grid.rows / 2)))
 
     const nextEnemy: MapToken = {
       id: `enemy_${nanoid(8)}`,
@@ -361,11 +430,42 @@ export function MasterMapPage() {
     void updateMasterMap(masterMap.id, { tokens: nextTokens })
   }
 
+  const handleUpdateToken = (tokenId: string, patch: Partial<MapToken>) => {
+    if (!masterMap) return
+    const nextTokens = masterMap.tokens.map((tok) => {
+      if (tok.id !== tokenId) return tok
+      const updated: MapToken = { ...tok, ...patch }
+      if (patch.name !== undefined) {
+        updated.label = patch.name.trim().slice(0, 3).toUpperCase() || tok.label
+      }
+      if (patch.maxHp !== undefined && tok.type === 'enemy') {
+        const nextMax = Math.max(1, patch.maxHp)
+        updated.maxHp = nextMax
+        updated.currentHp = Math.min(nextMax, updated.currentHp ?? nextMax)
+      }
+      return updated
+    })
+    void updateMasterMap(masterMap.id, { tokens: nextTokens })
+  }
+
+  const handleToggleEnemyCondition = (tokenId: string, cond: ConditionType) => {
+    if (!masterMap) return
+    const nextTokens = masterMap.tokens.map((tok) => {
+      if (tok.id !== tokenId || tok.type !== 'enemy') return tok
+      const current = tok.conditions ?? []
+      const exists = current.includes(cond)
+      const next = exists ? current.filter((c) => c !== cond) : [...current, cond]
+      return { ...tok, conditions: next }
+    })
+    void updateMasterMap(masterMap.id, { tokens: nextTokens })
+  }
+
   const handleRemoveToken = (tokenId: string) => {
     if (!masterMap) return
     if (selectedTokenId === tokenId) setSelectedTokenId(null)
     void updateMasterMap(masterMap.id, {
       tokens: masterMap.tokens.filter((tok) => tok.id !== tokenId),
+      ...(masterMap.activeTurnTokenId === tokenId ? { activeTurnTokenId: null } : {}),
     })
   }
 
@@ -374,9 +474,13 @@ export function MasterMapPage() {
     const maxCol = Math.max(0, masterMap.grid.cols - tok.size)
     const nextCol = Math.min(maxCol, tok.col + 1)
     const maxHp = tok.maxHp ?? 15
+    const existingNames = new Set(masterMap.tokens.map((t) => t.name))
+    const nextName = nextAvailableDuplicateName(tok.name, existingNames)
     const clone: MapToken = {
       ...tok,
       id: `enemy_${nanoid(8)}`,
+      name: nextName,
+      label: nextName.slice(0, 3).toUpperCase(),
       col: nextCol,
       currentHp: maxHp,
       maxHp,
@@ -410,6 +514,19 @@ export function MasterMapPage() {
     void updateMasterMap(masterMap.id, { tokens: nextTokens })
   }
 
+  const handleSetEnemyHp = (tokenId: string, hp: number) => {
+    if (!masterMap) return
+    const nextTokens = masterMap.tokens.map((tok) => {
+      if (tok.id !== tokenId || tok.type !== 'enemy') return tok
+      const maxHp = tok.maxHp ?? 15
+      return {
+        ...tok,
+        currentHp: Math.max(0, Math.min(maxHp, hp)),
+      }
+    })
+    void updateMasterMap(masterMap.id, { tokens: nextTokens })
+  }
+
   const handleToggleEnemyHidden = (tokenId: string) => {
     if (!masterMap) return
     const nextTokens = masterMap.tokens.map((tok) =>
@@ -422,6 +539,7 @@ export function MasterMapPage() {
 
   const handleAddWall = (segment: Omit<MapWallSegment, 'id'>) => {
     if (!masterMap) return
+    pushUndoSnapshot(masterMap.id, 'wall', { walls: masterMap.walls })
     const created: MapWallSegment = {
       id: `w_${nanoid(8)}`,
       ...segment,
@@ -433,6 +551,7 @@ export function MasterMapPage() {
 
   const handleDeleteWall = (wallId: string) => {
     if (!masterMap) return
+    pushUndoSnapshot(masterMap.id, 'deleteWall', { walls: masterMap.walls })
     void updateMasterMap(masterMap.id, {
       walls: masterMap.walls.filter((w) => w.id !== wallId),
     })
@@ -440,11 +559,83 @@ export function MasterMapPage() {
 
   const handleToggleDoor = (wallId: string) => {
     if (!masterMap) return
+    pushUndoSnapshot(masterMap.id, 'toggleDoor', { walls: masterMap.walls })
     void updateMasterMap(masterMap.id, {
       walls: masterMap.walls.map((w) =>
         w.id === wallId && w.kind === 'door' ? { ...w, open: !w.open } : w
       ),
     })
+  }
+
+  const handleFogOverrideWithUndo = (
+    mode: 'reset' | 'reveal' | 'hide' | 'revealAll' | 'hideAll',
+    cells?: string[]
+  ) => {
+    if (!masterMap) return
+    pushUndoSnapshot(masterMap.id, `fog:${mode}`, { fog: masterMap.fog })
+    void fogOverride(masterMap.id, mode, cells)
+  }
+
+  const handlePlaceAoE = (tplInput: Omit<AoETemplate, 'id' | 'createdAt'>) => {
+    if (!masterMap) return
+    const nextTpl: AoETemplate = {
+      id: `aoe_${nanoid(6)}`,
+      createdAt: Date.now(),
+      ...tplInput,
+      label: `${tplInput.radiusFeet}ft`,
+    }
+    void updateMasterMap(masterMap.id, {
+      templates: [...(masterMap.templates ?? []), nextTpl],
+    })
+  }
+
+  const handleClearAoE = () => {
+    if (!masterMap) return
+    void updateMasterMap(masterMap.id, { templates: [] })
+  }
+
+  const handleCalibrateGrid = (patch: {
+    cellSizePx: number
+    offsetX: number
+    offsetY: number
+    cols: number
+    rows: number
+  }) => {
+    if (!masterMap || !gridDraft) return
+    const nextDraft = {
+      ...gridDraft,
+      cellSizePx: String(patch.cellSizePx),
+      offsetX: String(patch.offsetX),
+      offsetY: String(patch.offsetY),
+      cols: String(patch.cols),
+      rows: String(patch.rows),
+    }
+    setGridDraft(nextDraft)
+    commitGridDraft(nextDraft, true)
+    setMasterTool('select')
+  }
+
+  const initiativeTokens = useMemo(() => {
+    if (!masterMap) return []
+    return [...masterMap.tokens].sort((a, b) => (b.initiative ?? -999) - (a.initiative ?? -999))
+  }, [masterMap])
+
+  const handleNextTurn = () => {
+    if (!masterMap || initiativeTokens.length === 0) return
+    const currentIdx = initiativeTokens.findIndex((t) => t.id === masterMap.activeTurnTokenId)
+    const nextIdx = (currentIdx + 1) % initiativeTokens.length
+    const nextToken = initiativeTokens[nextIdx]
+    void updateMasterMap(masterMap.id, { activeTurnTokenId: nextToken.id })
+    setSelectedTokenId(nextToken.id)
+  }
+
+  const handleUnlockSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const ok = await setGmPasscode(passcodeInput)
+    if (ok) {
+      setPasscodeInput('')
+      await fetchLibrary()
+    }
   }
 
   const buildValidatedGrid = (draft: NonNullable<typeof gridDraft>): GridConfig | null => {
@@ -481,6 +672,7 @@ export function MasterMapPage() {
       gridOpacity: draft.gridOpacity,
       visionRangeCells: Math.round(visionRangeCells),
       coneAngleDeg: draft.coneAngleDeg,
+      allowPlayerDoors: draft.allowPlayerDoors,
     }
   }
 
@@ -540,6 +732,7 @@ export function MasterMapPage() {
         visionRangeCells: String(masterMap.grid.visionRangeCells),
         gridOpacity: masterMap.grid.gridOpacity,
         coneAngleDeg: masterMap.grid.coneAngleDeg || 90,
+        allowPlayerDoors: Boolean(masterMap.grid.allowPlayerDoors),
       })
     }
   }
@@ -552,6 +745,9 @@ export function MasterMapPage() {
     { key: 'fogReveal', icon: 'visibility', label: t('battlemap.toolFogReveal') },
     { key: 'fogHide', icon: 'visibility_off', label: t('battlemap.toolFogHide') },
     { key: 'ping', icon: 'radar', label: t('battlemap.toolPing') },
+    { key: 'ruler', icon: 'straighten', label: t('battlemap.toolRuler') },
+    { key: 'aoe', icon: 'flare', label: t('battlemap.toolAoE') },
+    { key: 'calibrate', icon: 'grid_on', label: t('battlemap.toolCalibrate') },
   ]
 
   const doorsList = useMemo(
@@ -561,6 +757,45 @@ export function MasterMapPage() {
 
   const hvBookMaps = useMemo(() => getMapsByBook(selectedHvBook), [selectedHvBook])
   const libraryNameSet = useMemo(() => new Set(library.map((m) => m.name)), [library])
+
+  if (gmAuthRequired) {
+    return (
+      <div className="min-h-screen bg-surface text-on-surface dark flex items-center justify-center p-6">
+        <form
+          onSubmit={handleUnlockSubmit}
+          data-testid="gm-passcode-form"
+          className="w-full max-w-sm rounded-2xl bg-surface-container/90 backdrop-blur-xl border border-white/10 p-6 space-y-4 shadow-2xl"
+        >
+          <div className="flex items-center gap-2 text-secondary">
+            <span className="material-symbols-outlined text-2xl">lock</span>
+            <h1 className="font-headline text-base font-bold uppercase tracking-wider">
+              {t('battlemap.gmPasscodeTitle')}
+            </h1>
+          </div>
+          <p className="text-xs text-tertiary">{t('battlemap.gmPasscodeHint')}</p>
+          <input
+            type="password"
+            value={passcodeInput}
+            onChange={(e) => setPasscodeInput(e.target.value)}
+            placeholder={t('battlemap.gmPasscodePlaceholder')}
+            data-testid="gm-passcode-input"
+            autoFocus
+            className="w-full rounded-xl bg-black/50 border border-white/15 px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary/60"
+          />
+          {gmAuthError && (
+            <p className="text-xs text-error font-medium">{t('battlemap.gmPasscodeInvalid')}</p>
+          )}
+          <button
+            type="submit"
+            data-testid="gm-passcode-submit"
+            className="w-full py-2 rounded-xl bg-primary/20 border border-primary/50 text-primary font-label text-xs font-bold uppercase tracking-wider hover:bg-primary/30 cursor-pointer"
+          >
+            {t('battlemap.gmPasscodeSubmit')}
+          </button>
+        </form>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-surface text-on-surface dark flex flex-col">
@@ -738,15 +973,40 @@ export function MasterMapPage() {
                           LIVE
                         </button>
                       )}
-                      <button
-                        type="button"
-                        data-testid={`delete-map-${item.id}`}
-                        onClick={() => void deleteMap(item.id)}
-                        title={t('battlemap.deleteMap')}
-                        className="text-tertiary hover:text-error px-1 cursor-pointer"
-                      >
-                        ✕
-                      </button>
+                      {confirmDeleteMapId === item.id ? (
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            data-testid={`confirm-delete-map-${item.id}`}
+                            title={t('battlemap.confirmDeleteMap')}
+                            onClick={() => {
+                              setConfirmDeleteMapId(null)
+                              void deleteMap(item.id)
+                            }}
+                            className="px-1.5 py-0.5 rounded bg-error/25 border border-error/50 text-error text-[10px] font-bold uppercase cursor-pointer"
+                          >
+                            {t('battlemap.confirm')}
+                          </button>
+                          <button
+                            type="button"
+                            data-testid={`cancel-delete-map-${item.id}`}
+                            onClick={() => setConfirmDeleteMapId(null)}
+                            className="px-1 py-0.5 rounded bg-white/5 text-tertiary hover:text-white text-[10px] cursor-pointer"
+                          >
+                            {t('battlemap.cancel')}
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          data-testid={`delete-map-${item.id}`}
+                          onClick={() => setConfirmDeleteMapId(item.id)}
+                          title={t('battlemap.deleteMap')}
+                          className="text-tertiary hover:text-error px-1 cursor-pointer"
+                        >
+                          ✕
+                        </button>
+                      )}
                     </div>
                   </div>
                 )
@@ -890,6 +1150,8 @@ export function MasterMapPage() {
                       key={d.id}
                       type="button"
                       data-testid={`door-list-toggle-${d.id}`}
+                      onMouseEnter={() => setHighlightedWallId(d.id)}
+                      onMouseLeave={() => setHighlightedWallId((prev) => (prev === d.id ? null : prev))}
                       onClick={() => handleToggleDoor(d.id)}
                       className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs border cursor-pointer ${
                         d.open
@@ -978,10 +1240,94 @@ export function MasterMapPage() {
                     </div>
                   )}
 
+                  {masterTool === 'aoe' && (
+                    <div
+                      data-testid="aoe-config-bar"
+                      className="flex flex-wrap items-center gap-1.5 px-2 py-1 rounded-xl bg-surface-container-high/60 border border-amber-400/30"
+                    >
+                      {(['burst', 'cone', 'line'] as const).map((shape) => (
+                        <button
+                          key={shape}
+                          type="button"
+                          data-testid={`aoe-shape-${shape}`}
+                          onClick={() => setAoeShape(shape)}
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase cursor-pointer ${
+                            aoeShape === shape
+                              ? 'bg-amber-500/25 text-amber-200 border border-amber-400/50'
+                              : 'text-tertiary hover:text-white'
+                          }`}
+                        >
+                          {shape === 'burst'
+                            ? t('battlemap.aoeBurst')
+                            : shape === 'cone'
+                              ? t('battlemap.aoeCone')
+                              : t('battlemap.aoeLine')}
+                        </button>
+                      ))}
+                      <select
+                        value={aoeRadiusFeet}
+                        data-testid="aoe-radius-select"
+                        aria-label={t('battlemap.aoeRadiusFeet')}
+                        onChange={(e) => setAoeRadiusFeet(Number(e.target.value))}
+                        className="rounded bg-black/50 border border-white/10 px-1.5 py-0.5 text-[10px] font-mono text-on-surface"
+                      >
+                        {AOE_RADIUS_OPTIONS.map((ft) => (
+                          <option key={ft} value={ft}>
+                            {ft} ft
+                          </option>
+                        ))}
+                      </select>
+                      <div className="flex items-center gap-0.5">
+                        {(['amber', 'crimson', 'cyan', 'magenta', 'emerald'] as const).map((col) => (
+                          <button
+                            key={col}
+                            type="button"
+                            aria-label={`AoE color ${col}`}
+                            onClick={() => setAoeColor(col)}
+                            className={`w-3.5 h-3.5 rounded-full border cursor-pointer ${
+                              aoeColor === col ? 'border-white scale-110' : 'border-white/20 opacity-65'
+                            }`}
+                            style={{
+                              backgroundColor:
+                                col === 'crimson'
+                                  ? '#ff4b60'
+                                  : col === 'amber'
+                                    ? '#fbbf24'
+                                    : col === 'magenta'
+                                      ? '#d946ef'
+                                      : col === 'emerald'
+                                        ? '#10b981'
+                                        : '#00f0ff',
+                            }}
+                          />
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        data-testid="clear-aoe-btn"
+                        onClick={handleClearAoE}
+                        className="px-2 py-0.5 rounded bg-error/20 border border-error/40 text-error text-[10px] font-bold uppercase cursor-pointer"
+                      >
+                        {t('battlemap.aoeClearAll')}
+                      </button>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    data-testid="master-undo-btn"
+                    disabled={!canUndoCurrentMap}
+                    onClick={() => void undoLastMasterAction()}
+                    className="px-2.5 py-1.5 rounded-xl bg-surface-container-high/60 border border-white/10 hover:border-primary/50 text-on-surface font-label text-[10px] uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
+                  >
+                    <span className="material-symbols-outlined text-xs">undo</span>
+                    <span>{t('battlemap.undoAction')}</span>
+                  </button>
+
                   <button
                     type="button"
                     data-testid="reveal-all-fog-btn"
-                    onClick={() => void fogOverride(masterMap.id, 'revealAll')}
+                    onClick={() => handleFogOverrideWithUndo('revealAll')}
                     className="px-2.5 py-1.5 rounded-xl bg-surface-container-high/60 border border-white/10 hover:border-emerald-400/50 text-emerald-300 font-label text-[10px] uppercase tracking-wider cursor-pointer"
                   >
                     {t('battlemap.revealAllFog')}
@@ -990,7 +1336,7 @@ export function MasterMapPage() {
                   <button
                     type="button"
                     data-testid="hide-all-fog-btn"
-                    onClick={() => void fogOverride(masterMap.id, 'hideAll')}
+                    onClick={() => handleFogOverrideWithUndo('hideAll')}
                     className="px-2.5 py-1.5 rounded-xl bg-surface-container-high/60 border border-white/10 hover:border-error/50 text-error font-label text-[10px] uppercase tracking-wider cursor-pointer"
                   >
                     {t('battlemap.hideAllFog')}
@@ -999,7 +1345,7 @@ export function MasterMapPage() {
                   <button
                     type="button"
                     data-testid="reset-fog-btn"
-                    onClick={() => void fogOverride(masterMap.id, 'reset')}
+                    onClick={() => handleFogOverrideWithUndo('reset')}
                     className="px-2.5 py-1.5 rounded-xl bg-surface-container-high/60 border border-white/10 hover:border-amber-400/50 text-amber-300 font-label text-[10px] uppercase tracking-wider cursor-pointer"
                   >
                     {t('battlemap.resetFog')}
@@ -1014,14 +1360,28 @@ export function MasterMapPage() {
                 selectedTokenId={selectedTokenId}
                 onSelectToken={setSelectedTokenId}
                 onMoveToken={handleMasterMoveToken}
+                onRotateSelectedToken={
+                  selectedToken && (selectedToken.type === 'pc' || selectedToken.type === 'companion')
+                    ? (deg) => handleMasterRotateToken(selectedToken.id, deg)
+                    : undefined
+                }
+                onUndo={() => void undoLastMasterAction()}
                 onCellPing={(col, row) => void sendPing(masterMap.id, col, row, 'Master', 'master', 'magenta')}
                 masterTool={masterTool}
                 snapWallsToGrid={snapWallsToGrid}
                 fogBrushSize={fogBrushSize}
+                serverClockOffsetMs={serverClockOffsetMs}
+                highlightedWallId={highlightedWallId}
+                aoeConfig={{ shape: aoeShape, radiusFeet: aoeRadiusFeet, color: aoeColor }}
+                onPlaceAoE={handlePlaceAoE}
+                onCalibrateGrid={handleCalibrateGrid}
+                onViewportCenterChange={(cell) => {
+                  viewportCenterRef.current = cell
+                }}
                 onAddWall={handleAddWall}
                 onDeleteWall={handleDeleteWall}
                 onToggleDoor={handleToggleDoor}
-                onFogPaintCells={(cells, mode) => void fogOverride(masterMap.id, mode, cells)}
+                onFogPaintCells={(cells, mode) => handleFogOverrideWithUndo(mode, cells)}
               />
             </>
           ) : (
@@ -1180,49 +1540,114 @@ export function MasterMapPage() {
                         </div>
 
                         {tok.type === 'enemy' && (
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-1 font-mono text-[11px]">
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-1 font-mono text-[11px]">
+                                <button
+                                  type="button"
+                                  data-testid={`enemy-hp-minus5-${tok.id}`}
+                                  onClick={() => handleAdjustEnemyHp(tok.id, -5)}
+                                  className="px-1.5 py-0.5 rounded bg-error/20 text-error hover:bg-error/30 cursor-pointer"
+                                >
+                                  -5
+                                </button>
+                                <button
+                                  type="button"
+                                  data-testid={`enemy-hp-minus1-${tok.id}`}
+                                  onClick={() => handleAdjustEnemyHp(tok.id, -1)}
+                                  className="px-1.5 py-0.5 rounded bg-error/15 text-error hover:bg-error/25 cursor-pointer"
+                                >
+                                  -1
+                                </button>
+                                <span className="px-1 text-on-surface">
+                                  {tok.currentHp ?? 0}/{tok.maxHp ?? 0}
+                                </span>
+                                <button
+                                  type="button"
+                                  data-testid={`enemy-hp-plus1-${tok.id}`}
+                                  onClick={() => handleAdjustEnemyHp(tok.id, 1)}
+                                  className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 cursor-pointer"
+                                >
+                                  +1
+                                </button>
+                                <button
+                                  type="button"
+                                  data-testid={`enemy-hp-plus5-${tok.id}`}
+                                  onClick={() => handleAdjustEnemyHp(tok.id, 5)}
+                                  className="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 cursor-pointer"
+                                >
+                                  +5
+                                </button>
+                              </div>
+
                               <button
                                 type="button"
-                                data-testid={`enemy-hp-minus5-${tok.id}`}
-                                onClick={() => handleAdjustEnemyHp(tok.id, -5)}
-                                className="px-1.5 py-0.5 rounded bg-error/20 text-error hover:bg-error/30 cursor-pointer"
+                                data-testid={`toggle-stealth-${tok.id}`}
+                                onClick={() => handleToggleEnemyHidden(tok.id)}
+                                className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border cursor-pointer ${
+                                  tok.isHidden
+                                    ? 'bg-purple-500/25 border-purple-400/50 text-purple-200'
+                                    : 'bg-black/30 border-white/10 text-tertiary'
+                                }`}
                               >
-                                -5
-                              </button>
-                              <button
-                                type="button"
-                                data-testid={`enemy-hp-minus1-${tok.id}`}
-                                onClick={() => handleAdjustEnemyHp(tok.id, -1)}
-                                className="px-1.5 py-0.5 rounded bg-error/15 text-error hover:bg-error/25 cursor-pointer"
-                              >
-                                -1
-                              </button>
-                              <span className="px-1 text-on-surface">
-                                {tok.currentHp ?? 0}/{tok.maxHp ?? 0}
-                              </span>
-                              <button
-                                type="button"
-                                data-testid={`enemy-hp-plus1-${tok.id}`}
-                                onClick={() => handleAdjustEnemyHp(tok.id, 1)}
-                                className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 cursor-pointer"
-                              >
-                                +1
+                                {tok.isHidden ? t('battlemap.stealthOn') : t('battlemap.stealthOff')}
                               </button>
                             </div>
 
-                            <button
-                              type="button"
-                              data-testid={`toggle-stealth-${tok.id}`}
-                              onClick={() => handleToggleEnemyHidden(tok.id)}
-                              className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border cursor-pointer ${
-                                tok.isHidden
-                                  ? 'bg-purple-500/25 border-purple-400/50 text-purple-200'
-                                  : 'bg-black/30 border-white/10 text-tertiary'
-                              }`}
-                            >
-                              {tok.isHidden ? t('battlemap.stealthOn') : t('battlemap.stealthOff')}
-                            </button>
+                            <div className="flex items-center gap-1">
+                              <input
+                                type="number"
+                                min={1}
+                                max={999}
+                                value={customHpInputs[tok.id] ?? ''}
+                                onChange={(e) =>
+                                  setCustomHpInputs((prev) => ({
+                                    ...prev,
+                                    [tok.id]: e.target.value,
+                                  }))
+                                }
+                                placeholder={t('battlemap.enemyDamagePlaceholder')}
+                                data-testid={`enemy-custom-hp-${tok.id}`}
+                                className="w-16 rounded bg-black/40 border border-white/10 px-1.5 py-0.5 font-mono text-[10px] text-on-surface"
+                              />
+                              <button
+                                type="button"
+                                data-testid={`enemy-apply-dmg-${tok.id}`}
+                                onClick={() => {
+                                  const amt = Math.abs(Number(customHpInputs[tok.id] ?? 0))
+                                  if (amt > 0) {
+                                    handleAdjustEnemyHp(tok.id, -amt)
+                                    setCustomHpInputs((prev) => ({ ...prev, [tok.id]: '' }))
+                                  }
+                                }}
+                                className="px-1.5 py-0.5 rounded bg-error/20 border border-error/30 text-error text-[9px] font-bold uppercase cursor-pointer"
+                              >
+                                −{t('battlemap.applyDamage')}
+                              </button>
+                              <button
+                                type="button"
+                                data-testid={`enemy-apply-heal-${tok.id}`}
+                                onClick={() => {
+                                  const amt = Math.abs(Number(customHpInputs[tok.id] ?? 0))
+                                  if (amt > 0) {
+                                    handleAdjustEnemyHp(tok.id, amt)
+                                    setCustomHpInputs((prev) => ({ ...prev, [tok.id]: '' }))
+                                  }
+                                }}
+                                className="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[9px] font-bold uppercase cursor-pointer"
+                              >
+                                +{t('battlemap.applyHeal')}
+                              </button>
+                              <button
+                                type="button"
+                                data-testid={`enemy-defeat-${tok.id}`}
+                                title={t('battlemap.defeatEnemy')}
+                                onClick={() => handleSetEnemyHp(tok.id, 0)}
+                                className="ml-auto px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-tertiary hover:text-error text-[9px] font-bold uppercase cursor-pointer"
+                              >
+                                0 HP
+                              </button>
+                            </div>
                           </div>
                         )}
                       </div>
@@ -1231,17 +1656,288 @@ export function MasterMapPage() {
                 </div>
               </section>
 
-              {/* Selected Allied Token Facing Control */}
-              {selectedToken &&
-                (selectedToken.type === 'pc' || selectedToken.type === 'companion') && (
-                  <section className="rounded-2xl bg-surface-container/85 backdrop-blur-md border border-white/10 p-4">
-                    <FacingCompassDial
-                      facingDeg={selectedToken.facingDeg}
-                      coneAngleDeg={masterMap.grid.coneAngleDeg}
-                      onChangeFacing={(deg) => handleMasterRotateToken(selectedToken.id, deg)}
-                    />
-                  </section>
-                )}
+              {/* Selected Token Inspector */}
+              {selectedToken && (
+                <section
+                  data-testid="selected-token-inspector"
+                  className="rounded-2xl bg-surface-container/85 backdrop-blur-md border border-white/10 p-4 space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="font-headline text-xs font-bold uppercase tracking-widest text-primary truncate">
+                      {t('battlemap.editToken')}
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void updateMasterMap(masterMap.id, {
+                          activeTurnTokenId: selectedToken.id,
+                        })
+                      }
+                      className="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[9px] font-bold uppercase cursor-pointer"
+                    >
+                      ★ {t('battlemap.activeTurnBadge')}
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <label className="col-span-2 space-y-1">
+                      <span className="text-[10px] text-tertiary uppercase">{t('battlemap.tokenName')}</span>
+                      <input
+                        type="text"
+                        value={selectedToken.name}
+                        data-testid="token-name-input"
+                        onChange={(e) =>
+                          handleUpdateToken(selectedToken.id, { name: e.target.value })
+                        }
+                        className="w-full rounded-lg bg-black/40 border border-white/10 px-2 py-1 text-xs text-on-surface"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-[10px] text-tertiary uppercase">
+                        {t('battlemap.initiativeLabel')}
+                      </span>
+                      <input
+                        type="number"
+                        min={-20}
+                        max={99}
+                        value={selectedToken.initiative ?? ''}
+                        data-testid="token-initiative-input"
+                        onChange={(e) =>
+                          handleUpdateToken(selectedToken.id, {
+                            initiative:
+                              e.target.value === '' ? undefined : Number(e.target.value),
+                          })
+                        }
+                        className="w-full rounded-lg bg-black/40 border border-white/10 px-2 py-1 font-mono text-xs text-on-surface"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-[10px] text-tertiary uppercase">
+                        {t('battlemap.enemySizeAria')}
+                      </span>
+                      <select
+                        value={selectedToken.size}
+                        data-testid="token-size-select"
+                        onChange={(e) =>
+                          handleUpdateToken(selectedToken.id, {
+                            size: Number(e.target.value) as TokenSizeCells,
+                          })
+                        }
+                        className="w-full rounded-lg bg-black/40 border border-white/10 px-2 py-1 text-xs text-on-surface"
+                      >
+                        <option value={1}>1×1</option>
+                        <option value={2}>2×2</option>
+                        <option value={3}>3×3</option>
+                      </select>
+                    </label>
+
+                    {selectedToken.type === 'enemy' && (
+                      <label className="col-span-2 space-y-1">
+                        <span className="text-[10px] text-tertiary uppercase">
+                          {t('battlemap.enemyHpAria')}
+                        </span>
+                        <input
+                          type="number"
+                          min={1}
+                          max={9999}
+                          value={selectedToken.maxHp ?? 15}
+                          data-testid="token-max-hp-input"
+                          onChange={(e) =>
+                            handleUpdateToken(selectedToken.id, {
+                              maxHp: Math.max(1, Number(e.target.value) || 1),
+                            })
+                          }
+                          className="w-full rounded-lg bg-black/40 border border-white/10 px-2 py-1 font-mono text-xs text-on-surface"
+                        />
+                      </label>
+                    )}
+
+                    {(selectedToken.type === 'pc' || selectedToken.type === 'companion') && (
+                      <>
+                        <label className="space-y-1">
+                          <span className="text-[10px] text-tertiary uppercase">
+                            {t('battlemap.tokenVisionRange')}
+                          </span>
+                          <input
+                            type="number"
+                            min={1}
+                            max={40}
+                            placeholder={String(masterMap.grid.visionRangeCells)}
+                            value={selectedToken.visionRangeCells ?? ''}
+                            data-testid="token-vision-range-input"
+                            onChange={(e) =>
+                              handleUpdateToken(selectedToken.id, {
+                                visionRangeCells:
+                                  e.target.value === ''
+                                    ? undefined
+                                    : Math.max(1, Math.min(40, Number(e.target.value))),
+                              })
+                            }
+                            className="w-full rounded-lg bg-black/40 border border-white/10 px-2 py-1 font-mono text-xs text-primary"
+                          />
+                        </label>
+                        <label className="space-y-1">
+                          <span className="text-[10px] text-tertiary uppercase">
+                            {t('battlemap.tokenConeAngle')}
+                          </span>
+                          <select
+                            value={selectedToken.coneAngleDeg ?? ''}
+                            data-testid="token-cone-angle-select"
+                            onChange={(e) =>
+                              handleUpdateToken(selectedToken.id, {
+                                coneAngleDeg:
+                                  e.target.value === '' ? undefined : Number(e.target.value),
+                              })
+                            }
+                            className="w-full rounded-lg bg-black/40 border border-white/10 px-2 py-1 text-xs text-on-surface"
+                          >
+                            <option value="">{t('battlemap.useMapDefault')}</option>
+                            <option value={90}>90°</option>
+                            <option value={120}>120°</option>
+                            <option value={180}>180°</option>
+                            <option value={360}>360°</option>
+                          </select>
+                        </label>
+                      </>
+                    )}
+                  </div>
+
+                  {/* Color Swatches */}
+                  <div className="flex items-center gap-1.5">
+                    {ENEMY_COLORS.map((col) => (
+                      <button
+                        key={col}
+                        type="button"
+                        onClick={() => handleUpdateToken(selectedToken.id, { color: col })}
+                        aria-label={`Token color ${col}`}
+                        className={`w-5 h-5 rounded-full border cursor-pointer ${
+                          selectedToken.color === col
+                            ? 'border-white scale-110'
+                            : 'border-white/20 opacity-65'
+                        }`}
+                        style={{
+                          backgroundColor:
+                            col === 'crimson'
+                              ? '#ff4b60'
+                              : col === 'violet'
+                                ? '#a855f7'
+                                : col === 'amber'
+                                  ? '#fbbf24'
+                                  : col === 'magenta'
+                                    ? '#d946ef'
+                                    : col === 'emerald'
+                                      ? '#10b981'
+                                      : '#00f0ff',
+                        }}
+                      />
+                    ))}
+                  </div>
+
+                  {/* Enemy PF1e Conditions Chips */}
+                  {selectedToken.type === 'enemy' && (
+                    <div className="space-y-1.5 pt-2 border-t border-white/10">
+                      <span className="text-[10px] text-tertiary uppercase block">
+                        {t('battlemap.tokenConditions')}
+                      </span>
+                      <div className="flex flex-wrap gap-1">
+                        {ALL_CONDITIONS.map((cond) => {
+                          const active = (selectedToken.conditions ?? []).includes(cond)
+                          return (
+                            <button
+                              key={cond}
+                              type="button"
+                              data-testid={`enemy-cond-${selectedToken.id}-${cond}`}
+                              onClick={() => handleToggleEnemyCondition(selectedToken.id, cond)}
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-medium border cursor-pointer transition-colors ${
+                                active
+                                  ? 'bg-error/25 border-error/50 text-error font-bold'
+                                  : 'bg-black/30 border-white/10 text-tertiary hover:text-on-surface'
+                              }`}
+                            >
+                              {getConditionInfo(cond, locale).name}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Allied Facing Compass Dial */}
+                  {(selectedToken.type === 'pc' || selectedToken.type === 'companion') && (
+                    <div className="pt-2 border-t border-white/10">
+                      <FacingCompassDial
+                        facingDeg={selectedToken.facingDeg}
+                        coneAngleDeg={selectedToken.coneAngleDeg ?? masterMap.grid.coneAngleDeg}
+                        onChangeFacing={(deg) => handleMasterRotateToken(selectedToken.id, deg)}
+                      />
+                    </div>
+                  )}
+                </section>
+              )}
+
+              {/* Initiative / Turn Tracker */}
+              {initiativeTokens.length > 0 && (
+                <section
+                  data-testid="initiative-tracker-panel"
+                  className="rounded-2xl bg-surface-container/85 backdrop-blur-md border border-white/10 p-4 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="font-headline text-xs font-bold uppercase tracking-widest text-amber-300">
+                      {t('battlemap.initiativeTracker')}
+                    </h2>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        data-testid="initiative-next-turn-btn"
+                        onClick={handleNextTurn}
+                        className="px-2 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[10px] font-bold uppercase cursor-pointer"
+                      >
+                        {t('battlemap.nextTurn')}
+                      </button>
+                      {masterMap.activeTurnTokenId && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void updateMasterMap(masterMap.id, { activeTurnTokenId: null })
+                          }
+                          title={t('battlemap.clearTurn')}
+                          className="px-1.5 py-1 rounded-lg bg-white/5 border border-white/10 text-tertiary hover:text-white text-[10px] cursor-pointer"
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <div className="space-y-1 max-h-40 overflow-y-auto">
+                    {initiativeTokens.map((tok) => {
+                      const isTurn = masterMap.activeTurnTokenId === tok.id
+                      return (
+                        <button
+                          key={`init-${tok.id}`}
+                          type="button"
+                          onClick={() => {
+                            void updateMasterMap(masterMap.id, { activeTurnTokenId: tok.id })
+                            setSelectedTokenId(tok.id)
+                          }}
+                          className={`w-full flex items-center justify-between px-2.5 py-1 rounded-lg text-[11px] border cursor-pointer ${
+                            isTurn
+                              ? 'bg-amber-500/20 border-amber-400/50 text-amber-200 font-bold'
+                              : 'bg-black/25 border-white/5 text-tertiary hover:text-on-surface'
+                          }`}
+                        >
+                          <span className="truncate">
+                            {isTurn ? '★ ' : ''}
+                            {tok.name}
+                          </span>
+                          <span className="font-mono text-[10px]">
+                            {tok.initiative !== undefined ? tok.initiative : '—'}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </section>
+              )}
 
               {/* Grid & Vision Range Calibration */}
               {gridDraft && (
@@ -1373,6 +2069,18 @@ export function MasterMapPage() {
                         }
                         className="w-full accent-primary cursor-pointer"
                       />
+                    </label>
+
+                    <label className="flex items-center gap-2 text-[11px] text-tertiary cursor-pointer pt-1">
+                      <input
+                        type="checkbox"
+                        checked={gridDraft.allowPlayerDoors}
+                        data-testid="allow-player-doors-checkbox"
+                        onChange={(e) =>
+                          handleGridDraftChange({ allowPlayerDoors: e.target.checked }, true)
+                        }
+                      />
+                      <span>{t('battlemap.allowPlayerDoors')}</span>
                     </label>
                   </div>
                 </section>

@@ -31,7 +31,7 @@ export function FacingCompassDial({
   disabled = false,
 }: FacingCompassDialProps) {
   const { t } = useTranslation()
-  const facingTitle = t('battlemap.facingLabel').replace('(90°)', `(${coneAngleDeg}°)`)
+  const facingTitle = t('battlemap.facingLabel', { angle: coneAngleDeg })
 
   return (
     <div className="flex flex-col gap-2">
@@ -65,7 +65,7 @@ export function FacingCompassDial({
 
       <div
         role="group"
-        aria-label={t('battlemap.facingLabel')}
+        aria-label={facingTitle}
         className="grid grid-cols-3 gap-1 w-32 mx-auto"
       >
         {COMPASS_GRID.map((item) => {

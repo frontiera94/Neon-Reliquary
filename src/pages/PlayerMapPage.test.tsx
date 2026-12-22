@@ -203,4 +203,83 @@ describe('PlayerMapPage (/map) & Navigation Isolation', () => {
       expect(screen.getByTestId('map-ping-2-3')).toBeInTheDocument()
     })
   })
+
+  it('displays companion own maxHp, auto-faces on move, toggles ruler overlay, and rotates via Q/E shortcuts', async () => {
+    window.localStorage.setItem('neon_map_autofacing', 'true')
+    useCharacterStore.getState().setActiveCharacter('shotrix-blackburn')
+    useSessionStore.getState().initSession('shotrix-blackburn', 38)
+
+    await seedServerMap({
+      name: 'Sala Righello',
+      setActive: true,
+      grid: { cols: 10, rows: 8, visionRangeCells: 6 },
+      tokens: [
+        {
+          id: 'pc_shotrix',
+          type: 'pc',
+          characterId: 'shotrix-blackburn',
+          name: 'Shotrix Blackburn',
+          label: 'SH',
+          color: 'cyan',
+          col: 2,
+          row: 2,
+          size: 1,
+          facingDeg: 90,
+          speedFeet: 30,
+        },
+        {
+          id: 'comp_wolf',
+          type: 'companion',
+          characterId: 'shotrix-blackburn',
+          companionId: 'wolf-1',
+          name: 'Lupo',
+          label: 'LU',
+          color: 'emerald',
+          col: 4,
+          row: 2,
+          size: 1,
+          facingDeg: 0,
+          maxHp: 14,
+          speedFeet: 40,
+        },
+      ],
+    })
+
+    await useBattlemapStore.getState().pollActiveMap('player', true)
+    render(
+      <MemoryRouter>
+        <PlayerMapPage />
+      </MemoryRouter>
+    )
+
+    // Companion shows its own maxHp (14/14 HP), NOT owner's maxHp (38)
+    expect(await screen.findByTestId('party-pill-comp_wolf')).toHaveTextContent('14/14 HP')
+
+    // Move Shotrix East from (2,2) to (3,2) -> auto-facing turns cone to East (0°)
+    const currentMap = useBattlemapStore.getState().activeMap!
+    clickGridCell(3, 2, currentMap)
+    await waitFor(() => {
+      const sh = useBattlemapStore.getState().activeMap?.tokens.find((t) => t.id === 'pc_shotrix')
+      expect(sh?.col).toBe(3)
+      expect(sh?.facingDeg).toBe(0)
+    })
+
+    // Keyboard shortcut 'e' rotates +45° (0° -> 45°), 'q' rotates -45° (45° -> 0°)
+    fireEvent.keyDown(window, { key: 'e' })
+    await waitFor(() => {
+      const sh = useBattlemapStore.getState().activeMap?.tokens.find((t) => t.id === 'pc_shotrix')
+      expect(sh?.facingDeg).toBe(45)
+    })
+    fireEvent.keyDown(window, { key: 'q' })
+    await waitFor(() => {
+      const sh = useBattlemapStore.getState().activeMap?.tokens.find((t) => t.id === 'pc_shotrix')
+      expect(sh?.facingDeg).toBe(0)
+    })
+
+    // Ruler mode measures distance between (1,1) and (3,1) = 10 ft
+    fireEvent.click(screen.getByTestId('toggle-ruler-mode'))
+    clickGridCell(1, 1, currentMap)
+    clickGridCell(3, 1, currentMap)
+    expect(await screen.findByTestId('ruler-overlay')).toHaveTextContent('10 ft')
+  })
 })

@@ -1,3 +1,5 @@
+import type { ConditionType } from './combat'
+
 export type FacingDirectionDeg = 0 | 45 | 90 | 135 | 180 | 225 | 270 | 315
 
 export const FACING_DIRECTIONS: readonly FacingDirectionDeg[] = [
@@ -19,6 +21,21 @@ export type TokenAccentColor = 'cyan' | 'magenta' | 'crimson' | 'violet' | 'ambe
 
 export type EnemyHealthStatus = 'healthy' | 'wounded' | 'critical' | 'defeated'
 
+export type AoEShape = 'burst' | 'cone' | 'line'
+
+export interface AoETemplate {
+  id: string
+  shape: AoEShape
+  originCol: number
+  originRow: number
+  targetCol?: number
+  targetRow?: number
+  radiusFeet: number
+  color: TokenAccentColor
+  label?: string
+  createdAt: number
+}
+
 export interface GridConfig {
   cols: number
   rows: number
@@ -30,6 +47,8 @@ export interface GridConfig {
   visionRangeCells: number
   /** Fixed vision cone aperture in degrees (default 90). */
   coneAngleDeg: number
+  /** When true, players can toggle explored doors open/closed. */
+  allowPlayerDoors?: boolean
 }
 
 export type MapWallKind = 'wall' | 'door'
@@ -72,6 +91,14 @@ export interface MapToken {
   isHidden?: boolean
   /** Redacted health tier exposed to players for visible enemies. */
   healthStatus?: EnemyHealthStatus
+  /** PF1e conditions on enemy tokens; visible to players when enemy is visible. */
+  conditions?: ConditionType[]
+  /** Optional per-token vision range override in grid cells (e.g., Darkvision 12 cells). */
+  visionRangeCells?: number
+  /** Optional per-token cone angle override (90, 120, 180, or 360). */
+  coneAngleDeg?: number
+  /** Optional initiative roll for map turn tracker. */
+  initiative?: number
 }
 
 export interface MapFogState {
@@ -120,6 +147,12 @@ export interface TacticalMapState {
   tokens: MapToken[]
   fog: MapFogState
   pings: MapPing[]
+  /** Optional shared AoE templates placed on the map. */
+  templates?: AoETemplate[]
+  /** Optional token ID representing the active turn in initiative order. */
+  activeTurnTokenId?: string | null
+  /** Server timestamp included on API responses for client clock-offset correction. */
+  serverNow?: number
   updatedAt: number
 }
 
@@ -145,4 +178,9 @@ export type PlayerMapAction =
       row: number
       senderName: string
       color?: 'cyan' | 'magenta' | 'amber'
+    }
+  | {
+      action: 'toggleDoor'
+      mapId: string
+      wallId: string
     }

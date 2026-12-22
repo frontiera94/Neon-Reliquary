@@ -1,7 +1,10 @@
-import { createHash } from 'node:crypto'
+import { createHash, timingSafeEqual } from 'node:crypto'
 import { neon } from '@neondatabase/serverless'
 import type { ApiRequest, ApiResponse, SqlTagFn } from './sessions'
+import type { ConditionType } from '../src/types/combat'
 import type {
+  AoEShape,
+  AoETemplate,
   EnemyHealthStatus,
   FacingDirectionDeg,
   GridConfig,
@@ -15,14 +18,21 @@ import type {
   TokenSizeCells,
 } from '../src/types/map'
 
-
-
-
-
-
-
-
 const FACING_DIRS: readonly FacingDirectionDeg[] = [0, 45, 90, 135, 180, 225, 270, 315]
+const VALID_CONDITIONS: ReadonlySet<string> = new Set<ConditionType>([
+  'shaken',
+  'sickened',
+  'fatigued',
+  'exhausted',
+  'blinded',
+  'confused',
+  'dazed',
+  'frightened',
+  'nauseated',
+  'paralyzed',
+  'prone',
+  'stunned',
+])
 const ENGINE_EPS = 1e-7
 const INNER_CELL_SAMPLES: readonly [number, number][] = [
   [0.24, 0.24],
@@ -85,6 +95,21 @@ function getTokenOccupiedCells(token: Pick<MapToken, 'col' | 'row' | 'size'>): {
   return cells
 }
 
+function tokenOverlapsBlockedCells(
+  col: number,
+  row: number,
+  size: TokenSizeCells,
+  blockedCells?: ReadonlySet<string>
+): boolean {
+  if (!blockedCells || blockedCells.size === 0) return false
+  for (let dr = 0; dr < size; dr++) {
+    for (let dc = 0; dc < size; dc++) {
+      if (blockedCells.has(cellKey(col + dc, row + dr))) return true
+    }
+  }
+  return false
+}
+
 function normalizeDeg(deg: number): number {
   const mod = deg % 360
   return mod < 0 ? mod + 360 : mod
@@ -101,6 +126,26 @@ function isValidFacingDeg(value: unknown): value is FacingDirectionDeg {
 
 function getBlockingSegments(walls: readonly MapWallSegment[]): MapWallSegment[] {
   return walls.filter((w) => w.kind === 'wall' || !w.open)
+}
+
+function filterWallsInBounds(
+  walls: readonly MapWallSegment[],
+  minX: number,
+  minY: number,
+  maxX: number,
+  maxY: number
+): MapWallSegment[] {
+  const result: MapWallSegment[] = []
+  for (const seg of walls) {
+    const segMinX = Math.min(seg.x1, seg.x2)
+    const segMaxX = Math.max(seg.x1, seg.x2)
+    if (segMaxX < minX || segMinX > maxX) continue
+    const segMinY = Math.min(seg.y1, seg.y2)
+    const segMaxY = Math.max(seg.y1, seg.y2)
+    if (segMaxY < minY || segMinY > maxY) continue
+    result.push(seg)
+  }
+  return result
 }
 
 function segmentsIntersectClosed(
@@ -154,7 +199,7 @@ function isSegmentBlocked(
 }
 
 function computeTokenVisibleCells(
-  token: Pick<MapToken, 'col' | 'row' | 'size' | 'facingDeg'>,
+  token: Pick<MapToken, 'col' | 'row' | 'size' | 'facingDeg' | 'visionRangeCells' | 'coneAngleDeg'>,
   grid: Pick<GridConfig, 'cols' | 'rows' | 'visionRangeCells' | 'coneAngleDeg'>,
   walls: readonly MapWallSegment[]
 ): Set<string> {
@@ -171,9 +216,9 @@ function computeTokenVisibleCells(
 
   if (origins.length === 0) return visible
 
-  const blocking = getBlockingSegments(walls)
-  const range = Math.max(1, grid.visionRangeCells)
-  const coneDeg = grid.coneAngleDeg > 0 ? grid.coneAngleDeg : 90
+  const range = Math.max(1, token.visionRangeCells ?? grid.visionRangeCells)
+  const rawCone = token.coneAngleDeg ?? grid.coneAngleDeg
+  const coneDeg = rawCone > 0 ? rawCone : 90
   const isFullCircle = coneDeg >= 360
   const halfCone = coneDeg / 2
 
@@ -181,6 +226,14 @@ function computeTokenVisibleCells(
   const maxCol = Math.min(grid.cols - 1, Math.ceil(token.col + token.size + range + 1))
   const minRow = Math.max(0, Math.floor(token.row - range - 1))
   const maxRow = Math.min(grid.rows - 1, Math.ceil(token.row + token.size + range + 1))
+
+  const blocking = filterWallsInBounds(
+    getBlockingSegments(walls),
+    token.col - range - 1,
+    token.row - range - 1,
+    token.col + token.size + range + 1,
+    token.row + token.size + range + 1
+  )
 
   for (let r = minRow; r <= maxRow; r++) {
     for (let c = minCol; c <= maxCol; c++) {
@@ -285,6 +338,108 @@ function computePartyVisibility(
   }
 }
 
+function isWallVisibleToParty(
+  seg: MapWallSegment,
+  exploredSet: ReadonlySet<string>
+): boolean {
+  const len = Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1)
+  const samples = Math.max(2, Math.ceil(len * 2))
+  for (let i = 0; i <= samples; i++) {
+    const t = i / samples
+    const px = seg.x1 + (seg.x2 - seg.x1) * t
+    const py = seg.y1 + (seg.y2 - seg.y1) * t
+    if (
+      exploredSet.has(cellKey(Math.floor(px), Math.floor(py))) ||
+      exploredSet.has(cellKey(Math.floor(px - 0.01), Math.floor(py))) ||
+      exploredSet.has(cellKey(Math.floor(px), Math.floor(py - 0.01))) ||
+      exploredSet.has(cellKey(Math.floor(px - 0.01), Math.floor(py - 0.01)))
+    ) {
+      return true
+    }
+  }
+  return false
+}
+
+class MinHeap<T> {
+  private items: T[] = []
+  private readonly scoreFn: (item: T) => number
+
+  constructor(scoreFn: (item: T) => number) {
+    this.scoreFn = scoreFn
+  }
+
+  get size(): number {
+    return this.items.length
+  }
+
+  push(item: T): void {
+    this.items.push(item)
+    this.bubbleUp(this.items.length - 1)
+  }
+
+  pop(): T | undefined {
+    if (this.items.length === 0) return undefined
+    const top = this.items[0]
+    const last = this.items.pop()!
+    if (this.items.length > 0) {
+      this.items[0] = last
+      this.sinkDown(0)
+    }
+    return top
+  }
+
+  private bubbleUp(idx: number): void {
+    const item = this.items[idx]
+    const score = this.scoreFn(item)
+    let i = idx
+    while (i > 0) {
+      const parentIdx = (i - 1) >> 1
+      const parent = this.items[parentIdx]
+      if (score >= this.scoreFn(parent)) break
+      this.items[i] = parent
+      i = parentIdx
+    }
+    this.items[i] = item
+  }
+
+  private sinkDown(idx: number): void {
+    const len = this.items.length
+    const item = this.items[idx]
+    const score = this.scoreFn(item)
+    let i = idx
+    while (true) {
+      const leftIdx = (i << 1) + 1
+      const rightIdx = leftIdx + 1
+      let smallestIdx = i
+      let smallestScore = score
+
+      if (leftIdx < len) {
+        const ls = this.scoreFn(this.items[leftIdx])
+        if (ls < smallestScore) {
+          smallestIdx = leftIdx
+          smallestScore = ls
+        }
+      }
+      if (rightIdx < len) {
+        const rs = this.scoreFn(this.items[rightIdx])
+        if (rs < smallestScore) {
+          smallestIdx = rightIdx
+        }
+      }
+      if (smallestIdx === i) break
+      this.items[i] = this.items[smallestIdx]
+      i = smallestIdx
+    }
+    this.items[i] = item
+  }
+}
+
+function octileHeuristicCellsPF1e(c1: number, r1: number, c2: number, r2: number): number {
+  const dx = Math.abs(c1 - c2)
+  const dy = Math.abs(r1 - r2)
+  return Math.max(dx, dy) + Math.floor(Math.min(dx, dy) / 2)
+}
+
 function canStepToken(
   fromCol: number,
   fromRow: number,
@@ -337,8 +492,14 @@ function validatePlayerTokenMove(
   toCol: number,
   toRow: number,
   grid: Pick<GridConfig, 'cols' | 'rows'>,
-  walls: readonly MapWallSegment[]
-): { ok: boolean; reason?: 'forbidden_token_type' | 'out_of_bounds' | 'blocked_by_wall'; distanceFeet?: number } {
+  walls: readonly MapWallSegment[],
+  blockedCells?: ReadonlySet<string>,
+  occupiedDestCells?: ReadonlySet<string>
+): {
+  ok: boolean
+  reason?: 'forbidden_token_type' | 'out_of_bounds' | 'blocked_by_wall' | 'occupied_cell'
+  distanceFeet?: number
+} {
   if (token.type !== 'pc' && token.type !== 'companion') {
     return { ok: false, reason: 'forbidden_token_type' }
   }
@@ -348,24 +509,30 @@ function validatePlayerTokenMove(
   if (token.col === toCol && token.row === toRow) {
     return { ok: true, distanceFeet: 0 }
   }
+  if (
+    tokenOverlapsBlockedCells(toCol, toRow, token.size, blockedCells) ||
+    tokenOverlapsBlockedCells(toCol, toRow, token.size, occupiedDestCells)
+  ) {
+    return { ok: false, reason: 'occupied_cell' }
+  }
 
   const maxPossibleCost = grid.cols * grid.rows * 2
   const bestStateCost = new Map<string, number>()
   const startState = `${token.col},${token.row},0`
   bestStateCost.set(startState, 0)
-  const queue: { col: number; row: number; costCells: number; diagParity: 0 | 1 }[] = [
-    { col: token.col, row: token.row, costCells: 0, diagParity: 0 },
-  ]
+  const heap = new MinHeap<{ col: number; row: number; costCells: number; priority: number; diagParity: 0 | 1 }>(
+    (n) => n.priority
+  )
+  heap.push({
+    col: token.col,
+    row: token.row,
+    costCells: 0,
+    priority: octileHeuristicCellsPF1e(token.col, token.row, toCol, toRow),
+    diagParity: 0,
+  })
 
-  while (queue.length > 0) {
-    let bestIdx = 0
-    for (let i = 1; i < queue.length; i++) {
-      if (queue[i].costCells < queue[bestIdx].costCells) bestIdx = i
-    }
-    const curr = queue[bestIdx]
-    queue[bestIdx] = queue[queue.length - 1]
-    queue.pop()
-
+  while (heap.size > 0) {
+    const curr = heap.pop()!
     if (curr.col === toCol && curr.row === toRow) {
       return { ok: true, distanceFeet: curr.costCells * 5 }
     }
@@ -377,6 +544,7 @@ function validatePlayerTokenMove(
     for (const [dc, dr] of STEP_DIRS) {
       const nextCol = curr.col + dc
       const nextRow = curr.row + dr
+      if (tokenOverlapsBlockedCells(nextCol, nextRow, token.size, blockedCells)) continue
       if (!canStepToken(curr.col, curr.row, nextCol, nextRow, token.size, grid, walls)) continue
       const isDiag = dc !== 0 && dr !== 0
       const stepCost = isDiag ? (curr.diagParity === 1 ? 2 : 1) : 1
@@ -387,7 +555,13 @@ function validatePlayerTokenMove(
       const prev = bestStateCost.get(nextStateKey)
       if (prev === undefined || nextCost < prev) {
         bestStateCost.set(nextStateKey, nextCost)
-        queue.push({ col: nextCol, row: nextRow, costCells: nextCost, diagParity: nextParity })
+        heap.push({
+          col: nextCol,
+          row: nextRow,
+          costCells: nextCost,
+          priority: nextCost + octileHeuristicCellsPF1e(nextCol, nextRow, toCol, toRow),
+          diagParity: nextParity,
+        })
       }
     }
   }
@@ -420,9 +594,11 @@ function isEnemyVisibleToParty(
 function filterMapStateForPlayer(map: TacticalMapState): TacticalMapState {
   const visibility = computePartyVisibility(map.tokens, map.grid, map.walls, map.fog)
   const filteredTokens: MapToken[] = []
+  const visibleTokenIds = new Set<string>()
   for (const tok of map.tokens) {
     if (tok.type === 'pc' || tok.type === 'companion') {
       filteredTokens.push({ ...tok })
+      visibleTokenIds.add(tok.id)
       continue
     }
     if (isEnemyVisibleToParty(tok, visibility.visibleSet)) {
@@ -437,9 +613,17 @@ function filterMapStateForPlayer(map: TacticalMapState): TacticalMapState {
         size: tok.size,
         facingDeg: tok.facingDeg,
         healthStatus: computeEnemyHealthStatus(tok.currentHp, tok.maxHp),
+        ...(tok.conditions && tok.conditions.length > 0 ? { conditions: [...tok.conditions] } : {}),
+        ...(tok.initiative !== undefined ? { initiative: tok.initiative } : {}),
       })
+      visibleTokenIds.add(tok.id)
     }
   }
+
+  const safeActiveTurnTokenId =
+    map.activeTurnTokenId && visibleTokenIds.has(map.activeTurnTokenId)
+      ? map.activeTurnTokenId
+      : null
 
   return {
     ...map,
@@ -449,12 +633,15 @@ function filterMapStateForPlayer(map: TacticalMapState): TacticalMapState {
       manualRevealedCells: [...map.fog.manualRevealedCells],
       manualHiddenCells: [...map.fog.manualHiddenCells],
     },
+    templates: map.templates ? [...map.templates] : [],
+    activeTurnTokenId: safeActiveTurnTokenId,
   }
 }
 
 export const MAX_MAP_IMAGE_CHARS = 4_200_000 // ~3.1 MB binary in Base64, within Vercel 4.5 MB limit
 export const PING_TTL_MS = 8_000
 const MAX_PINGS = 12
+const MAX_TEMPLATES = 16
 
 interface StoredMapStatePayload {
   grid: GridConfig
@@ -462,6 +649,8 @@ interface StoredMapStatePayload {
   tokens: MapToken[]
   fog: MapFogState
   pings: MapPing[]
+  templates?: AoETemplate[]
+  activeTurnTokenId?: string | null
 }
 
 interface StoredMapRecord {
@@ -536,6 +725,36 @@ function clampNum(val: unknown, fallback: number, min: number, max: number): num
 
 const ALLOWED_CONE_ANGLES = new Set([90, 120, 180, 360])
 
+const VALID_AOE_SHAPES: ReadonlySet<string> = new Set<AoEShape>(['burst', 'cone', 'line'])
+
+function getHeaderCaseInsensitive(
+  headers: ApiRequest['headers'],
+  name: string
+): string {
+  if (!headers) return ''
+  const target = name.toLowerCase()
+  for (const [k, v] of Object.entries(headers)) {
+    if (k.toLowerCase() === target) {
+      if (Array.isArray(v)) return v[0] ?? ''
+      return typeof v === 'string' ? v : ''
+    }
+  }
+  return ''
+}
+
+function isMasterAuthorized(
+  req: ApiRequest,
+  env: Record<string, string | undefined>
+): boolean {
+  const required = (env.GM_PASSCODE ?? '').trim()
+  if (!required) return true
+  const provided = getHeaderCaseInsensitive(req.headers, 'x-gm-passcode').trim()
+  if (!provided) return false
+  const a = createHash('sha256').update(provided).digest()
+  const b = createHash('sha256').update(required).digest()
+  return timingSafeEqual(a, b)
+}
+
 export function normalizeGridConfig(raw: unknown): GridConfig {
   const obj = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {}
   const rawAngle = Number(obj.coneAngleDeg)
@@ -549,6 +768,7 @@ export function normalizeGridConfig(raw: unknown): GridConfig {
     gridOpacity: clampNum(obj.gridOpacity, 0.35, 0, 1),
     visionRangeCells: clampInt(obj.visionRangeCells, 8, 1, 40),
     coneAngleDeg,
+    ...(obj.allowPlayerDoors !== undefined ? { allowPlayerDoors: Boolean(obj.allowPlayerDoors) } : {}),
   }
 }
 
@@ -631,12 +851,36 @@ function normalizeTokens(raw: unknown, grid: GridConfig): MapToken[] {
     if (typeof t.speedFeet === 'number' && Number.isFinite(t.speedFeet)) {
       tok.speedFeet = clampInt(t.speedFeet, 30, 5, 200)
     }
+    if (typeof t.visionRangeCells === 'number' && Number.isFinite(t.visionRangeCells)) {
+      tok.visionRangeCells = clampInt(t.visionRangeCells, grid.visionRangeCells, 1, 40)
+    }
+    if (t.coneAngleDeg !== undefined && ALLOWED_CONE_ANGLES.has(Number(t.coneAngleDeg))) {
+      tok.coneAngleDeg = Number(t.coneAngleDeg)
+    }
+    if (typeof t.initiative === 'number' && Number.isFinite(t.initiative)) {
+      tok.initiative = clampInt(t.initiative, 0, -20, 99)
+    }
+    if (Array.isArray(t.conditions)) {
+      const validConds: ConditionType[] = []
+      const seenConds = new Set<string>()
+      for (const c of t.conditions) {
+        if (typeof c === 'string' && VALID_CONDITIONS.has(c) && !seenConds.has(c)) {
+          seenConds.add(c)
+          validConds.push(c as ConditionType)
+        }
+      }
+      if (validConds.length > 0) {
+        tok.conditions = validConds
+      }
+    }
     if (type === 'enemy') {
       const maxHp = clampInt(t.maxHp, 15, 1, 9999)
       const currentHp = clampInt(t.currentHp, maxHp, -100, 9999)
       tok.maxHp = maxHp
       tok.currentHp = currentHp
       tok.isHidden = Boolean(t.isHidden)
+    } else if (type === 'companion' && typeof t.maxHp === 'number' && Number.isFinite(t.maxHp)) {
+      tok.maxHp = clampInt(t.maxHp, 15, 1, 9999)
     }
 
     if (isTokenInBounds(tok.col, tok.row, tok.size, grid.cols, grid.rows)) {
@@ -644,6 +888,49 @@ function normalizeTokens(raw: unknown, grid: GridConfig): MapToken[] {
     }
   }
   return clean
+}
+
+function normalizeTemplates(raw: unknown, grid: GridConfig): AoETemplate[] {
+  if (!Array.isArray(raw)) return []
+  const clean: AoETemplate[] = []
+  for (const item of raw.slice(-MAX_TEMPLATES)) {
+    if (typeof item !== 'object' || item === null) continue
+    const tpl = item as Record<string, unknown>
+    const shapeRaw = typeof tpl.shape === 'string' ? tpl.shape : 'burst'
+    if (!VALID_AOE_SHAPES.has(shapeRaw)) continue
+    const originCol = clampInt(tpl.originCol, 0, 0, Math.max(0, grid.cols - 1))
+    const originRow = clampInt(tpl.originRow, 0, 0, Math.max(0, grid.rows - 1))
+    const radiusFeet = clampInt(tpl.radiusFeet, 20, 5, 120)
+    const color: TokenAccentColor = VALID_COLORS.includes(tpl.color as TokenAccentColor)
+      ? (tpl.color as TokenAccentColor)
+      : 'amber'
+    const entry: AoETemplate = {
+      id: typeof tpl.id === 'string' && tpl.id.trim() ? tpl.id.trim().slice(0, 48) : generateId('aoe'),
+      shape: shapeRaw as AoEShape,
+      originCol,
+      originRow,
+      radiusFeet,
+      color,
+      createdAt: typeof tpl.createdAt === 'number' && Number.isFinite(tpl.createdAt) ? tpl.createdAt : Date.now(),
+    }
+    if (typeof tpl.targetCol === 'number' && Number.isFinite(tpl.targetCol)) {
+      entry.targetCol = clampInt(tpl.targetCol, originCol, 0, Math.max(0, grid.cols - 1))
+    }
+    if (typeof tpl.targetRow === 'number' && Number.isFinite(tpl.targetRow)) {
+      entry.targetRow = clampInt(tpl.targetRow, originRow, 0, Math.max(0, grid.rows - 1))
+    }
+    if (typeof tpl.label === 'string' && tpl.label.trim()) {
+      entry.label = tpl.label.trim().slice(0, 32)
+    }
+    clean.push(entry)
+  }
+  return clean
+}
+
+function normalizeActiveTurnTokenId(raw: unknown, tokens: readonly MapToken[]): string | null {
+  if (typeof raw !== 'string' || !raw.trim()) return null
+  const id = raw.trim()
+  return tokens.some((t) => t.id === id) ? id : null
 }
 
 function normalizeCellKeyList(raw: unknown, grid: GridConfig): string[] {
@@ -778,6 +1065,8 @@ function recordToMapState(rec: StoredMapRecord, includeImage: boolean): Tactical
   const walls = normalizeWalls(rec.state.walls)
   const tokens = normalizeTokens(rec.state.tokens, grid)
   const fog = normalizeFog(rec.state.fog, grid)
+  const templates = normalizeTemplates(rec.state.templates, grid)
+  const activeTurnTokenId = normalizeActiveTurnTokenId(rec.state.activeTurnTokenId, tokens)
   const visibility = computePartyVisibility(tokens, grid, walls, fog)
 
   const state: TacticalMapState = {
@@ -796,6 +1085,9 @@ function recordToMapState(rec: StoredMapRecord, includeImage: boolean): Tactical
       manualHiddenCells: fog.manualHiddenCells,
     },
     pings: pruneActivePings(rec.state.pings, grid, now),
+    templates,
+    activeTurnTokenId,
+    serverNow: now,
     updatedAt: rec.updatedAt,
   }
 
@@ -815,6 +1107,7 @@ function rowToRecord(row: Record<string, unknown>): StoredMapRecord {
         : {}
 
   const grid = normalizeGridConfig(rawState.grid)
+  const tokens = normalizeTokens(rawState.tokens, grid)
   return {
     id: String(row.id ?? ''),
     name: String(row.name ?? 'Mappa'),
@@ -826,9 +1119,11 @@ function rowToRecord(row: Record<string, unknown>): StoredMapRecord {
     state: {
       grid,
       walls: normalizeWalls(rawState.walls),
-      tokens: normalizeTokens(rawState.tokens, grid),
+      tokens,
       fog: normalizeFog(rawState.fog, grid),
       pings: pruneActivePings(rawState.pings, grid),
+      templates: normalizeTemplates(rawState.templates, grid),
+      activeTurnTokenId: normalizeActiveTurnTokenId(rawState.activeTurnTokenId, tokens),
     },
     createdAt: Number(row.created_at_ms ?? Date.now()),
     updatedAt: Number(row.updated_at_ms ?? Date.now()),
@@ -953,6 +1248,28 @@ async function saveStateOnly(
   return Number(rows[0]?.updated_at_ms ?? now)
 }
 
+async function saveStateConditional(
+  sql: SqlTagFn | null,
+  id: string,
+  statePayload: StoredMapStatePayload,
+  expectedUpdatedAtMs: number
+): Promise<number | null> {
+  if (!sql) {
+    return saveStateOnly(null, id, statePayload)
+  }
+
+  const stateJson = JSON.stringify(statePayload)
+  const rows = await sql`
+    UPDATE tactical_maps
+    SET state = ${stateJson}::jsonb, updated_at = NOW()
+    WHERE id = ${id}
+      AND (EXTRACT(EPOCH FROM updated_at) * 1000)::bigint = ${expectedUpdatedAtMs}
+    RETURNING (EXTRACT(EPOCH FROM updated_at) * 1000)::bigint AS updated_at_ms
+  `
+  if (rows.length === 0) return null
+  return Number(rows[0]?.updated_at_ms ?? Date.now())
+}
+
 export async function handleMapsRequest(
   req: ApiRequest,
   res: ApiResponse,
@@ -982,11 +1299,25 @@ export async function handleMapsRequest(
     const query = parseQuery(req)
 
     // -------------------------------------------------------------------------
-    // GET: list maps, get active map, or get map by id
+    // GET: authStatus, list maps, get active map, or get map by id
     // -------------------------------------------------------------------------
     if (req.method === 'GET') {
+      if (query.authStatus === '1') {
+        const required = Boolean((env.GM_PASSCODE ?? '').trim())
+        res.status(200).json({
+          required,
+          authenticated: isMasterAuthorized(req, env),
+        })
+        return
+      }
+
       const role = query.role === 'master' ? 'master' : 'player'
       const includeImage = query.includeImage === '1' || query.image === '1'
+
+      if (role === 'master' && !isMasterAuthorized(req, env)) {
+        res.status(401).json({ error: 'Codice Master richiesto o non valido', authRequired: true })
+        return
+      }
 
       if (query.list === '1') {
         if (role !== 'master') {
@@ -1017,19 +1348,25 @@ export async function handleMapsRequest(
       if (query.active === '1') {
         const rec = await fetchActiveRecord(sql, includeImage)
         if (!rec) {
-          res.status(200).json({ map: null })
+          res.status(200).json({ map: null, serverNow: Date.now() })
           return
         }
 
         const since = query.since ? Number(query.since) : NaN
-        if (Number.isFinite(since) && rec.updatedAt <= since && !includeImage) {
-          res.status(200).json({ unchanged: true, mapId: rec.id, updatedAt: rec.updatedAt })
+        const matchesMap = !query.mapId || query.mapId === rec.id
+        if (matchesMap && Number.isFinite(since) && rec.updatedAt <= since && !includeImage) {
+          res.status(200).json({
+            unchanged: true,
+            mapId: rec.id,
+            updatedAt: rec.updatedAt,
+            serverNow: Date.now(),
+          })
           return
         }
 
         const fullState = recordToMapState(rec, includeImage)
         const payload = role === 'master' ? fullState : filterMapStateForPlayer(fullState)
-        res.status(200).json({ map: payload })
+        res.status(200).json({ map: payload, serverNow: fullState.serverNow })
         return
       }
 
@@ -1045,7 +1382,7 @@ export async function handleMapsRequest(
         }
         const fullState = recordToMapState(rec, includeImage)
         const payload = role === 'master' ? fullState : filterMapStateForPlayer(fullState)
-        res.status(200).json({ map: payload })
+        res.status(200).json({ map: payload, serverNow: fullState.serverNow })
         return
       }
 
@@ -1064,6 +1401,10 @@ export async function handleMapsRequest(
       }
       if (body.role !== 'master') {
         res.status(403).json({ error: 'Solo il Master può creare nuove mappe' })
+        return
+      }
+      if (!isMasterAuthorized(req, env)) {
+        res.status(401).json({ error: 'Codice Master richiesto o non valido', authRequired: true })
         return
       }
 
@@ -1087,6 +1428,8 @@ export async function handleMapsRequest(
       const walls = normalizeWalls(body.walls)
       const tokens = normalizeTokens(body.tokens, grid)
       const fog = normalizeFog(body.fog, grid)
+      const templates = normalizeTemplates(body.templates, grid)
+      const activeTurnTokenId = normalizeActiveTurnTokenId(body.activeTurnTokenId, tokens)
       const visibility = computePartyVisibility(tokens, grid, walls, fog)
 
       const statePayload: StoredMapStatePayload = {
@@ -1099,6 +1442,8 @@ export async function handleMapsRequest(
           manualHiddenCells: fog.manualHiddenCells,
         },
         pings: [],
+        templates,
+        activeTurnTokenId,
       }
 
       const id = generateId('map')
@@ -1180,158 +1525,279 @@ export async function handleMapsRequest(
 
       // ---- PLAYER ACTIONS ----
       if (role === 'player') {
-        if (action !== 'moveToken' && action !== 'rotateToken' && action !== 'sendPing') {
+        if (
+          action !== 'moveToken' &&
+          action !== 'rotateToken' &&
+          action !== 'sendPing' &&
+          action !== 'toggleDoor'
+        ) {
           res.status(403).json({ error: 'Azione non consentita ai giocatori' })
           return
         }
 
-        const rec = await fetchRecordById(sql, mapId, false)
-        if (!rec || !rec.isActive) {
-          res.status(404).json({ error: 'Mappa attiva non trovata' })
-          return
-        }
+        const MAX_CONCURRENCY_RETRIES = 2
 
-        const { grid, walls, tokens, fog } = rec.state
-        const pings = pruneActivePings(rec.state.pings, grid)
-
-        if (action === 'moveToken') {
-          const tokenId = typeof body.tokenId === 'string' ? body.tokenId : ''
-          const col = Number(body.col)
-          const row = Number(body.row)
-          const tokenIdx = tokens.findIndex((t) => t.id === tokenId)
-          if (tokenIdx === -1) {
-            res.status(404).json({ error: 'Tondino non trovato' })
+        for (let attempt = 0; attempt <= MAX_CONCURRENCY_RETRIES; attempt++) {
+          const rec = await fetchRecordById(sql, mapId, false)
+          if (!rec || !rec.isActive) {
+            res.status(404).json({ error: 'Mappa attiva non trovata' })
             return
           }
 
-          const targetToken = tokens[tokenIdx]
-          const validation = validatePlayerTokenMove(targetToken, col, row, grid, walls)
-          if (!validation.ok) {
-            if (validation.reason === 'forbidden_token_type') {
-              res.status(403).json({ error: 'I giocatori possono muovere solo i tondini alleati' })
+          const { grid, walls, tokens, fog } = rec.state
+          const templates = rec.state.templates ?? []
+          const activeTurnTokenId = rec.state.activeTurnTokenId ?? null
+          const pings = pruneActivePings(rec.state.pings, grid)
+
+          if (action === 'moveToken') {
+            const tokenId = typeof body.tokenId === 'string' ? body.tokenId : ''
+            const col = Number(body.col)
+            const row = Number(body.row)
+            const tokenIdx = tokens.findIndex((t) => t.id === tokenId)
+            if (tokenIdx === -1) {
+              res.status(404).json({ error: 'Tondino non trovato' })
               return
             }
-            res.status(400).json({
-              error: 'Movimento bloccato da muro, porta chiusa o fuori griglia',
-              reason: validation.reason,
+
+            const targetToken = tokens[tokenIdx]
+            const currentVis = computePartyVisibility(tokens, grid, walls, fog)
+            const visibleEnemyCells = new Set<string>()
+            const otherTokenCells = new Set<string>()
+            for (const other of tokens) {
+              if (other.id === targetToken.id) continue
+              if (other.type === 'enemy') {
+                if (isEnemyVisibleToParty(other, currentVis.visibleSet)) {
+                  for (const c of getTokenOccupiedCells(other)) {
+                    visibleEnemyCells.add(cellKey(c.col, c.row))
+                  }
+                }
+              } else {
+                for (const c of getTokenOccupiedCells(other)) {
+                  otherTokenCells.add(cellKey(c.col, c.row))
+                }
+              }
+            }
+
+            const validation = validatePlayerTokenMove(
+              targetToken,
+              col,
+              row,
+              grid,
+              walls,
+              visibleEnemyCells,
+              otherTokenCells
+            )
+            if (!validation.ok) {
+              if (validation.reason === 'forbidden_token_type') {
+                res.status(403).json({ error: 'I giocatori possono muovere solo i tondini alleati' })
+                return
+              }
+              if (validation.reason === 'occupied_cell') {
+                res.status(400).json({
+                  error: 'Casella occupata da un altro tondino',
+                  reason: 'occupied_cell',
+                })
+                return
+              }
+              res.status(400).json({
+                error: 'Movimento bloccato da muro, porta chiusa o fuori griglia',
+                reason: validation.reason,
+              })
+              return
+            }
+
+            const nextFacing =
+              body.facingDeg !== undefined
+                ? isValidFacingDeg(body.facingDeg)
+                  ? body.facingDeg
+                  : null
+                : targetToken.facingDeg
+
+            if (nextFacing === null) {
+              res.status(400).json({ error: 'Direzione cono visivo non valida' })
+              return
+            }
+
+            const updatedTokens = tokens.map((t, i) =>
+              i === tokenIdx ? { ...t, col, row, facingDeg: nextFacing } : t
+            )
+            const visibility = computePartyVisibility(updatedTokens, grid, walls, fog)
+            const nextState: StoredMapStatePayload = {
+              grid,
+              walls,
+              tokens: updatedTokens,
+              fog: {
+                exploredCells: visibility.exploredCells,
+                manualRevealedCells: fog.manualRevealedCells,
+                manualHiddenCells: fog.manualHiddenCells,
+              },
+              pings,
+              templates,
+              activeTurnTokenId,
+            }
+            const savedAt = await saveStateConditional(sql, rec.id, nextState, rec.updatedAt)
+            if (savedAt === null) {
+              if (attempt < MAX_CONCURRENCY_RETRIES) continue
+              res.status(409).json({ error: 'Conflitto aggiornamento mappa, riprova' })
+              return
+            }
+            rec.updatedAt = savedAt
+            rec.state = nextState
+
+            const full = recordToMapState(rec, false)
+            res.status(200).json({
+              map: filterMapStateForPlayer(full),
+              distanceFeet: validation.distanceFeet ?? 0,
             })
             return
           }
 
-          const nextFacing =
-            body.facingDeg !== undefined
-              ? isValidFacingDeg(body.facingDeg)
-                ? body.facingDeg
-                : null
-              : targetToken.facingDeg
+          if (action === 'rotateToken') {
+            const tokenId = typeof body.tokenId === 'string' ? body.tokenId : ''
+            const facingDeg = body.facingDeg
+            if (!isValidFacingDeg(facingDeg)) {
+              res.status(400).json({ error: 'Direzione cono visivo non valida (richiesto multiplo di 45°)' })
+              return
+            }
+            const tokenIdx = tokens.findIndex((t) => t.id === tokenId)
+            if (tokenIdx === -1) {
+              res.status(404).json({ error: 'Tondino non trovato' })
+              return
+            }
+            const targetToken = tokens[tokenIdx]
+            if (targetToken.type !== 'pc' && targetToken.type !== 'companion') {
+              res.status(403).json({ error: 'I giocatori possono ruotare solo i tondini alleati' })
+              return
+            }
 
-          if (nextFacing === null) {
-            res.status(400).json({ error: 'Direzione cono visivo non valida' })
+            const updatedTokens = tokens.map((t, i) =>
+              i === tokenIdx ? { ...t, facingDeg } : t
+            )
+            const visibility = computePartyVisibility(updatedTokens, grid, walls, fog)
+            const nextState: StoredMapStatePayload = {
+              grid,
+              walls,
+              tokens: updatedTokens,
+              fog: {
+                exploredCells: visibility.exploredCells,
+                manualRevealedCells: fog.manualRevealedCells,
+                manualHiddenCells: fog.manualHiddenCells,
+              },
+              pings,
+              templates,
+              activeTurnTokenId,
+            }
+            const savedAt = await saveStateConditional(sql, rec.id, nextState, rec.updatedAt)
+            if (savedAt === null) {
+              if (attempt < MAX_CONCURRENCY_RETRIES) continue
+              res.status(409).json({ error: 'Conflitto aggiornamento mappa, riprova' })
+              return
+            }
+            rec.updatedAt = savedAt
+            rec.state = nextState
+
+            const full = recordToMapState(rec, false)
+            res.status(200).json({ map: filterMapStateForPlayer(full) })
             return
           }
 
-          const updatedTokens = tokens.map((t, i) =>
-            i === tokenIdx ? { ...t, col, row, facingDeg: nextFacing } : t
-          )
-          const visibility = computePartyVisibility(updatedTokens, grid, walls, fog)
-          const nextState: StoredMapStatePayload = {
-            grid,
-            walls,
-            tokens: updatedTokens,
-            fog: {
-              exploredCells: visibility.exploredCells,
-              manualRevealedCells: fog.manualRevealedCells,
-              manualHiddenCells: fog.manualHiddenCells,
-            },
-            pings,
-          }
-          rec.updatedAt = await saveStateOnly(sql, rec.id, nextState)
-          rec.state = nextState
+          if (action === 'toggleDoor') {
+            if (!grid.allowPlayerDoors) {
+              res.status(403).json({ error: 'Il Master non ha abilitato le porte ai giocatori' })
+              return
+            }
+            const wallId = typeof body.wallId === 'string' ? body.wallId : ''
+            const doorIdx = walls.findIndex((w) => w.id === wallId && w.kind === 'door')
+            if (doorIdx === -1) {
+              res.status(404).json({ error: 'Porta non trovata' })
+              return
+            }
+            const currentVis = computePartyVisibility(tokens, grid, walls, fog)
+            if (!isWallVisibleToParty(walls[doorIdx], currentVis.exploredSet)) {
+              res.status(403).json({ error: 'Porta non ancora scoperta dal gruppo' })
+              return
+            }
 
-          const full = recordToMapState(rec, false)
-          res.status(200).json({
-            map: filterMapStateForPlayer(full),
-            distanceFeet: validation.distanceFeet ?? 0,
-          })
-          return
-        }
+            const updatedWalls = walls.map((w, i) =>
+              i === doorIdx ? { ...w, open: !w.open } : w
+            )
+            const visibility = computePartyVisibility(tokens, grid, updatedWalls, fog)
+            const nextState: StoredMapStatePayload = {
+              grid,
+              walls: updatedWalls,
+              tokens,
+              fog: {
+                exploredCells: visibility.exploredCells,
+                manualRevealedCells: fog.manualRevealedCells,
+                manualHiddenCells: fog.manualHiddenCells,
+              },
+              pings,
+              templates,
+              activeTurnTokenId,
+            }
+            const savedAt = await saveStateConditional(sql, rec.id, nextState, rec.updatedAt)
+            if (savedAt === null) {
+              if (attempt < MAX_CONCURRENCY_RETRIES) continue
+              res.status(409).json({ error: 'Conflitto aggiornamento mappa, riprova' })
+              return
+            }
+            rec.updatedAt = savedAt
+            rec.state = nextState
 
-        if (action === 'rotateToken') {
-          const tokenId = typeof body.tokenId === 'string' ? body.tokenId : ''
-          const facingDeg = body.facingDeg
-          if (!isValidFacingDeg(facingDeg)) {
-            res.status(400).json({ error: 'Direzione cono visivo non valida (richiesto multiplo di 45°)' })
+            const full = recordToMapState(rec, false)
+            res.status(200).json({ map: filterMapStateForPlayer(full) })
             return
           }
-          const tokenIdx = tokens.findIndex((t) => t.id === tokenId)
-          if (tokenIdx === -1) {
-            res.status(404).json({ error: 'Tondino non trovato' })
+
+          if (action === 'sendPing') {
+            const col = Number(body.col)
+            const row = Number(body.row)
+            if (!isCellInBounds(col, row, grid.cols, grid.rows)) {
+              res.status(400).json({ error: 'Coordinate ping fuori dalla griglia' })
+              return
+            }
+            const senderName =
+              typeof body.senderName === 'string' && body.senderName.trim()
+                ? body.senderName.trim().slice(0, 32)
+                : 'Giocatore'
+            const color: MapPing['color'] =
+              body.color === 'magenta' || body.color === 'amber' ? body.color : 'cyan'
+            const nextPings: MapPing[] = [
+              ...pings,
+              { id: generateId('ping'), col, row, senderName, color, createdAt: Date.now() },
+            ].slice(-MAX_PINGS)
+
+            const nextState: StoredMapStatePayload = {
+              grid,
+              walls,
+              tokens,
+              fog,
+              pings: nextPings,
+              templates,
+              activeTurnTokenId,
+            }
+            const savedAt = await saveStateConditional(sql, rec.id, nextState, rec.updatedAt)
+            if (savedAt === null) {
+              if (attempt < MAX_CONCURRENCY_RETRIES) continue
+              res.status(409).json({ error: 'Conflitto aggiornamento mappa, riprova' })
+              return
+            }
+            rec.updatedAt = savedAt
+            rec.state = nextState
+
+            const full = recordToMapState(rec, false)
+            res.status(200).json({ map: filterMapStateForPlayer(full) })
             return
           }
-          const targetToken = tokens[tokenIdx]
-          if (targetToken.type !== 'pc' && targetToken.type !== 'companion') {
-            res.status(403).json({ error: 'I giocatori possono ruotare solo i tondini alleati' })
-            return
-          }
-
-          const updatedTokens = tokens.map((t, i) =>
-            i === tokenIdx ? { ...t, facingDeg } : t
-          )
-          const visibility = computePartyVisibility(updatedTokens, grid, walls, fog)
-          const nextState: StoredMapStatePayload = {
-            grid,
-            walls,
-            tokens: updatedTokens,
-            fog: {
-              exploredCells: visibility.exploredCells,
-              manualRevealedCells: fog.manualRevealedCells,
-              manualHiddenCells: fog.manualHiddenCells,
-            },
-            pings,
-          }
-          rec.updatedAt = await saveStateOnly(sql, rec.id, nextState)
-          rec.state = nextState
-
-          const full = recordToMapState(rec, false)
-          res.status(200).json({ map: filterMapStateForPlayer(full) })
-          return
-        }
-
-        if (action === 'sendPing') {
-          const col = Number(body.col)
-          const row = Number(body.row)
-          if (!isCellInBounds(col, row, grid.cols, grid.rows)) {
-            res.status(400).json({ error: 'Coordinate ping fuori dalla griglia' })
-            return
-          }
-          const senderName =
-            typeof body.senderName === 'string' && body.senderName.trim()
-              ? body.senderName.trim().slice(0, 32)
-              : 'Giocatore'
-          const color: MapPing['color'] =
-            body.color === 'magenta' || body.color === 'amber' ? body.color : 'cyan'
-          const nextPings: MapPing[] = [
-            ...pings,
-            { id: generateId('ping'), col, row, senderName, color, createdAt: Date.now() },
-          ].slice(-MAX_PINGS)
-
-          const nextState: StoredMapStatePayload = {
-            grid,
-            walls,
-            tokens,
-            fog,
-            pings: nextPings,
-          }
-          rec.updatedAt = await saveStateOnly(sql, rec.id, nextState)
-          rec.state = nextState
-
-          const full = recordToMapState(rec, false)
-          res.status(200).json({ map: filterMapStateForPlayer(full) })
-          return
         }
       }
 
       // ---- MASTER ACTIONS ----
+      if (!isMasterAuthorized(req, env)) {
+        res.status(401).json({ error: 'Codice Master richiesto o non valido', authRequired: true })
+        return
+      }
+
       if (action === 'setActive') {
         const rec = await fetchRecordById(sql, mapId, false)
         if (!rec) {
@@ -1447,6 +1913,8 @@ export async function handleMapsRequest(
           tokens,
           fog: nextFog,
           pings: pruneActivePings(rec.state.pings, grid),
+          templates: rec.state.templates ?? [],
+          activeTurnTokenId: rec.state.activeTurnTokenId ?? null,
         }
         rec.updatedAt = await saveStateOnly(sql, rec.id, nextState)
         rec.state = nextState
@@ -1479,7 +1947,15 @@ export async function handleMapsRequest(
           },
         ].slice(-MAX_PINGS)
 
-        const nextState: StoredMapStatePayload = { grid, walls, tokens, fog, pings: nextPings }
+        const nextState: StoredMapStatePayload = {
+          grid,
+          walls,
+          tokens,
+          fog,
+          pings: nextPings,
+          templates: rec.state.templates ?? [],
+          activeTurnTokenId: rec.state.activeTurnTokenId ?? null,
+        }
         rec.updatedAt = await saveStateOnly(sql, rec.id, nextState)
         rec.state = nextState
         res.status(200).json({ map: recordToMapState(rec, false) })
@@ -1488,7 +1964,9 @@ export async function handleMapsRequest(
 
       if (action === 'updateMap') {
         const hasNewImage = typeof body.imageData === 'string'
-        const rec = await fetchRecordById(sql, mapId, !hasNewImage)
+        const hasImageDims = body.imageWidth !== undefined || body.imageHeight !== undefined
+        // Never fetch multi-MB image_data out of Postgres on routine Master edits
+        const rec = await fetchRecordById(sql, mapId, false)
         if (!rec) {
           res.status(404).json({ error: 'Mappa non trovata' })
           return
@@ -1530,6 +2008,14 @@ export async function handleMapsRequest(
           body.fog !== undefined
             ? normalizeFog(body.fog, nextGrid)
             : normalizeFog(rec.state.fog, nextGrid)
+        const nextTemplates =
+          body.templates !== undefined
+            ? normalizeTemplates(body.templates, nextGrid)
+            : normalizeTemplates(rec.state.templates, nextGrid)
+        const nextActiveTurnTokenId =
+          body.activeTurnTokenId !== undefined
+            ? normalizeActiveTurnTokenId(body.activeTurnTokenId, nextTokens)
+            : normalizeActiveTurnTokenId(rec.state.activeTurnTokenId, nextTokens)
         const visibility = computePartyVisibility(nextTokens, nextGrid, nextWalls, baseFog)
 
         const nextState: StoredMapStatePayload = {
@@ -1542,9 +2028,11 @@ export async function handleMapsRequest(
             manualHiddenCells: baseFog.manualHiddenCells,
           },
           pings: pruneActivePings(rec.state.pings, nextGrid),
+          templates: nextTemplates,
+          activeTurnTokenId: nextActiveTurnTokenId,
         }
 
-        if (hasNewImage || body.imageWidth !== undefined || body.imageHeight !== undefined) {
+        if (hasNewImage) {
           const now = Date.now()
           if (!sql) {
             const mem = memoryMaps.get(mapId)
@@ -1566,6 +2054,33 @@ export async function handleMapsRequest(
                 name = ${nextName},
                 image_hash = ${rec.imageHash},
                 image_data = ${rec.imageData},
+                image_width = ${rec.imageWidth},
+                image_height = ${rec.imageHeight},
+                state = ${stateJson}::jsonb,
+                updated_at = NOW()
+              WHERE id = ${mapId}
+              RETURNING (EXTRACT(EPOCH FROM updated_at) * 1000)::bigint AS updated_at_ms
+            `
+            rec.updatedAt = Number(rows[0]?.updated_at_ms ?? now)
+          }
+        } else if (hasImageDims) {
+          const now = Date.now()
+          if (!sql) {
+            const mem = memoryMaps.get(mapId)
+            if (mem) {
+              mem.name = nextName
+              mem.imageWidth = rec.imageWidth
+              mem.imageHeight = rec.imageHeight
+              mem.state = nextState
+              mem.updatedAt = now
+            }
+            rec.updatedAt = now
+          } else {
+            const stateJson = JSON.stringify(nextState)
+            const rows = await sql`
+              UPDATE tactical_maps
+              SET
+                name = ${nextName},
                 image_width = ${rec.imageWidth},
                 image_height = ${rec.imageHeight},
                 state = ${stateJson}::jsonb,
@@ -1600,6 +2115,10 @@ export async function handleMapsRequest(
       const role = query.role === 'master' || body?.role === 'master' ? 'master' : 'player'
       if (role !== 'master') {
         res.status(403).json({ error: 'Solo il Master può eliminare mappe' })
+        return
+      }
+      if (!isMasterAuthorized(req, env)) {
+        res.status(401).json({ error: 'Codice Master richiesto o non valido', authRequired: true })
         return
       }
       const targetId = query.id || (typeof body?.mapId === 'string' ? body.mapId : '')
