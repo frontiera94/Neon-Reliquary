@@ -1,16 +1,32 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useCharacterStore } from '../store/useCharacterStore'
 import { useSessionStore } from '../store/useSessionStore'
 import { useBattlemapStore, getCachedMapImage } from '../store/useBattlemapStore'
 import { useSyncRoster } from '../lib/useSyncRoster'
-import { BattlemapViewport } from '../components/map/BattlemapViewport'
+import { facingFromDelta } from '../lib/battlemap-engine'
+import {
+  BattlemapViewport,
+  type PlayerMapTool,
+} from '../components/map/BattlemapViewport'
 import { FacingCompassDial } from '../components/map/FacingCompassDial'
 import { LanguageFlagSwitcher } from '../components/layout/LanguageFlagButton'
 import { useTranslation } from '../i18n'
 import type { FacingDirectionDeg } from '../types/map'
 
 const POLL_INTERVAL_MS = 1800
+const AUTO_FACING_STORAGE_KEY = 'neon_map_autofacing'
+
+function readAutoFacingPref(): boolean {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const val = window.localStorage.getItem(AUTO_FACING_STORAGE_KEY)
+      if (val === 'false') return false
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return true
+}
 
 export function PlayerMapPage() {
   useSyncRoster()
@@ -23,25 +39,51 @@ export function PlayerMapPage() {
   const {
     activeMap,
     imageCache,
+    serverClockOffsetMs,
     lastFeedback,
     clearFeedback,
     pollActiveMap,
     playerMoveToken,
     playerRotateToken,
+    playerToggleDoor,
     sendPing,
   } = useBattlemapStore()
 
   const [selectedTokenId, setSelectedTokenId] = useState<string | null>(null)
   const [userDeselected, setUserDeselected] = useState(false)
-  const [pingMode, setPingMode] = useState(false)
+  const [playerTool, setPlayerTool] = useState<PlayerMapTool>('move')
+  const [autoFacing, setAutoFacing] = useState<boolean>(readAutoFacingPref)
 
   useEffect(() => {
     void pollActiveMap('player', true)
     const interval = setInterval(() => {
-      void pollActiveMap('player', false)
+      if (!document.hidden) {
+        void pollActiveMap('player', false)
+      }
     }, POLL_INTERVAL_MS)
-    return () => clearInterval(interval)
+    const onVisibilityChange = () => {
+      if (!document.hidden) {
+        void pollActiveMap('player', false)
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => {
+      clearInterval(interval)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
   }, [pollActiveMap])
+
+  const toggleAutoFacing = () => {
+    setAutoFacing((prev) => {
+      const next = !prev
+      try {
+        window.localStorage?.setItem(AUTO_FACING_STORAGE_KEY, String(next))
+      } catch {
+        // ignore
+      }
+      return next
+    })
+  }
 
   const alliedTokens = useMemo(
     () => (activeMap?.tokens ?? []).filter((tok) => tok.type === 'pc' || tok.type === 'companion'),
@@ -67,6 +109,11 @@ export function PlayerMapPage() {
     [alliedTokens, effectiveSelectedId]
   )
 
+  const activeTurnToken = useMemo(() => {
+    if (!activeMap?.activeTurnTokenId) return null
+    return activeMap.tokens.find((tok) => tok.id === activeMap.activeTurnTokenId) ?? null
+  }, [activeMap])
+
   const imageUrl = getCachedMapImage(imageCache, activeMap)
 
   if (!activeMap) {
@@ -83,13 +130,6 @@ export function PlayerMapPage() {
             {t('battlemap.noActiveMapTitle')}
           </h1>
           <p className="text-sm text-tertiary max-w-md">{t('battlemap.noActiveMapHint')}</p>
-          <Link
-            to="/master-map"
-            className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary/15 border border-primary/40 text-primary hover:bg-primary/25 font-label text-xs font-bold uppercase tracking-wider transition-all"
-          >
-            <span className="material-symbols-outlined text-sm">tune</span>
-            <span>{t('battlemap.openMasterConsole')}</span>
-          </Link>
         </div>
       </div>
     )
@@ -97,7 +137,10 @@ export function PlayerMapPage() {
 
   const handleMoveToken = (tokenId: string, col: number, row: number) => {
     clearFeedback()
-    void playerMoveToken(tokenId, col, row)
+    const tok = alliedTokens.find((item) => item.id === tokenId)
+    const nextFacing =
+      autoFacing && tok ? facingFromDelta(col - tok.col, row - tok.row, tok.facingDeg) : undefined
+    void playerMoveToken(tokenId, col, row, nextFacing)
   }
 
   const handleRotate = (deg: FacingDirectionDeg) => {
@@ -109,8 +152,10 @@ export function PlayerMapPage() {
   const handlePing = (col: number, row: number) => {
     const sender = activeChar?.name ?? selectedToken?.name ?? 'Party'
     void sendPing(activeMap.id, col, row, sender, 'player', 'cyan')
-    setPingMode(false)
+    setPlayerTool('move')
   }
+
+  const pingMode = playerTool === 'ping'
 
   return (
     <div className="max-w-[1600px] mx-auto p-4 md:p-6 space-y-4">
@@ -126,17 +171,44 @@ export function PlayerMapPage() {
               {pingMode ? t('battlemap.pingHint') : t('battlemap.moveHint')}
             </p>
             <p className="text-[10px] text-tertiary/70 hidden sm:block">
-              {t('battlemap.panZoomHint')}
+              {t('battlemap.panZoomHint')} · {t('battlemap.shortcutsHint')}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <LanguageFlagSwitcher variant="pill" />
           <button
             type="button"
+            data-testid="toggle-autofacing"
+            title={t('battlemap.autoFacingHint')}
+            onClick={toggleAutoFacing}
+            className={`px-3 py-1.5 rounded-xl font-label text-xs uppercase tracking-wider font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
+              autoFacing
+                ? 'bg-primary/15 text-primary border-primary/40'
+                : 'bg-surface-container-high/60 text-tertiary border-white/10 hover:text-white'
+            }`}
+          >
+            <span className="material-symbols-outlined text-sm">explore</span>
+            <span className="hidden sm:inline">{t('battlemap.autoFacing')}</span>
+          </button>
+          <button
+            type="button"
+            data-testid="toggle-ruler-mode"
+            onClick={() => setPlayerTool((prev) => (prev === 'ruler' ? 'move' : 'ruler'))}
+            className={`px-3 py-1.5 rounded-xl font-label text-xs uppercase tracking-wider font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
+              playerTool === 'ruler'
+                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 shadow-[0_0_12px_rgba(16,185,129,0.28)]'
+                : 'bg-surface-container-high/60 text-tertiary border-white/10 hover:text-white'
+            }`}
+          >
+            <span className="material-symbols-outlined text-sm">straighten</span>
+            <span className="hidden sm:inline">{t('battlemap.toolRuler')}</span>
+          </button>
+          <button
+            type="button"
             data-testid="toggle-ping-mode"
-            onClick={() => setPingMode((v) => !v)}
+            onClick={() => setPlayerTool((prev) => (prev === 'ping' ? 'move' : 'ping'))}
             className={`px-3 py-1.5 rounded-xl font-label text-xs uppercase tracking-wider font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
               pingMode
                 ? 'bg-secondary/20 text-secondary border-secondary/50 shadow-[0_0_12px_rgba(217,70,239,0.3)]'
@@ -149,7 +221,20 @@ export function PlayerMapPage() {
         </div>
       </div>
 
-      {/* Blocked Movement Feedback Banner */}
+      {/* Active Turn Banner */}
+      {activeTurnToken && (
+        <div
+          data-testid="player-active-turn-banner"
+          className="flex items-center gap-2 rounded-xl bg-amber-500/15 border border-amber-400/40 px-4 py-2 text-xs text-amber-200 font-bold uppercase tracking-wider"
+        >
+          <span className="material-symbols-outlined text-sm text-amber-300">star</span>
+          <span>
+            {t('battlemap.activeTurnBadge')}: {activeTurnToken.name}
+          </span>
+        </div>
+      )}
+
+      {/* Blocked Movement / Occupied Feedback Banner */}
       {lastFeedback && (
         <div
           role="alert"
@@ -159,7 +244,9 @@ export function PlayerMapPage() {
           <span>
             {lastFeedback === 'forbidden_token_type'
               ? t('battlemap.forbiddenEnemyMove')
-              : t('battlemap.blockedMoveWarning')}
+              : lastFeedback === 'occupied_cell'
+                ? t('battlemap.occupiedCellWarning')
+                : t('battlemap.blockedMoveWarning')}
           </span>
           <button
             type="button"
@@ -190,7 +277,11 @@ export function PlayerMapPage() {
           }}
           onMoveToken={handleMoveToken}
           onCellPing={handlePing}
+          onRotateSelectedToken={handleRotate}
+          onToggleDoor={activeMap.grid.allowPlayerDoors ? (wallId) => void playerToggleDoor(wallId) : undefined}
           pingMode={pingMode}
+          playerTool={playerTool}
+          serverClockOffsetMs={serverClockOffsetMs}
         />
 
         {/* Allied Party Controls & 8-Direction Vision Cone Dial */}
@@ -206,7 +297,14 @@ export function PlayerMapPage() {
                   ? characters.find((c) => c.id === tok.characterId)
                   : undefined
                 const sess = tok.characterId ? sessions[tok.characterId] : undefined
-                const maxHp = char?.maxHp ?? tok.maxHp ?? 10
+                const comp =
+                  tok.type === 'companion' && tok.companionId
+                    ? char?.companions?.find((c) => c.id === tok.companionId)
+                    : undefined
+                const maxHp =
+                  tok.type === 'companion'
+                    ? (comp?.maxHp ?? tok.maxHp ?? 15)
+                    : (char?.maxHp ?? tok.maxHp ?? 10)
                 const curHp =
                   tok.type === 'companion' && tok.companionId
                     ? (sess?.companionHp?.[tok.companionId] ?? maxHp)
@@ -252,8 +350,8 @@ export function PlayerMapPage() {
                   <button
                     type="button"
                     data-testid="deselect-token-btn"
-                    title="Deseleziona (Esc)"
-                    aria-label="Deseleziona tondino"
+                    title={t('battlemap.deselectTokenHint')}
+                    aria-label={t('battlemap.deselectToken')}
                     onClick={() => {
                       clearFeedback()
                       setUserDeselected(true)
@@ -267,7 +365,7 @@ export function PlayerMapPage() {
               </div>
               <FacingCompassDial
                 facingDeg={selectedToken.facingDeg}
-                coneAngleDeg={activeMap.grid.coneAngleDeg}
+                coneAngleDeg={selectedToken.coneAngleDeg ?? activeMap.grid.coneAngleDeg}
                 onChangeFacing={handleRotate}
               />
             </div>

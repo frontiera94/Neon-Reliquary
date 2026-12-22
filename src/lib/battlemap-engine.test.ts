@@ -10,13 +10,17 @@ import {
 import {
   canStepToken,
   cellKey,
+  computeAoECells,
   computeEnemyHealthStatus,
   computePartyVisibility,
+  computePF1eDistanceFeet,
   computeReachableCellsPF1e,
   computeTokenVisionPolygon,
   computeTokenVisibleCells,
   facingFromDelta,
   filterMapStateForPlayer,
+  filterWallsInBounds,
+  hasLineOfSight,
   isEnemyVisibleToParty,
   isWallVisibleToParty,
   parseCellKey,
@@ -331,5 +335,148 @@ describe('battlemap-engine — PF1e 1-2-1-2 Movement, Collisions & Enemy Redacti
     expect(enemyTokens[0].maxHp).toBeUndefined()
     expect(enemyTokens[0].isHidden).toBeUndefined()
     expect(isEnemyVisibleToParty(stealthAssassin, new Set([cellKey(4, 2)]))).toBe(false)
+  })
+})
+
+describe('battlemap-engine — AABB filtering, per-token senses, occupancy, ruler & AoE', () => {
+  it('filters wall segments to a bounding box using AABB overlap', () => {
+    const walls: MapWallSegment[] = [
+      { id: 'w_near', x1: 2, y1: 2, x2: 4, y2: 2, kind: 'wall' },
+      { id: 'w_far', x1: 30, y1: 30, x2: 35, y2: 30, kind: 'wall' },
+      { id: 'w_cross', x1: -2, y1: 3, x2: 10, y2: 3, kind: 'wall' },
+    ]
+    const filtered = filterWallsInBounds(walls, 0, 0, 8, 8)
+    expect(filtered.map((w) => w.id)).toEqual(['w_near', 'w_cross'])
+  })
+
+  it('respects per-token visionRangeCells and coneAngleDeg overrides', () => {
+    // Global grid is range 6, 90° cone; token overrides to range 2, 360° all-around
+    const darkvisionPc = makePc({
+      col: 5,
+      row: 5,
+      facingDeg: 0,
+      visionRangeCells: 2,
+      coneAngleDeg: 360,
+    })
+    const vis = computeTokenVisibleCells(darkvisionPc, baseGrid, [])
+    expect(vis.has(cellKey(3, 5))).toBe(true) // behind, visible via 360° override
+    expect(vis.has(cellKey(7, 5))).toBe(true) // 2 cells East
+    expect(vis.has(cellKey(9, 5))).toBe(false) // beyond override range 2
+
+    const poly = computeTokenVisionPolygon(darkvisionPc, baseGrid, [], 24)
+    expect(poly).toHaveLength(24)
+  })
+
+  it('blocks enemy traversal/destination and ally destination while allowing ally pass-through', () => {
+    const pc = makePc({ col: 2, row: 2 })
+    const enemyBlocked = new Set([cellKey(3, 2)])
+    const allyOccupied = new Set([cellKey(4, 2)])
+
+    // Ending on enemy or ally cell returns occupied_cell
+    expect(
+      validatePlayerTokenMove(pc, 3, 2, baseGrid, [], enemyBlocked, allyOccupied)
+    ).toMatchObject({ ok: false, reason: 'occupied_cell' })
+    expect(
+      validatePlayerTokenMove(pc, 4, 2, baseGrid, [], enemyBlocked, allyOccupied)
+    ).toMatchObject({ ok: false, reason: 'occupied_cell' })
+
+    // Passing through ally at (4,2) to reach (5,2) in a 1-tile corridor succeeds!
+    const corridorWalls: MapWallSegment[] = [
+      { id: 'w_top', x1: 0, y1: 2, x2: 10, y2: 2, kind: 'wall' },
+      { id: 'w_bot', x1: 0, y1: 3, x2: 10, y2: 3, kind: 'wall' },
+    ]
+    const passAlly = validatePlayerTokenMove(pc, 5, 2, baseGrid, corridorWalls, undefined, allyOccupied)
+    expect(passAlly.ok).toBe(true)
+    expect(passAlly.distanceFeet).toBe(15)
+
+    // Passing through enemy in the same 1-tile corridor is blocked!
+    const blockEnemy = validatePlayerTokenMove(pc, 5, 2, baseGrid, corridorWalls, enemyBlocked, undefined)
+    expect(blockEnemy.ok).toBe(false)
+    expect(blockEnemy.reason).toBe('blocked_by_wall')
+  })
+
+  it('computes PF1e 1-2-1-2 ruler distance, LoS checks, and AoE shapes (burst, cone, line)', () => {
+    expect(computePF1eDistanceFeet(0, 0, 2, 2)).toBe(15) // 2 diagonals = 5 + 10
+    expect(computePF1eDistanceFeet(0, 0, 4, 4)).toBe(30) // 4 diagonals = 5 + 10 + 5 + 10
+    expect(computePF1eDistanceFeet(2, 1, 5, 1)).toBe(15)
+
+    const wall: MapWallSegment[] = [{ id: 'w1', x1: 4, y1: 0, x2: 4, y2: 6, kind: 'wall' }]
+    expect(hasLineOfSight(2, 2, 3, 2, wall)).toBe(true)
+    expect(hasLineOfSight(2, 2, 5, 2, wall)).toBe(false)
+
+    const burst = computeAoECells({ shape: 'burst', originCol: 5, originRow: 5, radiusFeet: 10 }, baseGrid)
+    expect(burst.some((c) => c.col === 5 && c.row === 5)).toBe(true)
+    expect(burst.some((c) => c.col === 7 && c.row === 5)).toBe(true)
+    expect(burst.some((c) => c.col === 8 && c.row === 5)).toBe(false)
+
+    const cone = computeAoECells(
+      { shape: 'cone', originCol: 2, originRow: 5, targetCol: 6, targetRow: 5, radiusFeet: 15 },
+      baseGrid
+    )
+    expect(cone.some((c) => c.col === 5 && c.row === 5)).toBe(true)
+    expect(cone.some((c) => c.col === 1 && c.row === 5)).toBe(false)
+
+    const line = computeAoECells(
+      { shape: 'line', originCol: 1, originRow: 3, targetCol: 8, targetRow: 3, radiusFeet: 20 },
+      baseGrid
+    )
+    expect(line.some((c) => c.col === 1 && c.row === 3)).toBe(true)
+    expect(line.some((c) => c.col === 5 && c.row === 3)).toBe(true)
+  })
+
+  it('preserves visible enemy conditions and redacts hidden activeTurnTokenId in player view', () => {
+    const pc = makePc({ col: 1, row: 2, facingDeg: 0 })
+    const visEnemy: MapToken = {
+      id: 'en_vis',
+      type: 'enemy',
+      name: 'Ghoul',
+      label: 'GH',
+      color: 'crimson',
+      col: 3,
+      row: 2,
+      size: 1,
+      facingDeg: 180,
+      currentHp: 10,
+      maxHp: 20,
+      conditions: ['paralyzed'],
+      initiative: 14,
+    }
+    const hiddenEnemy: MapToken = {
+      id: 'en_hid',
+      type: 'enemy',
+      name: 'Shadow',
+      label: 'SH',
+      color: 'violet',
+      col: 12,
+      row: 10,
+      size: 1,
+      facingDeg: 180,
+      currentHp: 15,
+      maxHp: 15,
+      isHidden: true,
+    }
+    const map: TacticalMapState = {
+      id: 'map_red',
+      name: 'Tomba',
+      isActive: true,
+      imageHash: 'blank',
+      imageWidth: 1024,
+      imageHeight: 768,
+      grid: baseGrid,
+      walls: [],
+      tokens: [pc, visEnemy, hiddenEnemy],
+      fog: emptyFog,
+      pings: [],
+      templates: [{ id: 't1', shape: 'burst', originCol: 3, originRow: 2, radiusFeet: 10, color: 'amber', createdAt: 1 }],
+      activeTurnTokenId: 'en_hid',
+      updatedAt: 100,
+    }
+    const view = filterMapStateForPlayer(map)
+    expect(view.activeTurnTokenId).toBeNull()
+    expect(view.templates).toHaveLength(1)
+    const e = view.tokens.find((t) => t.id === 'en_vis')
+    expect(e?.conditions).toEqual(['paralyzed'])
+    expect(e?.initiative).toBe(14)
+    expect(e?.currentHp).toBeUndefined()
   })
 })

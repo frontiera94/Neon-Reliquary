@@ -1,5 +1,6 @@
 import {
   FACING_DIRECTIONS,
+  type AoETemplate,
   type EnemyHealthStatus,
   type FacingDirectionDeg,
   type GridConfig,
@@ -29,7 +30,7 @@ export interface PartyVisibilityResult {
 
 export interface MoveValidationResult {
   ok: boolean
-  reason?: 'forbidden_token_type' | 'out_of_bounds' | 'blocked_by_wall'
+  reason?: 'forbidden_token_type' | 'out_of_bounds' | 'blocked_by_wall' | 'occupied_cell'
   distanceCells?: number
   distanceFeet?: number
   path?: GridCell[]
@@ -133,6 +134,30 @@ export function getBlockingSegments(walls: readonly MapWallSegment[]): MapWallSe
 }
 
 /**
+ * Spatial AABB pre-filter: returns only segments whose bounding box overlaps
+ * `[minX, minY] x [maxX, maxY]`.
+ */
+export function filterWallsInBounds(
+  walls: readonly MapWallSegment[],
+  minX: number,
+  minY: number,
+  maxX: number,
+  maxY: number
+): MapWallSegment[] {
+  const result: MapWallSegment[] = []
+  for (const seg of walls) {
+    const segMinX = Math.min(seg.x1, seg.x2)
+    const segMaxX = Math.max(seg.x1, seg.x2)
+    if (segMaxX < minX || segMinX > maxX) continue
+    const segMinY = Math.min(seg.y1, seg.y2)
+    const segMaxY = Math.max(seg.y1, seg.y2)
+    if (segMaxY < minY || segMinY > maxY) continue
+    result.push(seg)
+  }
+  return result
+}
+
+/**
  * Closed-interval segment intersection between AB and CD.
  * Treats touching endpoints (`u in [0, 1]`, `t in [0, 1]`) as blocking so rays
  * cannot leak diagonally between two orthogonal walls meeting at a grid vertex.
@@ -222,17 +247,25 @@ function raySegmentHitDistance(
  * Computes a smooth 2D visibility cone polygon in grid coordinates for canvas rendering.
  */
 export function computeTokenVisionPolygon(
-  token: Pick<MapToken, 'col' | 'row' | 'size' | 'facingDeg'>,
+  token: Pick<MapToken, 'col' | 'row' | 'size' | 'facingDeg' | 'visionRangeCells' | 'coneAngleDeg'>,
   grid: Pick<GridConfig, 'visionRangeCells' | 'coneAngleDeg'>,
   walls: readonly MapWallSegment[],
   numRays = 96
 ): Point2D[] {
   const center = getTokenCenter(token)
-  const blocking = getBlockingSegments(walls)
-  const range = Math.max(1, grid.visionRangeCells)
-  const coneDeg = grid.coneAngleDeg > 0 ? grid.coneAngleDeg : 90
+  const range = Math.max(1, token.visionRangeCells ?? grid.visionRangeCells)
+  const rawCone = token.coneAngleDeg ?? grid.coneAngleDeg
+  const coneDeg = rawCone > 0 ? rawCone : 90
   const isFullCircle = coneDeg >= 360
   const halfCone = coneDeg / 2
+
+  const blocking = filterWallsInBounds(
+    getBlockingSegments(walls),
+    token.col - range - 1,
+    token.row - range - 1,
+    token.col + token.size + range + 1,
+    token.row + token.size + range + 1
+  )
 
   const points: Point2D[] = isFullCircle ? [] : [{ x: center.x, y: center.y }]
   const steps = Math.max(12, numRays)
@@ -274,7 +307,7 @@ const INNER_CELL_SAMPLES: readonly [number, number][] = [
  * Computes the exact set of grid cells visible to a single allied token.
  */
 export function computeTokenVisibleCells(
-  token: Pick<MapToken, 'col' | 'row' | 'size' | 'facingDeg'>,
+  token: Pick<MapToken, 'col' | 'row' | 'size' | 'facingDeg' | 'visionRangeCells' | 'coneAngleDeg'>,
   grid: Pick<GridConfig, 'cols' | 'rows' | 'visionRangeCells' | 'coneAngleDeg'>,
   walls: readonly MapWallSegment[]
 ): Set<string> {
@@ -291,9 +324,9 @@ export function computeTokenVisibleCells(
 
   if (origins.length === 0) return visible
 
-  const blocking = getBlockingSegments(walls)
-  const range = Math.max(1, grid.visionRangeCells)
-  const coneDeg = grid.coneAngleDeg > 0 ? grid.coneAngleDeg : 90
+  const range = Math.max(1, token.visionRangeCells ?? grid.visionRangeCells)
+  const rawCone = token.coneAngleDeg ?? grid.coneAngleDeg
+  const coneDeg = rawCone > 0 ? rawCone : 90
   const isFullCircle = coneDeg >= 360
   const halfCone = coneDeg / 2
 
@@ -301,6 +334,14 @@ export function computeTokenVisibleCells(
   const maxCol = Math.min(grid.cols - 1, Math.ceil(token.col + token.size + range + 1))
   const minRow = Math.max(0, Math.floor(token.row - range - 1))
   const maxRow = Math.min(grid.rows - 1, Math.ceil(token.row + token.size + range + 1))
+
+  const blocking = filterWallsInBounds(
+    getBlockingSegments(walls),
+    token.col - range - 1,
+    token.row - range - 1,
+    token.col + token.size + range + 1,
+    token.row + token.size + range + 1
+  )
 
   for (let r = minRow; r <= maxRow; r++) {
     for (let c = minCol; c <= maxCol; c++) {
@@ -483,10 +524,202 @@ const STEP_DIRS: readonly [number, number][] = [
   [-1, -1],
 ]
 
+class MinHeap<T> {
+  private items: T[] = []
+  private readonly scoreFn: (item: T) => number
+
+  constructor(scoreFn: (item: T) => number) {
+    this.scoreFn = scoreFn
+  }
+
+  get size(): number {
+    return this.items.length
+  }
+
+  push(item: T): void {
+    this.items.push(item)
+    this.bubbleUp(this.items.length - 1)
+  }
+
+  pop(): T | undefined {
+    if (this.items.length === 0) return undefined
+    const top = this.items[0]
+    const last = this.items.pop()!
+    if (this.items.length > 0) {
+      this.items[0] = last
+      this.sinkDown(0)
+    }
+    return top
+  }
+
+  private bubbleUp(idx: number): void {
+    const item = this.items[idx]
+    const score = this.scoreFn(item)
+    let i = idx
+    while (i > 0) {
+      const parentIdx = (i - 1) >> 1
+      const parent = this.items[parentIdx]
+      if (score >= this.scoreFn(parent)) break
+      this.items[i] = parent
+      i = parentIdx
+    }
+    this.items[i] = item
+  }
+
+  private sinkDown(idx: number): void {
+    const len = this.items.length
+    const item = this.items[idx]
+    const score = this.scoreFn(item)
+    let i = idx
+    while (true) {
+      const leftIdx = (i << 1) + 1
+      const rightIdx = leftIdx + 1
+      let smallestIdx = i
+      let smallestScore = score
+
+      if (leftIdx < len) {
+        const ls = this.scoreFn(this.items[leftIdx])
+        if (ls < smallestScore) {
+          smallestIdx = leftIdx
+          smallestScore = ls
+        }
+      }
+      if (rightIdx < len) {
+        const rs = this.scoreFn(this.items[rightIdx])
+        if (rs < smallestScore) {
+          smallestIdx = rightIdx
+        }
+      }
+      if (smallestIdx === i) break
+      this.items[i] = this.items[smallestIdx]
+      i = smallestIdx
+    }
+    this.items[i] = item
+  }
+}
+
+function octileHeuristicCellsPF1e(c1: number, r1: number, c2: number, r2: number): number {
+  const dx = Math.abs(c1 - c2)
+  const dy = Math.abs(r1 - r2)
+  return Math.max(dx, dy) + Math.floor(Math.min(dx, dy) / 2)
+}
+
+/**
+ * Exact PF1e 1-2-1-2 distance in feet between two grid cells.
+ */
+export function computePF1eDistanceFeet(
+  fromCol: number,
+  fromRow: number,
+  toCol: number,
+  toRow: number
+): number {
+  return octileHeuristicCellsPF1e(fromCol, fromRow, toCol, toRow) * 5
+}
+
+/**
+ * Checks unobstructed center-to-center line of sight between two grid cells.
+ */
+export function hasLineOfSight(
+  fromCol: number,
+  fromRow: number,
+  toCol: number,
+  toRow: number,
+  walls: readonly MapWallSegment[]
+): boolean {
+  const blocking = getBlockingSegments(walls)
+  return !isSegmentBlocked(fromCol + 0.5, fromRow + 0.5, toCol + 0.5, toRow + 0.5, blocking)
+}
+
+/**
+ * Computes grid cells affected by a PF1e AoE template (burst, cone, or line).
+ */
+export function computeAoECells(
+  template: Pick<
+    AoETemplate,
+    'shape' | 'originCol' | 'originRow' | 'targetCol' | 'targetRow' | 'radiusFeet'
+  >,
+  grid: Pick<GridConfig, 'cols' | 'rows'>
+): GridCell[] {
+  const radiusFeet = Math.max(5, template.radiusFeet)
+  const rangeCells = radiusFeet / 5
+  const cells: GridCell[] = []
+  const seen = new Set<string>()
+
+  const addCell = (c: number, r: number) => {
+    if (!isCellInBounds(c, r, grid.cols, grid.rows)) return
+    const key = cellKey(c, r)
+    if (seen.has(key)) return
+    seen.add(key)
+    cells.push({ col: c, row: r })
+  }
+
+  if (template.shape === 'burst') {
+    const minCol = Math.max(0, Math.floor(template.originCol - rangeCells))
+    const maxCol = Math.min(grid.cols - 1, Math.ceil(template.originCol + rangeCells))
+    const minRow = Math.max(0, Math.floor(template.originRow - rangeCells))
+    const maxRow = Math.min(grid.rows - 1, Math.ceil(template.originRow + rangeCells))
+    for (let r = minRow; r <= maxRow; r++) {
+      for (let c = minCol; c <= maxCol; c++) {
+        if (computePF1eDistanceFeet(template.originCol, template.originRow, c, r) <= radiusFeet) {
+          addCell(c, r)
+        }
+      }
+    }
+    return cells
+  }
+
+  const targetCol = template.targetCol ?? template.originCol + 1
+  const targetRow = template.targetRow ?? template.originRow
+  const dirX = targetCol - template.originCol
+  const dirY = targetRow - template.originRow
+  const dirLen = Math.hypot(dirX, dirY)
+  const normX = dirLen > 1e-6 ? dirX / dirLen : 1
+  const normY = dirLen > 1e-6 ? dirY / dirLen : 0
+
+  if (template.shape === 'cone') {
+    const coneAngle = (Math.atan2(normY, normX) * 180) / Math.PI
+    const minCol = Math.max(0, Math.floor(template.originCol - rangeCells))
+    const maxCol = Math.min(grid.cols - 1, Math.ceil(template.originCol + rangeCells))
+    const minRow = Math.max(0, Math.floor(template.originRow - rangeCells))
+    const maxRow = Math.min(grid.rows - 1, Math.ceil(template.originRow + rangeCells))
+    for (let r = minRow; r <= maxRow; r++) {
+      for (let c = minCol; c <= maxCol; c++) {
+        if (c === template.originCol && r === template.originRow) {
+          if (dirLen <= 1e-6) addCell(c, r)
+          continue
+        }
+        const distFeet = computePF1eDistanceFeet(template.originCol, template.originRow, c, r)
+        if (distFeet > radiusFeet) continue
+        const dx = c - template.originCol
+        const dy = r - template.originRow
+        const ang = (Math.atan2(dy, dx) * 180) / Math.PI
+        if (Math.abs(shortestAngleDiffDeg(ang, coneAngle)) <= 45.5) {
+          addCell(c, r)
+        }
+      }
+    }
+    return cells
+  }
+
+  // line
+  const ox = template.originCol + 0.5
+  const oy = template.originRow + 0.5
+  const step = 0.2
+  const steps = Math.ceil(rangeCells / step)
+  for (let i = 0; i <= steps; i++) {
+    const dist = Math.min(rangeCells, i * step)
+    const c = Math.floor(ox + normX * dist)
+    const r = Math.floor(oy + normY * dist)
+    addCell(c, r)
+  }
+  return cells
+}
+
 interface PathNode {
   col: number
   row: number
   costCells: number
+  priority: number
   diagParity: 0 | 1
 }
 
@@ -529,18 +762,17 @@ export function computeReachableCellsPF1e(
   bestCellCost.set(startKey, 0)
   bestStateCost.set(`${token.col},${token.row},0`, 0)
 
-  const queue: PathNode[] = [{ col: token.col, row: token.row, costCells: 0, diagParity: 0 }]
+  const heap = new MinHeap<PathNode>((n) => n.priority)
+  heap.push({
+    col: token.col,
+    row: token.row,
+    costCells: 0,
+    priority: 0,
+    diagParity: 0,
+  })
 
-  while (queue.length > 0) {
-    // Pop lowest-cost node
-    let bestIdx = 0
-    for (let i = 1; i < queue.length; i++) {
-      if (queue[i].costCells < queue[bestIdx].costCells) bestIdx = i
-    }
-    const curr = queue[bestIdx]
-    queue[bestIdx] = queue[queue.length - 1]
-    queue.pop()
-
+  while (heap.size > 0) {
+    const curr = heap.pop()!
     const stateKey = `${curr.col},${curr.row},${curr.diagParity}`
     const knownState = bestStateCost.get(stateKey)
     if (knownState !== undefined && curr.costCells > knownState) continue
@@ -571,7 +803,13 @@ export function computeReachableCellsPF1e(
         if (prevCellCost === undefined || nextCost < prevCellCost) {
           bestCellCost.set(cKey, nextCost)
         }
-        queue.push({ col: nextCol, row: nextRow, costCells: nextCost, diagParity: nextParity })
+        heap.push({
+          col: nextCol,
+          row: nextRow,
+          costCells: nextCost,
+          priority: nextCost,
+          diagParity: nextParity,
+        })
       }
     }
   }
@@ -589,7 +827,9 @@ export function validatePlayerTokenMove(
   toCol: number,
   toRow: number,
   grid: Pick<GridConfig, 'cols' | 'rows'>,
-  walls: readonly MapWallSegment[]
+  walls: readonly MapWallSegment[],
+  blockedCells?: ReadonlySet<string>,
+  occupiedDestCells?: ReadonlySet<string>
 ): MoveValidationResult {
   if (token.type !== 'pc' && token.type !== 'companion') {
     return { ok: false, reason: 'forbidden_token_type' }
@@ -605,28 +845,34 @@ export function validatePlayerTokenMove(
       path: [{ col: token.col, row: token.row }],
     }
   }
+  if (
+    tokenOverlapsBlockedCells(toCol, toRow, token.size, blockedCells) ||
+    tokenOverlapsBlockedCells(toCol, toRow, token.size, occupiedDestCells)
+  ) {
+    return { ok: false, reason: 'occupied_cell' }
+  }
 
-  // Dijkstra with PF1e 1-2-1-2 diagonal cost across the full grid
+  // A* with binary MinHeap and PF1e 1-2-1-2 diagonal cost
   const maxPossibleCost = grid.cols * grid.rows * 2
   const bestStateCost = new Map<string, number>()
   const parentMap = new Map<string, string>()
 
   const startState = `${token.col},${token.row},0`
   bestStateCost.set(startState, 0)
-  const queue: PathNode[] = [{ col: token.col, row: token.row, costCells: 0, diagParity: 0 }]
+  const heap = new MinHeap<PathNode>((n) => n.priority)
+  heap.push({
+    col: token.col,
+    row: token.row,
+    costCells: 0,
+    priority: octileHeuristicCellsPF1e(token.col, token.row, toCol, toRow),
+    diagParity: 0,
+  })
 
   let foundEndState: string | null = null
   let foundCost = Infinity
 
-  while (queue.length > 0) {
-    let bestIdx = 0
-    for (let i = 1; i < queue.length; i++) {
-      if (queue[i].costCells < queue[bestIdx].costCells) bestIdx = i
-    }
-    const curr = queue[bestIdx]
-    queue[bestIdx] = queue[queue.length - 1]
-    queue.pop()
-
+  while (heap.size > 0) {
+    const curr = heap.pop()!
     const currStateKey = `${curr.col},${curr.row},${curr.diagParity}`
     if (curr.col === toCol && curr.row === toRow) {
       foundEndState = currStateKey
@@ -640,6 +886,9 @@ export function validatePlayerTokenMove(
     for (const [dc, dr] of STEP_DIRS) {
       const nextCol = curr.col + dc
       const nextRow = curr.row + dr
+      if (tokenOverlapsBlockedCells(nextCol, nextRow, token.size, blockedCells)) {
+        continue
+      }
       if (!canStepToken(curr.col, curr.row, nextCol, nextRow, token.size, grid, walls)) {
         continue
       }
@@ -654,7 +903,14 @@ export function validatePlayerTokenMove(
       if (prev === undefined || nextCost < prev) {
         bestStateCost.set(nextStateKey, nextCost)
         parentMap.set(nextStateKey, currStateKey)
-        queue.push({ col: nextCol, row: nextRow, costCells: nextCost, diagParity: nextParity })
+        const h = octileHeuristicCellsPF1e(nextCol, nextRow, toCol, toRow)
+        heap.push({
+          col: nextCol,
+          row: nextRow,
+          costCells: nextCost,
+          priority: nextCost + h,
+          diagParity: nextParity,
+        })
       }
     }
   }
@@ -733,14 +989,17 @@ export function isWallVisibleToParty(
  * 1. Updates `fog.exploredCells` with currently visible party cells.
  * 2. Strips unseen and `isHidden` enemy tokens.
  * 3. Redacts exact `currentHp` / `maxHp` / `isHidden` on visible enemies into `healthStatus`.
+ * 4. Keeps visible enemy `conditions` and `initiative`; redacts `activeTurnTokenId` if hidden.
  */
 export function filterMapStateForPlayer(map: TacticalMapState): TacticalMapState {
   const visibility = computePartyVisibility(map.tokens, map.grid, map.walls, map.fog)
 
   const filteredTokens: MapToken[] = []
+  const visibleTokenIds = new Set<string>()
   for (const tok of map.tokens) {
     if (tok.type === 'pc' || tok.type === 'companion') {
       filteredTokens.push({ ...tok })
+      visibleTokenIds.add(tok.id)
       continue
     }
     if (isEnemyVisibleToParty(tok, visibility.visibleSet)) {
@@ -755,10 +1014,18 @@ export function filterMapStateForPlayer(map: TacticalMapState): TacticalMapState
         size: tok.size,
         facingDeg: tok.facingDeg,
         healthStatus: computeEnemyHealthStatus(tok.currentHp, tok.maxHp),
+        ...(tok.conditions && tok.conditions.length > 0 ? { conditions: [...tok.conditions] } : {}),
+        ...(tok.initiative !== undefined ? { initiative: tok.initiative } : {}),
       }
       filteredTokens.push(redacted)
+      visibleTokenIds.add(tok.id)
     }
   }
+
+  const safeActiveTurnTokenId =
+    map.activeTurnTokenId && visibleTokenIds.has(map.activeTurnTokenId)
+      ? map.activeTurnTokenId
+      : null
 
   return {
     ...map,
@@ -768,6 +1035,8 @@ export function filterMapStateForPlayer(map: TacticalMapState): TacticalMapState
       manualRevealedCells: [...map.fog.manualRevealedCells],
       manualHiddenCells: [...map.fog.manualHiddenCells],
     },
+    templates: map.templates ? [...map.templates] : [],
+    activeTurnTokenId: safeActiveTurnTokenId,
   }
 }
 

@@ -266,4 +266,122 @@ describe('MasterMapPage (/master-map) — Library, Party Deploy, Enemies, Doors 
       ).toBe(true)
     })
   })
+
+  it('supports inline delete confirmation, undo, auto-numbered duplicate, custom damage, conditions, per-token senses, AoE, and turn cycling', async () => {
+    render(
+      <MemoryRouter initialEntries={['/master-map']}>
+        <MasterMapPage />
+      </MemoryRouter>
+    )
+
+    // Create map 1
+    fireEvent.change(screen.getByTestId('new-map-name-input'), {
+      target: { value: 'Mappa Da Eliminare' },
+    })
+    fireEvent.click(screen.getByTestId('create-map-btn'))
+    let mapToDeleteId = ''
+    await waitFor(() => {
+      expect(useBattlemapStore.getState().masterMap?.name).toBe('Mappa Da Eliminare')
+      mapToDeleteId = useBattlemapStore.getState().masterMap!.id
+    })
+
+    // Create map 2
+    fireEvent.change(screen.getByTestId('new-map-name-input'), {
+      target: { value: 'Cripta GM Pro' },
+    })
+    fireEvent.click(screen.getByTestId('create-map-btn'))
+    await waitFor(() => {
+      expect(useBattlemapStore.getState().masterMap?.name).toBe('Cripta GM Pro')
+      expect(useBattlemapStore.getState().library).toHaveLength(2)
+    })
+
+    // Clicking delete icon does NOT delete immediately; requires confirmation
+    fireEvent.click(screen.getByTestId(`delete-map-${mapToDeleteId}`))
+    expect(useBattlemapStore.getState().library).toHaveLength(2)
+    expect(screen.getByTestId(`confirm-delete-map-${mapToDeleteId}`)).toBeInTheDocument()
+    fireEvent.click(screen.getByTestId(`confirm-delete-map-${mapToDeleteId}`))
+    await waitFor(() => {
+      expect(useBattlemapStore.getState().library).toHaveLength(1)
+    })
+
+    // Undo restores fog override
+    fireEvent.click(screen.getByTestId('reveal-all-fog-btn'))
+    await waitFor(() => {
+      const m = useBattlemapStore.getState().masterMap!
+      expect(m.fog.manualRevealedCells.length).toBeGreaterThan(0)
+    })
+    fireEvent.click(screen.getByTestId('master-undo-btn'))
+    await waitFor(() => {
+      expect(useBattlemapStore.getState().masterMap?.fog.manualRevealedCells).toHaveLength(0)
+    })
+
+    // Add enemy, duplicate auto-numbers Cultista -> Cultista 2
+    fireEvent.change(screen.getByTestId('enemy-name-input'), { target: { value: 'Cultista' } })
+    fireEvent.change(screen.getByTestId('enemy-hp-input'), { target: { value: '25' } })
+    fireEvent.click(screen.getByTestId('add-enemy-btn'))
+    let enemyId = ''
+    await waitFor(() => {
+      const found = useBattlemapStore.getState().masterMap?.tokens.find((t) => t.name === 'Cultista')
+      expect(found).toBeDefined()
+      enemyId = found!.id
+    })
+
+    fireEvent.click(screen.getByTestId(`duplicate-token-${enemyId}`))
+    await waitFor(() => {
+      expect(
+        useBattlemapStore.getState().masterMap?.tokens.some((t) => t.name === 'Cultista 2')
+      ).toBe(true)
+    })
+
+    // Custom damage input (-7) on original Cultista
+    fireEvent.change(screen.getByTestId(`enemy-custom-hp-${enemyId}`), { target: { value: '7' } })
+    fireEvent.click(screen.getByTestId(`enemy-apply-dmg-${enemyId}`))
+    await waitFor(() => {
+      const e = useBattlemapStore.getState().masterMap?.tokens.find((t) => t.id === enemyId)
+      expect(e?.currentHp).toBe(18)
+    })
+
+    // Select original Cultista and toggle condition 'prone'
+    fireEvent.click(screen.getByText(/Cultista\s*\(/i))
+    const proneBtn = await screen.findByTestId(`enemy-cond-${enemyId}-prone`)
+    fireEvent.click(proneBtn)
+    await waitFor(() => {
+      const e = useBattlemapStore.getState().masterMap?.tokens.find((t) => t.id === enemyId)
+      expect(e?.conditions).toContain('prone')
+    })
+
+    // Deploy party and override per-token vision range
+    fireEvent.click(screen.getByTestId('deploy-party-btn'))
+    let pcId = ''
+    await waitFor(() => {
+      const pc = useBattlemapStore.getState().masterMap?.tokens.find((t) => t.type === 'pc')
+      expect(pc).toBeDefined()
+      pcId = pc!.id
+    })
+    fireEvent.click(screen.getByTestId(`map-token-${pcId}`))
+    const vrInput = await screen.findByTestId('token-vision-range-input')
+    fireEvent.change(vrInput, { target: { value: '12' } })
+    await waitFor(() => {
+      const pc = useBattlemapStore.getState().masterMap?.tokens.find((t) => t.id === pcId)
+      expect(pc?.visionRangeCells).toBe(12)
+    })
+
+    // Place burst AoE template and clear it
+    const masterMapNow = useBattlemapStore.getState().masterMap!
+    fireEvent.click(screen.getByTestId('master-tool-aoe'))
+    clickGridCell(5, 5, masterMapNow)
+    await waitFor(() => {
+      expect(useBattlemapStore.getState().masterMap?.templates).toHaveLength(1)
+    })
+    fireEvent.click(screen.getByTestId('clear-aoe-btn'))
+    await waitFor(() => {
+      expect(useBattlemapStore.getState().masterMap?.templates).toHaveLength(0)
+    })
+
+    // Initiative next-turn cycling sets activeTurnTokenId
+    fireEvent.click(screen.getByTestId('initiative-next-turn-btn'))
+    await waitFor(() => {
+      expect(useBattlemapStore.getState().masterMap?.activeTurnTokenId).toBeTruthy()
+    })
+  })
 })
