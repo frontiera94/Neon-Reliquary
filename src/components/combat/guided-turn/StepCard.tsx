@@ -1,7 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import type { DiceRoll, RollResult } from '../../../types/dice'
-import { rollDice } from '../../../lib/dice-engine'
-import { useDiceStore } from '../../../store/useDiceStore'
+import type { RollResult } from '../../../types/dice'
 
 export type StepStatus = 'pending' | 'active' | 'done' | 'skipped'
 
@@ -151,16 +149,6 @@ export function StepCard({
       {isExpanded && <div className="px-3.5 pb-3.5 pt-0.5 space-y-2.5">{children}</div>}
     </div>
   )
-}
-
-/**
- * Rolls a dice check inline using the CSPRNG dice engine and logs it into
- * useDiceStore.history (visible in DiceRollLog) without opening the blocking overlay.
- */
-export function rollInlineAndLog(roll: DiceRoll): RollResult {
-  const result = rollDice(roll)
-  useDiceStore.getState().setResult(result)
-  return result
 }
 
 export interface InlineRollResultBadgeProps {

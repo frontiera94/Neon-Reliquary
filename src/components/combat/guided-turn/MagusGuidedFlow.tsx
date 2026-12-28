@@ -13,7 +13,8 @@ import {
   formatSigned,
   getMagusSpellstrikeOptions,
 } from '../../../lib/guided-turn'
-import { StepCard, InlineRollResultBadge, rollInlineAndLog, type StepStatus } from './StepCard'
+import { StepCard, InlineRollResultBadge, type StepStatus } from './StepCard'
+import { rollInlineAndLog } from './roll-inline'
 
 export interface GuidedFlowProps {
   char: FullCharacter

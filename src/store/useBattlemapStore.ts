@@ -230,10 +230,7 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => {
         const res = await fetch(`${getEndpoint()}?authStatus=1`, {
           headers: masterHeaders({ Accept: 'application/json' }),
         })
-        if (!res.ok) {
-          set({ error: `HTTP ${res.status}` })
-          return
-        } true
+        if (!res.ok) return true
         const data = (await res.json()) as { required?: boolean; authenticated?: boolean }
         const needsAuth = Boolean(data.required && !data.authenticated)
         set({
@@ -311,10 +308,7 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => {
           set({ gmAuthRequired: true })
           return
         }
-        if (!res.ok) {
-          set({ error: `HTTP ${res.status}` })
-          return
-        }
+        if (!res.ok) return
         const data = (await res.json()) as { map?: TacticalMapState }
         const img = data.map?.imageData
         if (typeof img === 'string' && img.length > 0) {
@@ -657,10 +651,7 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => {
           set({ gmAuthRequired: true })
           return false
         }
-        if (!res.ok) {
-          set({ error: `HTTP ${res.status}` })
-          return
-        } false
+        if (!res.ok) return false
         const data = (await res.json()) as { map?: TacticalMapState }
         const currentSeq = role === 'master' ? masterMutationSeq : playerMutationSeq
         if (data.map && currentSeq === seq) {
@@ -809,10 +800,7 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => {
           set({ gmAuthRequired: true })
           return false
         }
-        if (!res.ok) {
-          set({ error: `HTTP ${res.status}` })
-          return
-        } false
+        if (!res.ok) return false
         const data = (await res.json()) as { map?: TacticalMapState }
         set((s) => ({
           library: s.library.map((m) => ({ ...m, isActive: m.id === mapId })),
@@ -1057,10 +1045,7 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => {
           set({ gmAuthRequired: true })
           return false
         }
-        if (!res.ok) {
-          set({ error: `HTTP ${res.status}` })
-          return
-        } false
+        if (!res.ok) return false
         set((s) => {
           const remaining = s.library.filter((m) => m.id !== mapId)
           const nextMaster = s.masterMap?.id === mapId ? null : s.masterMap

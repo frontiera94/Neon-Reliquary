@@ -39,7 +39,8 @@ import {
   formatSigned,
 } from '../../../lib/guided-turn'
 import type { GuidedFlowProps } from './MagusGuidedFlow'
-import { StepCard, InlineRollResultBadge, rollInlineAndLog, type StepStatus } from './StepCard'
+import { StepCard, InlineRollResultBadge, type StepStatus } from './StepCard'
+import { rollInlineAndLog } from './roll-inline'
 
 /* ========================================================================== */
 /* 1. MONK (Agelmund) — Flurry of Blows + Stunning Fist + Defensive Spin      */
