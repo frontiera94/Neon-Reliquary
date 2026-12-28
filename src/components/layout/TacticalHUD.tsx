@@ -7,7 +7,6 @@ import { checkBloodrageExitSafety } from '../../lib/stat-calc'
 import { useEffectiveCharacter } from '../../hooks/useEffectiveCharacter'
 import { TacticalHpPopover } from './TacticalHpPopover'
 import { HudDefensesBar } from './HudDefensesBar'
-import { HudActivePills } from './HudActivePills'
 import { SettingsPanel } from './SettingsPanel'
 import { CloudSyncBadge } from '../sync/CloudSyncBadge'
 import { LanguageToggle } from './LanguageToggle'
@@ -45,8 +44,6 @@ export function TacticalHUD() {
   }
 
   const effective = useEffectiveCharacter(char, session)
-  const conditions = effective?.conditions ?? []
-  const activeBuffs = effective?.activeBuffs ?? []
   const effectiveAc = effective?.effectiveAc ?? null
   const detailedAc = effective?.detailedAc ?? null
   const effectiveSaves = effective?.effectiveSaves ?? null
@@ -129,9 +126,9 @@ export function TacticalHUD() {
         className="sticky top-0 z-50 w-full backdrop-blur-md bg-surface/95 border-b border-white/[0.1] xl:min-h-16 flex flex-col justify-center"
         style={{ boxShadow: '0 4px 24px -6px rgba(0,240,255,0.1)' }}
       >
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1.5 px-3 py-2 sm:px-4 xl:flex xl:flex-nowrap xl:justify-between xl:gap-4 xl:px-6 xl:py-2.5">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1.5 px-3 py-2 sm:px-4 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] xl:gap-4 xl:px-6 xl:py-2.5">
           {/* Left Cockpit: Branding & Character Identity */}
-          <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-2 sm:gap-3 xl:flex-shrink-0">
+          <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => navigate('/')}
@@ -167,10 +164,10 @@ export function TacticalHUD() {
             </div>
           </div>
 
-          {/* Center Cockpit: HP Bar, Defenses, and Active Pills */}
-          <div className="col-span-2 row-start-2 flex w-full flex-col gap-1.5 xl:col-span-1 xl:row-start-auto xl:mx-2 xl:max-w-4xl xl:flex-1 xl:flex-row xl:flex-nowrap xl:items-center xl:justify-center xl:gap-3">
+          {/* Center Cockpit: Fixed HP Bar and Defenses */}
+          <div className="col-span-2 row-start-2 flex w-full flex-col gap-1.5 xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:w-auto xl:flex-row xl:flex-nowrap xl:items-center xl:justify-center xl:gap-3">
             {/* Multi-Track HP Bar Container with Popover Trigger */}
-            <div className="relative w-full xl:flex-1 xl:min-w-[150px] xl:max-w-xs">
+            <div className="relative w-full xl:w-64 xl:shrink-0">
               <div
                 role="button"
                 tabIndex={0}
@@ -299,16 +296,10 @@ export function TacticalHUD() {
               detailedAc={detailedAc}
               effectiveSaves={effectiveSaves}
             />
-
-            <HudActivePills
-              characterId={char.id}
-              conditions={conditions}
-              activeBuffs={activeBuffs}
-            />
           </div>
 
           {/* Right Cockpit: Language, Sync, Mobile Character Switcher (desktop uses Sidebar), Settings */}
-          <div className="col-start-2 row-start-1 flex flex-shrink-0 items-center gap-1.5 sm:gap-2 justify-self-end xl:gap-2.5">
+          <div className="col-start-2 row-start-1 flex flex-shrink-0 items-center gap-1.5 sm:gap-2 justify-self-end xl:col-start-3 xl:gap-2.5">
             <div className="hidden sm:block">
               <LanguageToggle />
             </div>

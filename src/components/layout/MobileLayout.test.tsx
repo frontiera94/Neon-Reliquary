@@ -102,7 +102,7 @@ describe('Mobile Layout, Navigation & Legibility Safeguards', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
-  it('TacticalHUD renders mobile home button, readable >=10px stat labels, and scrollable active conditions strip', () => {
+  it('TacticalHUD renders mobile home button, readable >=10px stat labels, and keeps top bar fixed without condition pills', () => {
     useSessionStore.getState().toggleCondition(mazikeen.id, 'shaken')
     useSessionStore.getState().toggleCondition(mazikeen.id, 'sickened')
 
@@ -116,7 +116,6 @@ describe('Mobile Layout, Navigation & Legibility Safeguards', () => {
     const charName = screen.getByText(mazikeen.name)
     expect(charName.className).not.toContain('max-w-[85px]')
 
-    const condStrip = screen.getByRole('group', { name: /active conditions|condizioni attive/i })
-    expect(condStrip.className).toContain('overflow-x-auto')
+    expect(screen.queryByRole('group', { name: /active conditions|condizioni attive/i })).not.toBeInTheDocument()
   })
 })

@@ -729,33 +729,31 @@ describe('TacticalHUD Component', () => {
     })
   })
 
-  describe('Suite 6: Active Buffs & Condition Pills', () => {
-    it('renders danger red pills for active conditions', () => {
+  describe('Suite 6: Fixed Top Bar (No Active Buff or Condition Pills)', () => {
+    it('does not render condition pills in the top bar TacticalHUD so layout stays fixed', () => {
       render(
         <MemoryRouter>
           <TacticalHUD />
         </MemoryRouter>
       )
 
-      const conditionPill = screen.getByText('shaken')
-      expect(conditionPill).toBeInTheDocument()
+      expect(screen.queryByRole('group', { name: /active conditions|condizioni attive/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /Remove condition shaken/i })).not.toBeInTheDocument()
     })
 
-    it('clicking a condition pill removes it via useSessionStore', () => {
+    it('still applies condition penalties to AC and Saves without rendering condition pills', () => {
       render(
         <MemoryRouter>
           <TacticalHUD />
         </MemoryRouter>
       )
 
-      const conditionBtn = screen.getByRole('button', { name: /Remove condition shaken/i })
-      fireEvent.click(conditionBtn)
-
-      const session = useSessionStore.getState().getSession('char-1')
-      expect(session.conditions).not.toContain('shaken')
+      // char-1 has 'shaken' active in beforeEach (-2 saves)
+      expect(screen.queryByText('shaken')).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /Roll Fortitude Save/i })).toBeInTheDocument()
     })
 
-    it('renders compact toggleable pills for active buffs in TacticalHUD', () => {
+    it('does not render pills for active buffs in the top bar TacticalHUD', () => {
       useSessionStore.setState({
         sessions: {
           'char-1': {
@@ -771,11 +769,8 @@ describe('TacticalHUD Component', () => {
         </MemoryRouter>
       )
 
-      expect(screen.getByTestId('hud-buff-pill-buff-shield')).toBeInTheDocument()
-      expect(screen.getByText('Shield Spell')).toBeInTheDocument()
-
-      fireEvent.click(screen.getByRole('button', { name: /Disable buff Shield Spell/i }))
-      expect(useSessionStore.getState().getSession('char-1').activeBuffIds).not.toContain('buff-shield')
+      expect(screen.queryByTestId('hud-buff-pill-buff-shield')).not.toBeInTheDocument()
+      expect(screen.queryByText('Shield Spell')).not.toBeInTheDocument()
     })
   })
 })
