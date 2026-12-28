@@ -409,7 +409,7 @@ export function MagusGuidedFlow({
         {selectedSpell && !selectedSpell.isCantrip && selectedSpell.preparedRemaining === 0 && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-950/35 px-3 py-2 font-label text-[11px] text-amber-200">
             <div className="flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-sm text-amber-400">edit_note</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm text-amber-400">edit_note</span>
               <span>
                 {selectedSpell.preparedTotal === 0
                   ? isIt
@@ -594,7 +594,7 @@ export function MagusGuidedFlow({
                 }}
                 className="flex items-center gap-1.5 rounded-xl border border-amber-400/50 bg-amber-400/20 px-3 py-1.5 font-label text-xs font-black text-amber-100 hover:bg-amber-400/30 cursor-pointer"
               >
-                <span className="material-symbols-outlined text-sm">casino</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">casino</span>
                 {isIt
                   ? `Tira Concentrazione (1d20 ${formatSigned(concentration.total)})`
                   : `Roll Concentration (1d20 ${formatSigned(concentration.total)})`}
@@ -704,7 +704,7 @@ export function MagusGuidedFlow({
                       }}
                       className="flex items-center gap-1.5 rounded-xl border border-secondary/50 bg-secondary/15 px-3 py-1.5 font-label text-xs font-bold text-secondary hover:bg-secondary/25 cursor-pointer"
                     >
-                      <span className="material-symbols-outlined text-sm">casino</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-sm">casino</span>
                       {isIt ? `Tira Prova LI (+${casterLevel})` : `Roll CL Check (+${casterLevel})`}
                     </button>
                     <div className="flex items-center gap-1 ml-auto">
@@ -792,7 +792,7 @@ export function MagusGuidedFlow({
                 onClick={() => handleRollWeaponAttack('spellstrike')}
                 className="flex items-center gap-1.5 rounded-xl border border-primary/50 bg-primary/15 px-3 py-2 font-label text-xs font-black text-primary hover:bg-primary/25 cursor-pointer"
               >
-                <span className="material-symbols-outlined text-sm">swords</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">swords</span>
                 {isIt
                   ? `Tira TxC Spellstrike (${formatSigned(effectiveWeapon?.attackBonus[0] ?? 0)})`
                   : `Roll Spellstrike Attack (${formatSigned(effectiveWeapon?.attackBonus[0] ?? 0)})`}
@@ -921,7 +921,7 @@ export function MagusGuidedFlow({
             onClick={() => handleRollWeaponAttack('normal')}
             className="flex items-center gap-1.5 rounded-xl border border-primary/50 bg-primary/15 px-3 py-2 font-label text-xs font-black text-primary hover:bg-primary/25 cursor-pointer"
           >
-            <span className="material-symbols-outlined text-sm">swords</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm">swords</span>
             {isIt
               ? `Tira Attacco Normale (${formatSigned(effectiveWeapon?.attackBonus[0] ?? 0)})`
               : `Roll Normal Attack (${formatSigned(effectiveWeapon?.attackBonus[0] ?? 0)})`}

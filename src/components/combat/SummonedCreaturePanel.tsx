@@ -51,7 +51,7 @@ export function SummonedCreaturePanel({
           aria-label={isIt ? 'Riduci PF' : 'Decrease HP'}
           className="w-10 h-10 bg-surface-container-high hover:bg-error-container text-primary hover:text-on-error transition-all active:scale-95 flex items-center justify-center flex-shrink-0 cursor-pointer"
         >
-          <span className="material-symbols-outlined text-lg">remove</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-lg">remove</span>
         </button>
         <div className="bg-surface-container-high px-4 py-2 text-center flex-shrink-0">
           <p className="font-label text-[10px] text-tertiary uppercase tracking-widest">{isIt ? 'PF' : 'HP'}</p>
@@ -72,7 +72,7 @@ export function SummonedCreaturePanel({
           aria-label={isIt ? 'Aumenta PF' : 'Increase HP'}
           className="w-10 h-10 bg-surface-container-high hover:bg-primary-container text-primary hover:text-on-primary transition-all active:scale-95 flex items-center justify-center flex-shrink-0 cursor-pointer"
         >
-          <span className="material-symbols-outlined text-lg">add</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-lg">add</span>
         </button>
       </div>
 
@@ -88,7 +88,7 @@ export function SummonedCreaturePanel({
                 onClick={() => openRoll({ diceType: 20, count: 1, modifier: attack.bonus, label: `${option.name} — ${attack.name}`, critRange: 20 })}
                 className="py-4 bg-gradient-to-br from-primary to-primary-container text-on-primary hover:shadow-[0_0_20px_rgba(0,218,243,0.2)] transition-all active:scale-95 flex flex-col items-center cursor-pointer"
               >
-                <span className="font-label text-[9px] uppercase tracking-widest opacity-80 mb-0.5">
+                <span className="font-label text-[10px] uppercase tracking-widest opacity-80 mb-0.5">
                   {isIt ? 'Attacco' : 'Attack'}
                 </span>
                 <span className="font-label text-2xl font-black">{attack.bonus >= 0 ? `+${attack.bonus}` : attack.bonus}</span>
@@ -100,7 +100,7 @@ export function SummonedCreaturePanel({
                 }}
                 className="py-4 bg-surface-container-lowest border border-outline-variant/30 text-secondary hover:bg-surface-container-highest transition-all flex flex-col items-center cursor-pointer"
               >
-                <span className="font-label text-[9px] uppercase tracking-widest opacity-60 mb-0.5">
+                <span className="font-label text-[10px] uppercase tracking-widest opacity-60 mb-0.5">
                   {isIt ? 'Danno' : 'Damage'}
                 </span>
                 <span className="font-label text-xl font-bold">

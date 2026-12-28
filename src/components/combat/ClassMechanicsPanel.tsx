@@ -206,7 +206,7 @@ export function ClassMechanicsPanel({ char, effectiveAbilities }: ClassMechanics
       {/* Panel Header & Reset Combat */}
       <div className="flex items-center justify-between pb-2 border-b border-white/10">
         <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-primary text-base">psychology</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-primary text-base">psychology</span>
           <h2 className="font-headline text-xs uppercase tracking-widest text-white font-bold">
             Meccaniche di Classe
           </h2>
@@ -218,7 +218,7 @@ export function ClassMechanicsPanel({ char, effectiveAbilities }: ClassMechanics
           aria-label="Fine Scontro / Reset Round"
           className="flex items-center gap-1.5 rounded-lg bg-surface-container-high border border-white/10 hover:border-amber-400/40 text-tertiary hover:text-amber-300 font-label text-[11px] uppercase tracking-wider px-2.5 py-1 transition-all active:scale-95 cursor-pointer"
         >
-          <span className="material-symbols-outlined text-xs">restart_alt</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-xs">restart_alt</span>
           <span>Fine Scontro / Reset</span>
         </button>
       </div>
@@ -256,7 +256,7 @@ export function ClassMechanicsPanel({ char, effectiveAbilities }: ClassMechanics
         <div className="space-y-3 rounded-xl border border-primary/20 bg-surface-container-high/40 p-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-primary text-base">nature</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-primary text-base">nature</span>
               <h3 className="font-headline text-sm font-bold text-white uppercase tracking-wider">
                 Wild Shape (Beast Shape I)
               </h3>
@@ -308,7 +308,7 @@ export function ClassMechanicsPanel({ char, effectiveAbilities }: ClassMechanics
               {/* Warning banner without Natural Spell */}
               {!hasNaturalSpell && (
                 <div className="flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-950/40 px-2.5 py-1.5 text-amber-300 font-label text-[11px]">
-                  <span className="material-symbols-outlined text-amber-400 text-sm">warning</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-amber-400 text-sm">warning</span>
                   <span>Wild Shape attiva: componenti Verbali e Somatiche bloccate (senza Natural Spell).</span>
                 </div>
               )}
@@ -352,7 +352,7 @@ export function ClassMechanicsPanel({ char, effectiveAbilities }: ClassMechanics
         <div className="space-y-3 rounded-xl border border-secondary/20 bg-surface-container-high/40 p-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-secondary text-base">electric_bolt</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-secondary text-base">electric_bolt</span>
               <h3 className="font-headline text-sm font-bold text-white uppercase tracking-wider">
                 Magus Combat Engine
               </h3>
@@ -568,7 +568,7 @@ export function ClassMechanicsPanel({ char, effectiveAbilities }: ClassMechanics
         <div className="space-y-3 rounded-xl border border-error/20 bg-surface-container-high/40 p-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-error text-base">local_fire_department</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-error text-base">local_fire_department</span>
               <h3 className="font-headline text-sm font-bold text-white uppercase tracking-wider">
                 Bloodrage & Aberrant Lineage
               </h3>
@@ -597,7 +597,10 @@ export function ClassMechanicsPanel({ char, effectiveAbilities }: ClassMechanics
                   : 'border-error/40 bg-error/15 text-error hover:bg-error/25 shadow-[0_0_12px_rgba(255,75,96,0.2)]'
               }`}
             >
-              {isBloodraging ? 'Termina Ira di Sangue' : '🔥 Entra in Ira di Sangue'}
+              <span className="inline-flex items-center gap-1.5">
+                {!isBloodraging && <span aria-hidden="true" className="material-symbols-outlined text-sm">local_fire_department</span>}
+                <span>{isBloodraging ? 'Termina Ira di Sangue' : 'Entra in Ira di Sangue'}</span>
+              </span>
             </button>
 
             {isFatigued && !isBloodraging && (
@@ -618,7 +621,7 @@ export function ClassMechanicsPanel({ char, effectiveAbilities }: ClassMechanics
                 <strong>Bonus attivi:</strong> +4 FOR (+2 TxC, +2/3 Danni), +4 COS (+{bloodrageHpShift} HP max/attuali, +2 Tempra), +2 Volontà, -2 CA, <strong>Portata 3m (Aberrante)</strong>.
               </p>
               <div className="flex items-center gap-2 pt-1 border-t border-error/20">
-                <span className="material-symbols-outlined text-secondary text-sm">pets</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-secondary text-sm">pets</span>
                 <span className="font-label text-[11px] text-secondary font-bold">
                   Morso (Ring of Rat Fangs): SBLOCCATO come attacco secondario a -5 (0.5x FOR)!
                 </span>
@@ -627,13 +630,14 @@ export function ClassMechanicsPanel({ char, effectiveAbilities }: ClassMechanics
               {/* Lethal Exit Risk Alert */}
               {exitSafety && exitSafety.severity !== 'none' && (
                 <div
-                  className={`rounded-lg border p-2 font-label text-[11px] font-bold animate-pulse ${
+                  className={`flex items-start gap-1.5 rounded-lg border p-2 font-label text-[11px] font-bold ${
                     exitSafety.severity === 'danger'
-                      ? 'border-error bg-error/20 text-error'
+                      ? 'border-error bg-error/20 text-error animate-pulse'
                       : 'border-amber-500/50 bg-amber-950/60 text-amber-300'
                   }`}
                 >
-                  ⚠️ {exitSafety.message}
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm shrink-0 mt-0.5">warning</span>
+                  <span>{exitSafety.message}</span>
                 </div>
               )}
             </div>
@@ -658,7 +662,7 @@ export function ClassMechanicsPanel({ char, effectiveAbilities }: ClassMechanics
         <div className="space-y-3 rounded-xl border border-secondary/20 bg-surface-container-high/40 p-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-secondary text-base">auto_fix_high</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-secondary text-base">auto_fix_high</span>
               <h3 className="font-headline text-sm font-bold text-white uppercase tracking-wider">
                 Hex Weave & Cackle
               </h3>
@@ -703,7 +707,7 @@ export function ClassMechanicsPanel({ char, effectiveAbilities }: ClassMechanics
                         className="text-tertiary hover:text-error transition-colors p-0.5 cursor-pointer"
                         title="Rimuovi fattura"
                       >
-                        <span className="material-symbols-outlined text-sm">close</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-sm">close</span>
                       </button>
                     </div>
                   </div>
@@ -875,7 +879,7 @@ export function ClassMechanicsPanel({ char, effectiveAbilities }: ClassMechanics
         <div className="space-y-3 rounded-xl border border-primary/20 bg-surface-container-high/40 p-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-primary text-base">sports_martial_arts</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-primary text-base">sports_martial_arts</span>
               <h3 className="font-headline text-sm font-bold text-white uppercase tracking-wider">
                 Ki Pool & Martial Arts
               </h3>
@@ -1082,7 +1086,7 @@ export function ClassMechanicsPanel({ char, effectiveAbilities }: ClassMechanics
         <div className="space-y-3 rounded-xl border border-secondary/20 bg-surface-container-high/40 p-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-secondary text-base">visibility</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-secondary text-base">visibility</span>
               <h3 className="font-headline text-sm font-bold text-white uppercase tracking-wider">
                 Unchained Rogue Tactics
               </h3>
@@ -1109,7 +1113,7 @@ export function ClassMechanicsPanel({ char, effectiveAbilities }: ClassMechanics
                     title="Rimuovi promemoria"
                     className="text-tertiary hover:text-error transition-colors cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-xs">close</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-xs">close</span>
                   </button>
                 </div>
               )}

@@ -153,7 +153,7 @@ export function GuidedTurnModal({
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/15 px-2.5 py-0.5 font-label text-[10px] font-black uppercase tracking-widest text-primary">
-                    <span className="material-symbols-outlined text-xs">{meta.icon}</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-xs">{meta.icon}</span>
                     {t('guidedTurn.button')}
                   </span>
                   <span
@@ -180,7 +180,7 @@ export function GuidedTurnModal({
                 aria-label={t('common.close')}
                 className="p-1.5 rounded-xl text-tertiary hover:text-white hover:bg-white/10 transition-colors cursor-pointer flex-shrink-0"
               >
-                <span className="material-symbols-outlined text-2xl">close</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-2xl">close</span>
               </button>
             </div>
 
@@ -204,7 +204,7 @@ export function GuidedTurnModal({
                 onClick={handleRestart}
                 className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-surface-container px-3 py-2 font-label text-xs font-bold uppercase tracking-wider text-tertiary hover:text-white hover:border-white/30 transition-colors cursor-pointer"
               >
-                <span className="material-symbols-outlined text-sm">replay</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">replay</span>
                 {t('guidedTurn.restart')}
               </button>
 
@@ -221,7 +221,7 @@ export function GuidedTurnModal({
                   onClick={handleEndTurn}
                   className="flex items-center gap-1.5 rounded-xl border border-primary/50 bg-primary/20 hover:bg-primary/30 px-4 py-2 font-label text-xs font-black uppercase tracking-wider text-primary shadow-[0_0_15px_rgba(0,240,255,0.2)] transition-all active:scale-95 cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-sm">skip_next</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">skip_next</span>
                   {t('guidedTurn.endTurn', { nextRound: currentRound + 1 })}
                 </button>
               </div>

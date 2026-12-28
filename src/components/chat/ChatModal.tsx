@@ -136,7 +136,7 @@ export function ChatModal() {
                 className="text-tertiary hover:text-primary transition-colors p-1 rounded-lg hover:bg-white/5 cursor-pointer"
                 aria-label={t('chat.close')}
               >
-                <span className="material-symbols-outlined">close</span>
+                <span aria-hidden="true" className="material-symbols-outlined">close</span>
               </button>
             </div>
 
@@ -144,7 +144,7 @@ export function ChatModal() {
             <div className="flex-1 overflow-y-auto p-6 space-y-4">
               {messages.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full text-center py-8">
-                  <span className="material-symbols-outlined text-4xl text-primary/40 mb-3">
+                  <span aria-hidden="true" className="material-symbols-outlined text-4xl text-primary/40 mb-3">
                     psychology
                   </span>
                   <p className="font-headline text-on-surface text-base mb-1">
@@ -250,7 +250,7 @@ export function ChatModal() {
                     animation: 'chat-spin 0.8s linear infinite',
                   }} />
                 ) : (
-                  <span className="material-symbols-outlined text-xl">send</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-xl">send</span>
                 )}
               </button>
             </div>

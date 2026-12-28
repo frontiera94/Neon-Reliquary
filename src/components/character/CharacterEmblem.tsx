@@ -198,7 +198,7 @@ export const CharacterEmblem: FC<CharacterEmblemProps> = ({
 
         {/* Ambient pulse orb */}
         <div
-          className="absolute w-48 h-48 rounded-full blur-3xl pointer-events-none opacity-40 animate-pulse"
+          className="absolute w-48 h-48 rounded-full blur-3xl pointer-events-none opacity-40"
           style={{ backgroundColor: colors.primary }}
         />
 
@@ -208,10 +208,10 @@ export const CharacterEmblem: FC<CharacterEmblemProps> = ({
         </div>
 
         {/* Corner cyber markers */}
-        <div className="absolute top-2.5 left-2.5 text-[9px] font-mono tracking-widest text-white/40 uppercase">
+        <div className="absolute top-2.5 left-2.5 text-[10px] font-mono tracking-widest text-white/40 uppercase">
           // RELIC.V4
         </div>
-        <div className="absolute top-2.5 right-2.5 text-[9px] font-mono tracking-widest text-primary/80 uppercase">
+        <div className="absolute top-2.5 right-2.5 text-[10px] font-mono tracking-widest text-primary/80 uppercase">
           SYS:STABLE
         </div>
       </div>

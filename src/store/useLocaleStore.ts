@@ -21,21 +21,33 @@ function readLegacyLanguage(): Locale {
   }
 }
 
+function syncDocumentLang(locale: Locale) {
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = locale
+  }
+}
+
 export const useLocaleStore = create<LocaleState>()(
   persist(
     (set): LocaleState => ({
       locale: readLegacyLanguage(),
       setLocale: (locale: Locale) => {
+        syncDocumentLang(locale)
         set({ locale })
       },
       toggleLocale: () => {
-        set((state) => ({
-          locale: state.locale === 'en' ? 'it' : 'en',
-        }))
+        set((state) => {
+          const next: Locale = state.locale === 'en' ? 'it' : 'en'
+          syncDocumentLang(next)
+          return { locale: next }
+        })
       },
     }),
     {
       name: 'neon-reliquary-locale',
+      onRehydrateStorage: () => (state) => {
+        if (state?.locale) syncDocumentLang(state.locale)
+      },
     }
   )
 )

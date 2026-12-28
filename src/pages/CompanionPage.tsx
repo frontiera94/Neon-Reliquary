@@ -99,7 +99,7 @@ export function CompanionPage() {
       <div className="p-6 md:p-12 max-w-5xl mx-auto space-y-8">
         <div className="text-center space-y-3">
           <div className="w-16 h-16 mx-auto bg-surface-container-high rounded-2xl border border-primary/30 flex items-center justify-center text-primary shadow-[0_0_20px_rgba(0,240,255,0.15)]">
-            <span className="material-symbols-outlined text-3xl">pets</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-3xl">pets</span>
           </div>
           <h2 className="font-headline text-2xl sm:text-3xl font-black text-white tracking-tight uppercase">
             {t('companion.manifestTitle')}
@@ -124,7 +124,7 @@ export function CompanionPage() {
                   />
                 ) : (
                   <div className="w-16 h-16 bg-surface-container-high rounded-xl border border-primary/30 flex items-center justify-center text-primary flex-shrink-0">
-                    <span className="material-symbols-outlined text-2xl">pets</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-2xl">pets</span>
                   </div>
                 )}
                 <div>
@@ -156,7 +156,7 @@ export function CompanionPage() {
                   }}
                   className="px-4 py-2 bg-gradient-to-r from-primary to-cyan-400 text-surface-lowest font-label text-xs uppercase tracking-wider font-bold rounded-xl hover:shadow-[0_0_15px_rgba(0,240,255,0.3)] transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                 >
-                  <span className="material-symbols-outlined text-sm">add</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">add</span>
                   {t('companion.manifest')}
                 </button>
               </div>
@@ -215,7 +215,7 @@ export function CompanionPage() {
       {companions.length > 1 && (
         <div className="bg-surface-container-high/60 border border-secondary/30 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-[0_0_20px_rgba(255,180,0,0.08)]">
           <div className="flex items-center gap-2.5">
-            <span className="material-symbols-outlined text-secondary text-lg">info</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-secondary text-lg">info</span>
             <div>
               <p className="font-headline text-xs font-bold text-white uppercase tracking-wider">
                 {t('companion.multipleCompanions')} ({companions.length})
@@ -238,7 +238,7 @@ export function CompanionPage() {
                       : 'border-white/10 text-tertiary hover:text-white hover:bg-white/5'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-xs">pets</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-xs">pets</span>
                   {comp.name}
                 </button>
               )
@@ -250,7 +250,7 @@ export function CompanionPage() {
       {/* Active Companion Status & Action Bar */}
       <div className="flex flex-wrap items-center justify-between border-b border-white/10 pb-3 gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.7)] animate-pulse" />
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.7)]" />
           <span className="font-label text-xs uppercase tracking-wider text-white font-bold">
             {t('companion.bondedCompanion')}
           </span>
@@ -266,7 +266,7 @@ export function CompanionPage() {
             className="px-3 py-1.5 rounded-xl border border-primary/30 text-primary hover:bg-primary/10 font-label text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer"
             title={isIt ? 'Sostituisci compagno con un altro modello' : 'Replace companion with another preset'}
           >
-            <span className="material-symbols-outlined text-sm">swap_horiz</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm">swap_horiz</span>
             {t('companion.replaceCompanion')}
           </button>
           <button
@@ -274,7 +274,7 @@ export function CompanionPage() {
             className="px-3 py-1.5 rounded-xl border border-error/30 text-error hover:bg-error/10 font-label text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer"
             title={isIt ? 'Congeda compagno' : 'Dismiss / release companion'}
           >
-            <span className="material-symbols-outlined text-sm">person_remove</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm">person_remove</span>
             {t('companion.dismiss')}
           </button>
         </div>
@@ -293,7 +293,7 @@ export function CompanionPage() {
             />
           ) : (
             <div className="w-20 h-20 bg-surface-container-high rounded-2xl border-2 border-primary/40 flex items-center justify-center text-primary flex-shrink-0 shadow-[0_0_15px_rgba(0,240,255,0.1)]">
-              <span className="material-symbols-outlined text-4xl">pets</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-4xl">pets</span>
             </div>
           )}
 
@@ -788,7 +788,7 @@ export function CompanionPage() {
                 </button>
                 {/* Desktop-only Tooltip */}
                 <div className="hidden md:block pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 z-50 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-                  <div className="bg-[#0e0e18] border border-error/40 p-2.5 rounded-xl shadow-[0_4px_24px_rgba(0,0,0,0.8)] backdrop-blur-md">
+                  <div className="bg-surface-container-low border border-error/40 p-2.5 rounded-xl shadow-[0_4px_24px_rgba(0,0,0,0.8)] backdrop-blur-md">
                     <p className="font-headline text-error text-[11px] uppercase tracking-wider font-bold mb-1">
                       {info.name}
                     </p>
@@ -818,7 +818,7 @@ export function CompanionPage() {
                 <div className="flex items-center justify-between border-b border-white/10 pb-3">
                   <div>
                     <h3 className="font-headline text-xl font-bold text-white uppercase tracking-tight flex items-center gap-2">
-                      <span className="material-symbols-outlined text-primary">pets</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-primary">pets</span>
                       {companions.length > 0 ? t('companion.replaceModalTitle') : t('companion.manifestTitle')}
                     </h3>
                     {companions.length > 0 && (
@@ -833,7 +833,7 @@ export function CompanionPage() {
                     className="text-tertiary hover:text-white p-1 rounded-lg transition-colors cursor-pointer"
                     aria-label="Close modal"
                   >
-                    <span className="material-symbols-outlined text-xl">close</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-xl">close</span>
                   </button>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -862,7 +862,7 @@ export function CompanionPage() {
                             />
                           ) : (
                             <div className="w-12 h-12 bg-surface-container rounded-xl border border-primary/30 flex items-center justify-center text-primary flex-shrink-0">
-                              <span className="material-symbols-outlined text-xl">pets</span>
+                              <span aria-hidden="true" className="material-symbols-outlined text-xl">pets</span>
                             </div>
                           )}
                           <div className="min-w-0 flex-1">
@@ -871,7 +871,7 @@ export function CompanionPage() {
                                 {translateCompanionType(preset.type, locale)} • {preset.species}
                               </span>
                               {isCurrent && (
-                                <span className="font-label text-[9px] uppercase px-1.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/40 font-bold">
+                                <span className="font-label text-[10px] uppercase px-1.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/40 font-bold">
                                   Current
                                 </span>
                               )}
@@ -897,7 +897,7 @@ export function CompanionPage() {
                               : 'border-primary/40 bg-primary/20 hover:bg-primary text-primary hover:text-surface-lowest cursor-pointer shadow-[0_0_15px_rgba(0,240,255,0.15)] active:scale-98'
                           }`}
                         >
-                          <span className="material-symbols-outlined text-sm">
+                          <span aria-hidden="true" className="material-symbols-outlined text-sm">
                             {isCurrent ? 'check' : companions.length > 0 ? 'swap_horiz' : 'add'}
                           </span>
                           {isCurrent ? (isIt ? 'Attualmente Legato' : 'Currently Bonded') : companions.length > 0 ? t('companion.bondAndReplace') : t('companion.manifest')}
@@ -927,7 +927,7 @@ export function CompanionPage() {
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center gap-3 text-error">
-                  <span className="material-symbols-outlined text-2xl">warning</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-2xl">warning</span>
                   <h3 className="font-headline text-lg font-bold text-white uppercase tracking-tight">
                     {t('companion.dismissCompanion')}
                   </h3>

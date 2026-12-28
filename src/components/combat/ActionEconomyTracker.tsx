@@ -157,7 +157,7 @@ whileTap={{ scale: 0.92 }}
               title={t('combat.resetRound')}
               className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-surface-container-high text-tertiary transition-colors hover:border-amber-400/40 hover:text-amber-300 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-base">restart_alt</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">restart_alt</span>
             </motion.button>
             <motion.button
               type="button"
@@ -166,7 +166,7 @@ whileTap={{ scale: 0.95 }}
               title={t('combat.newTurn')}
               className="flex min-h-[40px] items-center gap-1.5 rounded-xl border border-primary/40 bg-primary/15 px-3 py-1.5 font-label text-[11px] font-bold uppercase tracking-wider text-primary transition-all hover:bg-primary/25 hover:text-white cursor-pointer"
             >
-              <span className="material-symbols-outlined text-base">refresh</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">refresh</span>
               <span>{t('combat.newTurn')}</span>
             </motion.button>
           </div>
@@ -189,7 +189,7 @@ whileTap={{ scale: 0.95 }}
                       : 'border-white/10 bg-surface-container-high text-on-surface hover:border-primary/40 hover:text-primary'
                   }`}
                 >
-                  <span
+                  <span aria-hidden="true"
                     className={`material-symbols-outlined text-base ${
                       isSpent ? 'text-tertiary/40' : 'text-primary'
                     }`}
@@ -216,7 +216,7 @@ whileTap={{ scale: 0.95 }}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/5 pb-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-surface-container-high border border-white/10 flex items-center justify-center text-primary">
-            <span className="material-symbols-outlined text-xl">hourglass_empty</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-xl">hourglass_empty</span>
           </div>
           <div>
             <div className="flex items-center gap-2.5">
@@ -228,7 +228,7 @@ whileTap={{ scale: 0.95 }}
                 className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-surface-container-highest border border-primary/30 shadow-[0_0_10px_rgba(0,240,255,0.15)]"
                 aria-label={`${t('combat.round')} ${currentRound}`}
               >
-                <span className="material-symbols-outlined text-primary text-xs">timer</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-primary text-xs">timer</span>
                 <span
                   data-testid="round-counter"
                   className="font-headline text-xs font-black tracking-wider text-white"
@@ -264,7 +264,7 @@ whileTap={{ scale: 0.92 }}
             className="px-2.5 py-1.5 rounded-xl bg-surface-container-high hover:bg-white/10 border border-white/10 hover:border-amber-400/40 text-tertiary hover:text-amber-300 font-label text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer shadow-[0_0_10px_rgba(0,0,0,0.2)]"
             title={t('combat.resetRound')}
           >
-            <span className="material-symbols-outlined text-sm">restart_alt</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm">restart_alt</span>
             <span>{t('combat.resetRound')}</span>
           </motion.button>
 
@@ -276,7 +276,7 @@ whileTap={{ scale: 0.95 }}
             className="px-3.5 py-1.5 rounded-xl bg-primary/15 hover:bg-primary/25 border border-primary/40 hover:border-primary text-primary hover:text-white font-label text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer shadow-[0_0_12px_rgba(0,240,255,0.2)] hover:shadow-[0_0_18px_rgba(0,240,255,0.4)]"
             title={t('combat.newTurn')}
           >
-            <span className="material-symbols-outlined text-sm">refresh</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm">refresh</span>
             <span>{t('combat.newTurn')}</span>
           </motion.button>
         </div>
@@ -333,7 +333,7 @@ whileTap={{ scale: 0.95 }}
               }`}
             >
               <div className="flex items-start justify-between w-full mb-3">
-                <span className={`material-symbols-outlined text-2xl ${iconColor}`}>
+                <span aria-hidden="true" className={`material-symbols-outlined text-2xl ${iconColor}`}>
                   {act.icon}
                 </span>
                 <span
@@ -359,7 +359,7 @@ whileTap={{ scale: 0.95 }}
                   {act.sublabel}
                 </p>
                 {act.badgeSub && (
-                  <span className="inline-block mt-1 font-label text-[9px] text-amber-400/80 bg-amber-400/10 px-1.5 py-0.2 rounded border border-amber-400/20">
+                  <span className="inline-block mt-1 font-label text-[10px] text-amber-400/80 bg-amber-400/10 px-1.5 py-0.2 rounded border border-amber-400/20">
                     {act.badgeSub}
                   </span>
                 )}

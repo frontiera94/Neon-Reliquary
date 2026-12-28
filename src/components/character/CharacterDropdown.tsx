@@ -114,7 +114,7 @@ export function CharacterDropdown({
             />
           </div>
           <span className="hidden xl:inline">{t('hud.characterSwitcher')}</span>
-          <span
+          <span aria-hidden="true"
             className={`material-symbols-outlined text-sm text-primary transition-transform duration-200 ${
               isOpen ? 'rotate-180' : ''
             }`}
@@ -161,7 +161,7 @@ export function CharacterDropdown({
               </p>
             </div>
           </div>
-          <span
+          <span aria-hidden="true"
             className={`material-symbols-outlined text-sm text-tertiary group-hover:text-primary transition-transform duration-200 ${
               isOpen ? 'rotate-180 text-primary' : ''
             }`}
@@ -231,7 +231,7 @@ export function CharacterDropdown({
 
                   {/* Active check indicator */}
                   {isSelected && (
-                    <span className="material-symbols-outlined text-xs text-primary flex-shrink-0">
+                    <span aria-hidden="true" className="material-symbols-outlined text-xs text-primary flex-shrink-0">
                       check
                     </span>
                   )}
@@ -250,7 +250,7 @@ export function CharacterDropdown({
               }}
               className="w-full flex items-center gap-2 px-3 py-1.5 text-left text-tertiary hover:text-primary hover:bg-white/[0.04] rounded-lg transition-colors text-[11px] font-label uppercase tracking-wider cursor-pointer"
             >
-              <span className="material-symbols-outlined text-xs">group</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-xs">group</span>
               <span>{locale === 'it' ? 'Tutti i personaggi (Roster)' : 'All Characters (Roster)'}</span>
             </button>
           </div>

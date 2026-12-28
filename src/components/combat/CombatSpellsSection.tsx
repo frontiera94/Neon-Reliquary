@@ -291,7 +291,7 @@ export function CombatSpellsSection({
         className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-surface-container-high/60"
       >
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="material-symbols-outlined text-lg text-secondary">auto_fix_high</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-lg text-secondary">auto_fix_high</span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
               <h3 className="font-headline text-lg sm:text-xl font-bold uppercase tracking-wider text-white">
@@ -305,7 +305,7 @@ export function CombatSpellsSection({
                   className="flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 font-label text-[10px] font-bold uppercase tracking-wider text-amber-300"
                   title={isIt ? `Fallimento Incantesimi Arcani: ${spellFailureChance}% di probabilità di fallimento lanciando con componenti somatiche con armature o scudi.` : `Arcane Spell Failure: ${spellFailureChance}% chance of failure when casting spells with somatic components while wearing armor or shields.`}
                 >
-                  <span className="material-symbols-outlined text-[11px] leading-none text-amber-400">warning</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[11px] leading-none text-amber-400">warning</span>
                   ASF {spellFailureChance}%
                 </span>
               )}
@@ -338,7 +338,7 @@ export function CombatSpellsSection({
           <span className="hidden font-label text-[10px] uppercase tracking-wider text-tertiary sm:inline">
             {isExpanded ? (isIt ? 'Chiudi' : 'Close') : (isIt ? 'Apri' : 'Open')}
           </span>
-          <span
+          <span aria-hidden="true"
             className={`material-symbols-outlined text-tertiary transition-transform duration-200 ${
               isExpanded ? 'rotate-180 text-secondary' : ''
             }`}
@@ -353,7 +353,7 @@ export function CombatSpellsSection({
           {/* ASF Alert Callout Banner if wearing armor/shield */}
           {spellFailureChance > 0 && (
             <div className="mt-3 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs font-label">
-              <span className="material-symbols-outlined text-base text-amber-400 flex-shrink-0">warning</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base text-amber-400 flex-shrink-0">warning</span>
               <div className="flex-1">
                 <strong className="text-amber-300 font-bold uppercase tracking-wider">
                   {isIt ? 'Fallimento Incantesimi Arcani:' : 'Arcane Spell Failure:'} {spellFailureChance}%
@@ -423,7 +423,7 @@ export function CombatSpellsSection({
                       title={isIt ? `Ripristina 1 slot di livello ${lvl}` : `Restore 1 level ${lvl} slot`}
                       aria-label={`Ripristina slot livello ${lvl} dalla barra`}
                     >
-                      <span className="material-symbols-outlined text-[12px] leading-none">undo</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-[12px] leading-none">undo</span>
                       <span>+1</span>
                     </button>
                   )}
@@ -438,7 +438,7 @@ export function CombatSpellsSection({
                 className="px-3 py-1.5 rounded-xl border border-secondary/30 bg-secondary/10 hover:bg-secondary/20 text-secondary text-xs font-label uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer shadow-[0_0_10px_rgba(217,70,239,0.15)] hover:shadow-[0_0_14px_rgba(217,70,239,0.3)] active:scale-95"
                 title={isIt ? `Tira Prova di Concentrazione (LI ${cl} + ${castAbil.toUpperCase()} ${castingMod >= 0 ? `+${castingMod}` : castingMod})` : `Roll Concentration Check (CL ${cl} + ${castAbil.toUpperCase()} ${castingMod >= 0 ? `+${castingMod}` : castingMod})`}
               >
-                <span className="material-symbols-outlined text-sm">electric_bolt</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">electric_bolt</span>
                 <span>{isIt ? 'Concentrazione' : 'Concentration'} ({concentrationMod >= 0 ? `+${concentrationMod}` : concentrationMod})</span>
               </button>
 
@@ -448,7 +448,7 @@ export function CombatSpellsSection({
                   className="px-3 py-1.5 rounded-xl border border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-label uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer shadow-[0_0_10px_rgba(0,240,255,0.15)] hover:shadow-[0_0_14px_rgba(0,240,255,0.3)] active:scale-95"
                   title={isIt ? 'Tira Concentrazione Difensiva (+4 Incantare in Combattimento)' : 'Roll Defensive Concentration (+4 Combat Casting)'}
                 >
-                  <span className="material-symbols-outlined text-sm">shield</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">shield</span>
                   <span>{isIt ? 'Difensivo' : 'Defensive'} ({(concentrationMod + 4) >= 0 ? `+${concentrationMod + 4}` : concentrationMod + 4})</span>
                 </button>
               )}
@@ -459,7 +459,7 @@ export function CombatSpellsSection({
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-1">
             {/* Search Input */}
             <div className="relative flex-1 min-w-[200px] max-w-md">
-              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-tertiary text-base select-none pointer-events-none">
+              <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-tertiary text-base select-none pointer-events-none">
                 search
               </span>
               <input
@@ -476,7 +476,7 @@ export function CombatSpellsSection({
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-tertiary hover:text-white cursor-pointer p-0.5"
                   aria-label={isIt ? 'Cancella ricerca' : 'Clear search'}
                 >
-                  <span className="material-symbols-outlined text-xs">close</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-xs">close</span>
                 </button>
               )}
             </div>
@@ -583,7 +583,7 @@ export function CombatSpellsSection({
                                 className="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-[10px] font-bold uppercase tracking-wider cursor-help flex items-center gap-0.5"
                                 title={isIt ? `Fallimento Incantesimi Arcani: ${spellFailureChance}% di probabilità di fallimento dovuta a componente somatica (S)` : `Arcane Spell Failure: ${spellFailureChance}% chance of failure due to Somatic component (S)`}
                               >
-                                <span className="material-symbols-outlined text-[10px] text-amber-400">warning</span>
+                                <span aria-hidden="true" className="material-symbols-outlined text-[10px] text-amber-400">warning</span>
                                 ASF {spellFailureChance}%
                               </span>
                             )}
@@ -618,7 +618,7 @@ export function CombatSpellsSection({
                             title={isPinned ? (isIt ? 'Rimuovi dai preferiti' : 'Remove from favorites') : (isIt ? 'Fissa tra i preferiti in alto' : 'Pin to top')}
                             aria-label={isPinned ? `Unpin ${spell.name}` : `Pin ${spell.name}`}
                           >
-                            <span className="material-symbols-outlined text-lg leading-none">
+                            <span aria-hidden="true" className="material-symbols-outlined text-lg leading-none">
                               {isPinned ? 'star' : 'star_border'}
                             </span>
                           </button>
@@ -675,7 +675,7 @@ export function CombatSpellsSection({
                             title={`Ripristina 1 uso preparato per ${spell.name} (Restore 1 prepared use for ${spell.name})`}
                             aria-label={`Ripristina uso per ${spell.name}`}
                           >
-                            <span className="material-symbols-outlined text-[11px] leading-none">undo</span>
+                            <span aria-hidden="true" className="material-symbols-outlined text-[11px] leading-none">undo</span>
                             <span>+1 {isIt ? 'Uso' : 'Use'}</span>
                           </button>
                         )}
@@ -695,7 +695,7 @@ export function CombatSpellsSection({
                             title={`Ripristina 1 slot di livello ${spell.level} (Restore 1 level ${spell.level} slot)`}
                             aria-label={`Ripristina slot per ${spell.name}`}
                           >
-                            <span className="material-symbols-outlined text-[11px] leading-none">undo</span>
+                            <span aria-hidden="true" className="material-symbols-outlined text-[11px] leading-none">undo</span>
                             <span>+1 Slot</span>
                           </button>
                         )}
@@ -703,7 +703,7 @@ export function CombatSpellsSection({
                     ) : isSla ? (
                       <div className="flex items-center gap-1.5">
                         <span className="px-2 py-0.5 rounded-md bg-secondary/10 border border-secondary/30 text-secondary font-label text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 tabular-nums">
-                          <span className="material-symbols-outlined text-xs">bolt</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-xs">bolt</span>
                           <span>SLA {resourceRemaining ?? 0}/{resource?.total ?? 0}</span>
                         </span>
                       </div>
@@ -728,7 +728,7 @@ export function CombatSpellsSection({
                           }`}
                           title={unavailableReason ?? `Roll ${spell.attackType === 'meleeTouch' ? 'Melee Touch' : spell.attackType === 'rangedTouch' ? 'Ranged Touch' : 'Ray'} Attack`}
                         >
-                          <span className="material-symbols-outlined text-xs">adjust</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-xs">adjust</span>
                           <span>
                             {spell.attackType === 'meleeTouch' ? (isIt ? 'Contatto' : 'Touch') : spell.attackType === 'rangedTouch' ? (isIt ? 'Contatto Dist.' : 'R.Touch') : (isIt ? 'Raggio' : 'Ray')}{' '}
                             ({(spell.attackType === 'meleeTouch' ? bab + strMod : bab + dexMod) >= 0 ? `+${spell.attackType === 'meleeTouch' ? bab + strMod : bab + dexMod}` : (spell.attackType === 'meleeTouch' ? bab + strMod : bab + dexMod)})
@@ -746,7 +746,7 @@ export function CombatSpellsSection({
                           }`}
                           title={unavailableReason ?? `Roll Damage (${spell.damageDice})`}
                         >
-                          <span className="material-symbols-outlined text-xs">swords</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-xs">swords</span>
                           <span>{spell.damageDice}{spell.damageBonus ? `+${spell.damageBonus}` : ''}</span>
                         </button>
                       )}
@@ -772,7 +772,7 @@ export function CombatSpellsSection({
                           }`}
                           title={isBuffActive ? (isIt ? 'Disattiva buff attivo' : 'Dismiss active buff') : (isIt ? 'Attiva come buff (consuma 1 uso)' : 'Engage as buff (spends 1 use)')}
                         >
-                          <span className="material-symbols-outlined text-xs">{isBuffActive ? 'check_circle' : 'add_circle'}</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-xs">{isBuffActive ? 'check_circle' : 'add_circle'}</span>
                           <span>{isBuffActive ? (isIt ? 'Buff Attivo' : 'Buff On') : 'Buff'}</span>
                         </button>
                       )}
@@ -788,7 +788,7 @@ export function CombatSpellsSection({
                         }`}
                         aria-label={`Cast ${spell.name}`}
                       >
-                        <span className="material-symbols-outlined text-xs">bolt</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-xs">bolt</span>
                         <span>
                           {isSla
                             ? (isIt ? 'Usa' : 'Use')

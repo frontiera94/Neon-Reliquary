@@ -123,7 +123,7 @@ export function PlayerMapPage() {
           data-testid="player-no-active-map"
           className="rounded-2xl bg-surface-container/80 backdrop-blur-md border border-white/10 p-10 text-center flex flex-col items-center gap-3 shadow-xl"
         >
-          <span className="material-symbols-outlined text-4xl text-primary neon-glow-cyan-soft">
+          <span aria-hidden="true" className="material-symbols-outlined text-4xl text-primary neon-glow-cyan-soft">
             map
           </span>
           <h1 className="font-headline text-lg font-bold uppercase tracking-widest text-on-surface">
@@ -162,7 +162,7 @@ export function PlayerMapPage() {
       {/* Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface-container/80 backdrop-blur-md border border-white/10 px-4 py-3">
         <div className="flex items-center gap-3">
-          <span className="material-symbols-outlined text-primary text-2xl">map</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-primary text-2xl">map</span>
           <div>
             <h1 className="font-headline text-sm md:text-base font-bold uppercase tracking-wider text-on-surface">
               {activeMap.name}
@@ -188,7 +188,7 @@ export function PlayerMapPage() {
                 : 'bg-surface-container-high/60 text-tertiary border-white/10 hover:text-white'
             }`}
           >
-            <span className="material-symbols-outlined text-sm">explore</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm">explore</span>
             <span className="hidden sm:inline">{t('battlemap.autoFacing')}</span>
           </button>
           <button
@@ -201,7 +201,7 @@ export function PlayerMapPage() {
                 : 'bg-surface-container-high/60 text-tertiary border-white/10 hover:text-white'
             }`}
           >
-            <span className="material-symbols-outlined text-sm">straighten</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm">straighten</span>
             <span className="hidden sm:inline">{t('battlemap.toolRuler')}</span>
           </button>
           <button
@@ -214,7 +214,7 @@ export function PlayerMapPage() {
                 : 'bg-surface-container-high/60 text-tertiary border-white/10 hover:text-white'
             }`}
           >
-            <span className="material-symbols-outlined text-sm">radar</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm">radar</span>
             <span>{t('battlemap.pingMode')}</span>
           </button>
         </div>
@@ -228,7 +228,7 @@ export function PlayerMapPage() {
           className="flex items-center justify-between gap-3 rounded-xl bg-amber-500/15 border border-amber-400/40 px-4 py-2 text-xs text-amber-200 font-medium"
         >
           <div className="flex items-center gap-2 min-w-0">
-            <span className="material-symbols-outlined text-sm flex-shrink-0">wifi_off</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm flex-shrink-0">wifi_off</span>
             <span className="truncate">
               {locale === 'it'
                 ? `Sincronizzazione mappa rallentata (${error}). Nuovo tentativo in corso...`
@@ -251,7 +251,7 @@ export function PlayerMapPage() {
           data-testid="player-active-turn-banner"
           className="flex items-center gap-2 rounded-xl bg-amber-500/15 border border-amber-400/40 px-4 py-2 text-xs text-amber-200 font-bold uppercase tracking-wider"
         >
-          <span className="material-symbols-outlined text-sm text-amber-300">star</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-sm text-amber-300">star</span>
           <span>
             {t('battlemap.activeTurnBadge')}: {activeTurnToken.name}
           </span>
@@ -275,9 +275,10 @@ export function PlayerMapPage() {
           <button
             type="button"
             onClick={clearFeedback}
-            className="text-error/80 hover:text-error font-bold cursor-pointer"
+            aria-label={t('settings.close')}
+            className="text-error/80 hover:text-error cursor-pointer inline-flex items-center"
           >
-            ✕
+            <span aria-hidden="true" className="material-symbols-outlined text-base">close</span>
           </button>
         </div>
       )}

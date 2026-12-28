@@ -332,7 +332,7 @@ export function CombatPage({ embedded = false }: { embedded?: boolean } = {}) {
       <div className="flex items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/10 via-surface-container/80 to-secondary/10 px-4 py-2.5 backdrop-blur-sm shadow-[0_0_20px_rgba(0,240,255,0.08)]">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl border border-primary/40 bg-primary/15 text-primary">
-            <span className="material-symbols-outlined text-xl">playlist_play</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-xl">playlist_play</span>
           </div>
           <div className="min-w-0">
             <p className="font-headline text-sm font-bold text-white truncate">
@@ -349,7 +349,7 @@ export function CombatPage({ embedded = false }: { embedded?: boolean } = {}) {
           onClick={() => setShowGuidedTurn(true)}
           className="flex flex-shrink-0 items-center gap-1.5 rounded-xl border border-primary/50 bg-primary/20 hover:bg-primary/30 px-3.5 py-2 font-label text-xs font-black uppercase tracking-wider text-primary shadow-[0_0_14px_rgba(0,240,255,0.2)] transition-all active:scale-95 cursor-pointer"
         >
-          <span className="material-symbols-outlined text-base">play_arrow</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-base">play_arrow</span>
           <span>{t('guidedTurn.button')}</span>
         </button>
       </div>
@@ -660,7 +660,7 @@ export function CombatPage({ embedded = false }: { embedded?: boolean } = {}) {
           {/* Wild Shape verbal/somatic spell warning banner */}
           {showWildShapeSpellWarning && (
             <div className="flex items-center gap-2.5 rounded-xl border border-amber-500/40 bg-amber-950/40 p-3 text-amber-300 font-label text-xs shadow-[0_0_15px_rgba(245,158,11,0.15)]">
-              <span className="material-symbols-outlined text-amber-400 text-lg flex-shrink-0">warning</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-amber-400 text-lg flex-shrink-0">warning</span>
               <span>
                 <strong>Wild Shape Attiva:</strong> Non puoi lanciare incantesimi con componenti Verbali o Somatiche senza il talento <em>Natural Spell</em>!
               </span>
@@ -780,7 +780,7 @@ export function CombatPage({ embedded = false }: { embedded?: boolean } = {}) {
                   className="flex items-center gap-1 font-label text-[10px] uppercase tracking-wider text-tertiary transition-colors hover:text-primary"
                 >
                   {isIt ? 'Scheda' : 'Sheet'}
-                  <span className="material-symbols-outlined text-xs">arrow_forward</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-xs">arrow_forward</span>
                 </Link>
               </div>
 
@@ -790,7 +790,7 @@ export function CombatPage({ embedded = false }: { embedded?: boolean } = {}) {
                     {companion.portrait ? (
                       <img src={companion.portrait} alt={companion.name} className="h-full w-full object-cover" />
                     ) : (
-                      <span className="material-symbols-outlined flex h-full w-full items-center justify-center text-primary">
+                      <span aria-hidden="true" className="material-symbols-outlined flex h-full w-full items-center justify-center text-primary">
                         pets
                       </span>
                     )}

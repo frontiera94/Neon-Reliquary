@@ -81,7 +81,7 @@ export function FeaturesPage() {
 
         {/* Search Input */}
         <div className="relative w-full sm:w-64">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-tertiary text-base select-none">
+          <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-tertiary text-base select-none">
             search
           </span>
           <input
@@ -97,7 +97,7 @@ export function FeaturesPage() {
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-tertiary hover:text-white cursor-pointer"
               aria-label={t('common.clear')}
             >
-              <span className="material-symbols-outlined text-sm">close</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm">close</span>
             </button>
           )}
         </div>
@@ -108,7 +108,7 @@ export function FeaturesPage() {
         <div className="bg-surface-container-high/90 border border-primary/35 rounded-xl p-3.5 flex items-center justify-between gap-3 shadow-[0_0_15px_rgba(0,240,255,0.08)]">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <div className="w-8 h-8 rounded-lg bg-primary/20 border border-primary/40 flex items-center justify-center flex-shrink-0 text-primary">
-              <span className="material-symbols-outlined text-lg">star</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-lg">star</span>
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -128,7 +128,7 @@ export function FeaturesPage() {
             onClick={() => openInspector(classAbilityInspectorItem(rawSignatureAbility!))}
             className="px-2.5 py-1.5 bg-primary/15 hover:bg-primary/25 border border-primary/35 text-primary rounded-lg font-label text-[11px] uppercase tracking-wider flex items-center gap-1 flex-shrink-0 transition-colors cursor-pointer"
           >
-            <span className="material-symbols-outlined text-sm">info</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm">info</span>
             <span className="hidden sm:inline">{locale === 'it' ? 'Ispeziona' : 'Inspect'}</span>
           </button>
         </div>
@@ -191,7 +191,7 @@ export function FeaturesPage() {
               <motion.div variants={STAGGER_ITEM} className="space-y-2.5">
                 {activeTab === 'all' && (
                   <div className="flex items-center gap-3 pt-1">
-                    <span className="material-symbols-outlined text-secondary text-base">auto_awesome</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-secondary text-base">auto_awesome</span>
                     <h2 className="font-headline text-lg sm:text-xl font-bold uppercase tracking-wider text-secondary">
                       {t('features.classFeatures')} ({filteredAbilities.length})
                     </h2>
@@ -216,7 +216,7 @@ export function FeaturesPage() {
               <motion.div variants={STAGGER_ITEM} className="space-y-2.5">
                 {activeTab === 'all' && (
                   <div className="flex items-center gap-3 pt-2">
-                    <span className="material-symbols-outlined text-primary text-base">military_tech</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-primary text-base">military_tech</span>
                     <h2 className="font-headline text-lg sm:text-xl font-bold uppercase tracking-wider text-primary">
                       {t('features.feats')} ({filteredFeats.length})
                     </h2>
@@ -287,9 +287,9 @@ function ClassAbilityItem({
               aria-label={`Inspect ${ability.name}`}
               className="p-1.5 rounded-md text-tertiary hover:text-secondary hover:bg-white/5 transition-colors cursor-pointer"
             >
-              <span className="material-symbols-outlined text-base">info</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">info</span>
             </button>
-            <span className="material-symbols-outlined text-tertiary group-open:text-secondary group-open:rotate-180 transition-transform text-lg">
+            <span aria-hidden="true" className="material-symbols-outlined text-tertiary group-open:text-secondary group-open:rotate-180 transition-transform text-lg">
               expand_more
             </span>
           </div>
@@ -339,9 +339,9 @@ function FeatAccordionItem({
               aria-label={`Inspect ${feat.name}`}
               className="p-1.5 rounded-md text-tertiary hover:text-primary hover:bg-white/5 transition-colors cursor-pointer"
             >
-              <span className="material-symbols-outlined text-base">info</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">info</span>
             </button>
-            <span className="material-symbols-outlined text-tertiary group-open:text-primary group-open:rotate-180 transition-transform text-lg">
+            <span aria-hidden="true" className="material-symbols-outlined text-tertiary group-open:text-primary group-open:rotate-180 transition-transform text-lg">
               expand_more
             </span>
           </div>

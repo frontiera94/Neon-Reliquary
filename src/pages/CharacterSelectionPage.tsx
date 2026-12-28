@@ -122,14 +122,14 @@ const [settingsOpen, setSettingsOpen] = useState(false)
 
         <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
           <span className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 font-label text-[11px] text-tertiary uppercase tracking-widest">
-            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
+            <span className="w-1.5 h-1.5 rounded-full bg-primary" />
             {t('characterSelection.rosterBadge')}
           </span>
           <Link
             to="/master-map"
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/[0.05] border border-white/10 hover:border-secondary/50 hover:text-secondary text-tertiary font-label text-xs uppercase tracking-wider transition-all"
           >
-            <span className="material-symbols-outlined text-sm">map</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm">map</span>
             <span className="hidden sm:inline">{t('battlemap.masterConsoleBadge')}</span>
           </Link>
           <LanguageToggle />
@@ -141,12 +141,12 @@ const [settingsOpen, setSettingsOpen] = useState(false)
             className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.05] border border-white/10 hover:border-primary/40 hover:bg-primary/10 text-on-surface-variant hover:text-primary font-label text-xs uppercase tracking-wider transition-all cursor-pointer relative"
             title={t('hud.manageSheetsTitle')}
           >
-            <span className="material-symbols-outlined text-sm text-primary">folder_shared</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm text-primary">folder_shared</span>
             <span className="hidden sm:inline">{t('hud.sheets')}</span>
             {newSheetsCount > 0 && (
               <span
                 data-testid="sheets-notification-badge-roster"
-                className="w-4 h-4 rounded-full bg-primary text-black font-label text-[10px] font-black flex items-center justify-center shadow-[0_0_8px_rgba(0,240,255,0.6)] animate-pulse"
+                className="w-4 h-4 rounded-full bg-primary text-black font-label text-[10px] font-black flex items-center justify-center shadow-[0_0_8px_rgba(0,240,255,0.6)]"
               >
                 {newSheetsCount}
               </span>
@@ -296,7 +296,7 @@ const [settingsOpen, setSettingsOpen] = useState(false)
                   </span>
                   {isCurrentlyActive && (
                     <span className="px-2.5 py-0.5 rounded-full bg-secondary/15 border border-secondary/40 font-label text-[10px] text-secondary font-bold tracking-widest uppercase flex items-center gap-1.5 shadow-[0_0_10px_rgba(217,70,239,0.25)]">
-                      <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-secondary" />
                       {locale === 'it' ? 'Sessione Attiva' : 'Active Session'}
                     </span>
                   )}
@@ -309,7 +309,7 @@ const [settingsOpen, setSettingsOpen] = useState(false)
                     className="p-1 rounded-lg text-tertiary hover:text-primary hover:bg-white/5 transition-colors cursor-pointer"
                     aria-label={t('hud.previousCharacter')}
                   >
-                    <span className="material-symbols-outlined text-lg">chevron_left</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-lg">chevron_left</span>
                   </button>
                   <span className="font-mono text-xs text-tertiary px-1">
                     {activeIndex + 1}/{chars.length}
@@ -319,7 +319,7 @@ const [settingsOpen, setSettingsOpen] = useState(false)
                     className="p-1 rounded-lg text-tertiary hover:text-primary hover:bg-white/5 transition-colors cursor-pointer"
                     aria-label={t('hud.nextCharacter')}
                   >
-                    <span className="material-symbols-outlined text-lg">chevron_right</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-lg">chevron_right</span>
                   </button>
                 </div>
               </div>
@@ -389,7 +389,7 @@ const [settingsOpen, setSettingsOpen] = useState(false)
               {/* Bio / Profilo Tattico */}
               <div className="bg-surface-container/60 rounded-xl p-4 border border-white/[0.06]">
                 <p className="font-label text-[11px] uppercase tracking-wider text-tertiary font-bold mb-1.5 flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-sm text-primary">feed</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm text-primary">feed</span>
                   {locale === 'it' ? 'Profilo Identitario' : 'Identity Profile'}
                 </p>
                 <p className="font-body text-sm text-on-surface-variant leading-relaxed">
@@ -409,7 +409,7 @@ const [settingsOpen, setSettingsOpen] = useState(false)
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <span className="material-symbols-outlined text-primary text-xl">pets</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-primary text-xl">pets</span>
                       )}
                     </div>
                     <div>
@@ -436,7 +436,7 @@ const [settingsOpen, setSettingsOpen] = useState(false)
                   onClick={handleManifest}
                   className="w-full py-4 px-6 bg-gradient-to-r from-primary via-primary-soft to-primary text-black font-label font-bold text-sm uppercase tracking-widest rounded-xl hover:shadow-[0_0_35px_rgba(0,240,255,0.45)] active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2 group"
                 >
-                  <span className="material-symbols-outlined text-lg transition-transform group-hover:translate-x-1">
+                  <span aria-hidden="true" className="material-symbols-outlined text-lg transition-transform group-hover:translate-x-1">
                     {isCurrentlyActive ? 'play_arrow' : 'login'}
                   </span>
                   <span>
@@ -595,7 +595,7 @@ function VitalitySummaryStrip({ char }: { char: FullCharacter }) {
         <span className="font-mono text-xs text-primary font-bold tabular-nums">
           {currentHp} / {maxHp} {t('hud.hp')}
           {tempHp > 0 && <span className="text-cyan-300 ml-1">+{tempHp} {t('hud.temp').toUpperCase()}</span>}
-          {nonlethal > 0 && <span className="text-[#ffb4ab] ml-1">({nonlethal} NL)</span>}
+          {nonlethal > 0 && <span className="text-warning-soft ml-1">({nonlethal} NL)</span>}
         </span>
       </div>
 

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { nanoid } from 'nanoid'
 import { useCharacterStore } from '../../store/useCharacterStore'
@@ -27,6 +27,15 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
   const isIt = locale === 'it'
 
   const [activeTab, setActiveTab] = useState<'presets' | 'active' | 'create' | 'conditions'>(initialTab)
+
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onClose])
 
   // Custom buff form state
   const [name, setName] = useState('')
@@ -148,7 +157,7 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
               className="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center transition-all cursor-pointer"
               aria-label={t('common.close')}
             >
-              <span className="material-symbols-outlined text-xl">close</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-xl">close</span>
             </button>
           </header>
 
@@ -278,7 +287,7 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
                               {buff.name}
                             </h4>
                             {buff.isCustom && (
-                              <span className="font-label text-[9px] font-bold text-secondary border border-secondary/40 px-1.5 py-0.5 rounded-md bg-secondary/10">
+                              <span className="font-label text-[10px] font-bold text-secondary border border-secondary/40 px-1.5 py-0.5 rounded-md bg-secondary/10">
                                 {isIt ? 'PERS' : 'CUSTOM'}
                               </span>
                             )}
@@ -326,7 +335,7 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
                               className="p-1.5 text-slate-400 hover:text-error rounded-lg hover:bg-error/10 transition-colors cursor-pointer"
                               title={isIt ? 'Elimina buff personalizzato' : 'Delete custom buff'}
                             >
-                              <span className="material-symbols-outlined text-lg">delete</span>
+                              <span aria-hidden="true" className="material-symbols-outlined text-lg">delete</span>
                             </button>
                           )}
                         </div>

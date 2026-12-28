@@ -107,7 +107,7 @@ export function SheetQueueList() {
       {uploadSuccessMessage && (
         <div className="p-3 rounded-xl bg-primary/10 border border-primary/30 flex items-start justify-between gap-2.5">
           <div className="flex items-start gap-2">
-            <span className="material-symbols-outlined text-primary text-sm flex-shrink-0 mt-0.5">
+            <span aria-hidden="true" className="material-symbols-outlined text-primary text-sm flex-shrink-0 mt-0.5">
               check_circle
             </span>
             <p className="font-label text-xs text-primary leading-relaxed">{uploadSuccessMessage}</p>
@@ -118,7 +118,7 @@ export function SheetQueueList() {
             aria-label={t('sheets.closeMsg')}
             className="text-primary/70 hover:text-primary transition-colors cursor-pointer"
           >
-            <span className="material-symbols-outlined text-sm">close</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm">close</span>
           </button>
         </div>
       )}
@@ -126,7 +126,7 @@ export function SheetQueueList() {
       {error && (
         <div className="p-3 rounded-xl bg-error/10 border border-error/30 flex items-start justify-between gap-2.5">
           <div className="flex items-start gap-2">
-            <span className="material-symbols-outlined text-error text-sm flex-shrink-0 mt-0.5">
+            <span aria-hidden="true" className="material-symbols-outlined text-error text-sm flex-shrink-0 mt-0.5">
               error
             </span>
             <p className="font-label text-xs text-error leading-relaxed">{error}</p>
@@ -137,7 +137,7 @@ export function SheetQueueList() {
             aria-label={t('sheets.closeErr')}
             className="text-error/70 hover:text-error transition-colors cursor-pointer"
           >
-            <span className="material-symbols-outlined text-sm">close</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm">close</span>
           </button>
         </div>
       )}
@@ -181,7 +181,7 @@ export function SheetQueueList() {
           aria-label={t('sheets.refreshList')}
           className="text-tertiary hover:text-primary transition-colors p-1.5 rounded-lg hover:bg-white/5 flex-shrink-0 cursor-pointer"
         >
-          <span
+          <span aria-hidden="true"
             className={`material-symbols-outlined text-base ${
               isLoading ? 'animate-spin text-primary' : ''
             }`}
@@ -199,7 +199,7 @@ export function SheetQueueList() {
         </div>
       ) : filteredSheets.length === 0 ? (
         <div className="py-8 text-center px-4 rounded-xl border border-white/5 bg-surface-container-high/20">
-          <span className="material-symbols-outlined text-3xl text-tertiary/40 mb-1">
+          <span aria-hidden="true" className="material-symbols-outlined text-3xl text-tertiary/40 mb-1">
             inventory_2
           </span>
           <p className="font-label text-xs text-tertiary/70">
@@ -248,7 +248,7 @@ export function SheetQueueList() {
               {/* File details & Actions */}
               <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/5">
                 <div className="flex items-center gap-1.5 min-w-0 font-label text-[10px] text-tertiary/70">
-                  <span className="material-symbols-outlined text-xs text-primary flex-shrink-0">
+                  <span aria-hidden="true" className="material-symbols-outlined text-xs text-primary flex-shrink-0">
                     description
                   </span>
                   <span className="truncate max-w-[140px]" title={sheet.fileName}>
@@ -264,7 +264,7 @@ export function SheetQueueList() {
                     className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/30 text-primary hover:bg-primary/20 font-label text-[10px] uppercase tracking-wider font-bold transition-all cursor-pointer"
                     title={t('sheets.downloadPdf')}
                   >
-                    <span className="material-symbols-outlined text-xs">download</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-xs">download</span>
                     <span>PDF</span>
                   </button>
 
@@ -276,7 +276,7 @@ export function SheetQueueList() {
                     title={t('sheets.deleteSheetTitle')}
                     aria-label={t('sheets.deleteSheetAria', { name: sheet.characterName })}
                   >
-                    <span className="material-symbols-outlined text-sm">
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm">
                       {deletingId === sheet.id ? 'sync' : 'delete'}
                     </span>
                   </button>

@@ -62,7 +62,7 @@ export function CombatManeuversPanel({ maneuversCalc, openRoll }: CombatManeuver
       >
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-secondary/15 border border-secondary/30 flex items-center justify-center text-secondary shadow-[0_0_12px_rgba(217,70,239,0.2)] group-hover:border-secondary/50 group-hover:shadow-[0_0_16px_rgba(217,70,239,0.35)] transition-all">
-            <span className="material-symbols-outlined text-lg">sports_kabaddi</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-lg">sports_kabaddi</span>
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -92,7 +92,7 @@ export function CombatManeuversPanel({ maneuversCalc, openRoll }: CombatManeuver
           <span className="font-label text-xs text-tertiary uppercase tracking-wider hidden sm:inline group-hover:text-white transition-colors">
             {isExpanded ? t('combat.hide') : t('combat.expand')}
           </span>
-          <span
+          <span aria-hidden="true"
             className={`material-symbols-outlined text-tertiary transition-transform duration-200 ${
               isExpanded ? 'rotate-180 text-secondary' : ''
             }`}
@@ -148,7 +148,7 @@ export function CombatManeuversPanel({ maneuversCalc, openRoll }: CombatManeuver
             >
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-secondary text-sm">shield</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-secondary text-sm">shield</span>
                   <span className="text-secondary font-headline font-bold text-xs uppercase tracking-wider">
                     {isIt ? 'Bonus Manovra in Combattimento Base (BMC)' : 'Base Combat Maneuver Bonus (CMB)'}
                   </span>
@@ -187,7 +187,7 @@ export function CombatManeuversPanel({ maneuversCalc, openRoll }: CombatManeuver
             >
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-primary text-sm">security</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-primary text-sm">security</span>
                   <span className="text-primary font-headline font-bold text-xs uppercase tracking-wider">
                     {isIt ? 'Difesa Manovre in Combattimento (DMC)' : 'Combat Maneuver Defense (CMD)'}
                   </span>
@@ -222,7 +222,7 @@ export function CombatManeuversPanel({ maneuversCalc, openRoll }: CombatManeuver
           {/* Search & Filter Bar */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
             <div className="relative flex-1">
-              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-tertiary text-sm select-none pointer-events-none">
+              <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-tertiary text-sm select-none pointer-events-none">
                 search
               </span>
               <input
@@ -240,7 +240,7 @@ export function CombatManeuversPanel({ maneuversCalc, openRoll }: CombatManeuver
                   aria-label={t('combat.clearSearch')}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-tertiary hover:text-white p-0.5 rounded transition-colors cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-sm leading-none">close</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm leading-none">close</span>
                 </button>
               )}
             </div>
@@ -287,7 +287,7 @@ export function CombatManeuversPanel({ maneuversCalc, openRoll }: CombatManeuver
           {/* Empty Search Results */}
           {filteredManeuvers.length === 0 && (
             <div className="py-8 px-4 text-center rounded-xl bg-surface-container-lowest/60 border border-white/5 space-y-2">
-              <span className="material-symbols-outlined text-tertiary text-2xl">filter_list_off</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-tertiary text-2xl">filter_list_off</span>
               <p className="text-xs font-label text-tertiary">
                 {t('combat.noManeuversFound')}
               </p>
@@ -343,7 +343,7 @@ export function CombatManeuversPanel({ maneuversCalc, openRoll }: CombatManeuver
 
                     {m.featApplied && (
                       <div className="flex items-center gap-1.5 text-secondary text-[11px] font-medium">
-                        <span className="material-symbols-outlined text-[12px] leading-none">star</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-[12px] leading-none">star</span>
                         <span>{m.featApplied}</span>
                         <span className="font-mono text-[10px] px-1 py-0.2 rounded bg-secondary/20 border border-secondary/30">
                           {bonusDiff >= 0 ? `+${bonusDiff}` : bonusDiff}
@@ -375,7 +375,7 @@ export function CombatManeuversPanel({ maneuversCalc, openRoll }: CombatManeuver
                         className="text-[10px] font-label text-tertiary hover:text-white flex items-center gap-0.5 transition-colors cursor-pointer"
                         aria-expanded={isCardBreakdownOpen}
                       >
-                        <span className="material-symbols-outlined text-[12px]">
+                        <span aria-hidden="true" className="material-symbols-outlined text-[12px]">
                           {isCardBreakdownOpen ? 'expand_less' : 'expand_more'}
                         </span>
                         <span>{isCardBreakdownOpen ? t('combat.hideBreakdown') : t('combat.viewBreakdown')}</span>
@@ -421,7 +421,7 @@ export function CombatManeuversPanel({ maneuversCalc, openRoll }: CombatManeuver
                     aria-label={`${isIt ? 'Tira Prova di ' + displayName : 'Roll ' + m.name + ' Check'} (${m.bonus >= 0 ? `+${m.bonus}` : m.bonus})`}
                   >
                     <span className="text-secondary flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-sm">casino</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-sm">casino</span>
                       {t('combat.maneuverCheck')}
                     </span>
                     <span className="font-mono text-base font-black text-white">

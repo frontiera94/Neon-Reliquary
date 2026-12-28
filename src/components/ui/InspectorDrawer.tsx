@@ -94,9 +94,9 @@ export function InspectorDrawer() {
             animate={isDesktop ? { x: 0 } : { y: 0 }}
             exit={isDesktop ? { x: '100%' } : { y: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 280 }}
-            className="absolute right-0 bottom-0 left-0 lg:top-0 lg:left-auto lg:bottom-0 lg:w-[460px] max-h-[82vh] lg:max-h-none bg-[#11131c] border border-white/10 lg:border-y-0 lg:border-r-0 rounded-t-2xl lg:rounded-none shadow-[0_0_50px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden"
+            className="absolute right-0 bottom-0 left-0 lg:top-0 lg:left-auto lg:bottom-0 lg:w-[460px] max-h-[82vh] lg:max-h-none bg-surface-group border border-white/10 lg:border-y-0 lg:border-r-0 rounded-t-2xl lg:rounded-none shadow-[0_0_50px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden"
           >
-            <div className="flex items-start justify-between gap-4 p-5 border-b border-white/10 bg-[#181b26]">
+            <div className="flex items-start justify-between gap-4 p-5 border-b border-white/10 bg-surface-card">
               <div className="min-w-0">
                 <span className="font-label text-[10px] uppercase tracking-[0.2em] text-secondary font-bold">
                   {typeLabels[item.type] ?? (locale === 'it' ? 'Ispettore' : 'Inspector')}
@@ -115,7 +115,7 @@ export function InspectorDrawer() {
                 aria-label={t('inspector.close')}
                 className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-white/10 text-tertiary hover:text-primary hover:border-primary/40 transition-colors cursor-pointer"
               >
-                <span className="material-symbols-outlined">close</span>
+                <span aria-hidden="true" className="material-symbols-outlined">close</span>
               </button>
             </div>
 
@@ -140,7 +140,7 @@ export function InspectorDrawer() {
               {item.meta && item.meta.length > 0 && (
                 <div className="grid grid-cols-2 gap-2">
                   {item.meta.map((entry) => (
-                    <div key={entry.label} className="bg-[#181b26] border border-white/10 rounded-xl p-3">
+                    <div key={entry.label} className="bg-surface-card border border-white/10 rounded-xl p-3">
                       <p className="font-label text-[10px] uppercase tracking-wider text-tertiary">{entry.label}</p>
                       <p className="font-label text-sm font-bold text-white tabular-nums mt-0.5">{entry.value}</p>
                     </div>
@@ -157,15 +157,15 @@ export function InspectorDrawer() {
                     {item.breakdown.map((row, index) => (
                       <li
                         key={`${row.label}-${index}`}
-                        className="flex items-center justify-between px-3 py-2 bg-[#181b26]"
+                        className="flex items-center justify-between px-3 py-2 bg-surface-card"
                       >
                         <span className="font-label text-[11px] text-on-surface-variant">{row.label}</span>
                         <span
                           className={`font-label text-[11px] font-bold tabular-nums ${
                             row.value > 0
-                              ? 'text-[#00daf3]'
+                              ? 'text-primary'
                               : row.value < 0
-                              ? 'text-[#ffb4ab]'
+                              ? 'text-warning-soft'
                               : 'text-tertiary'
                           }`}
                         >
@@ -195,7 +195,7 @@ export function InspectorDrawer() {
             </div>
 
             {item.actions && item.actions.length > 0 && (
-              <div className="p-4 border-t border-white/10 bg-[#181b26] flex flex-wrap gap-2">
+              <div className="p-4 border-t border-white/10 bg-surface-card flex flex-wrap gap-2">
                 {item.actions.map((action) => (
                   <button
                     key={action.label}

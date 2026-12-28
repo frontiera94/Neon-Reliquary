@@ -275,6 +275,15 @@ setResults(
     }
   }, [])
 
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onClose])
+
 function handleConfirmCrit(index: number) {
     const atk = results[index]
     if (!atk) return
@@ -355,13 +364,13 @@ function handleConfirmCrit(index: number) {
                   </span>
                   {isHaste && (
                     <span className="px-2.5 py-0.5 rounded-full bg-primary/20 text-primary border border-primary/40 text-[10px] font-label font-bold uppercase tracking-wider shadow-[0_0_8px_rgba(0,240,255,0.25)] flex items-center gap-1">
-                      <span className="material-symbols-outlined text-[12px]">bolt</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-[12px]">bolt</span>
                       {isIt ? 'Velocità Attiva' : 'Haste Active'}
                     </span>
                   )}
                   {kiExtraAttackActive && (
                     <span className="px-2.5 py-0.5 rounded-full bg-secondary/20 text-secondary border border-secondary/40 text-[10px] font-label font-bold uppercase tracking-wider shadow-[0_0_8px_rgba(217,70,239,0.25)] flex items-center gap-1">
-                      <span className="material-symbols-outlined text-[12px]">sports_martial_arts</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-[12px]">sports_martial_arts</span>
                       Ki Flurry Active
                     </span>
                   )}
@@ -383,7 +392,7 @@ function handleConfirmCrit(index: number) {
                           : 'bg-secondary/15 text-secondary border border-secondary/30 hover:bg-secondary/25 disabled:opacity-40 disabled:cursor-not-allowed'
                       }`}
                     >
-                      <span className="material-symbols-outlined text-[12px]">sports_martial_arts</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-[12px]">sports_martial_arts</span>
                       <span>
                         {kiExtraAttackActive
                           ? 'Ki Flurry (ON)'
@@ -407,7 +416,7 @@ function handleConfirmCrit(index: number) {
                     className="px-3 py-1.5 rounded-xl bg-surface-container-high hover:bg-white/10 border border-white/20 text-white font-label text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
                     aria-label={isIt ? 'Salta animazione dadi' : 'Skip dice animation'}
                   >
-                    <span className="material-symbols-outlined text-sm">fast_forward</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm">fast_forward</span>
                     <span className="hidden xs:inline">{isIt ? 'Salta' : 'Skip'}</span>
                   </button>
                 )}
@@ -416,7 +425,7 @@ function handleConfirmCrit(index: number) {
                   className="px-3 py-1.5 rounded-xl bg-surface-container-high hover:bg-primary/20 border border-primary/40 text-primary font-label text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-[0_0_12px_rgba(0,240,255,0.15)]"
                   aria-label={isIt ? 'Ritira sequenza di attacco' : 'Re-roll attack sequence'}
                 >
-                  <span className="material-symbols-outlined text-sm">casino</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">casino</span>
                   <span className="hidden xs:inline">{isIt ? 'Ritira' : 'Re-roll'}</span>
                 </button>
                 <button
@@ -424,7 +433,7 @@ function handleConfirmCrit(index: number) {
                   className="p-1.5 text-tertiary hover:text-white hover:bg-white/5 rounded-xl transition-colors cursor-pointer"
                   aria-label={isIt ? 'Chiudi modale' : 'Close modal'}
                 >
-                  <span className="material-symbols-outlined text-2xl">close</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-2xl">close</span>
                 </button>
               </div>
             </div>
@@ -445,7 +454,7 @@ function handleConfirmCrit(index: number) {
                           }}
                           className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-primary/20 border border-primary/50 flex items-center justify-center shadow-[0_0_20px_rgba(0,240,255,0.4)] flex-shrink-0"
                         >
-                          <span className="material-symbols-outlined text-3xl sm:text-4xl text-primary drop-shadow-[0_0_10px_rgba(0,240,255,0.8)]">
+                          <span aria-hidden="true" className="material-symbols-outlined text-3xl sm:text-4xl text-primary drop-shadow-[0_0_10px_rgba(0,240,255,0.8)]">
                             casino
                           </span>
                         </motion.div>
@@ -484,7 +493,7 @@ function handleConfirmCrit(index: number) {
                           className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-surface-container hover:bg-white/10 border border-white/10 text-white font-label text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
                           title={isPaused ? (isIt ? 'Riprendi tiro automatico' : 'Resume auto-roll') : (isIt ? 'Pausa sequenza' : 'Pause sequence')}
                         >
-                          <span className="material-symbols-outlined text-sm">
+                          <span aria-hidden="true" className="material-symbols-outlined text-sm">
                             {isPaused ? 'play_arrow' : 'pause'}
                           </span>
                           <span className="hidden sm:inline">
@@ -497,7 +506,7 @@ function handleConfirmCrit(index: number) {
                             onClick={handleStepNext}
                             className="px-3 py-1.5 rounded-xl bg-primary/20 hover:bg-primary/30 border border-primary/40 text-primary font-label text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-[0_0_10px_rgba(0,240,255,0.2)]"
                           >
-                            <span className="material-symbols-outlined text-sm">skip_next</span>
+                            <span aria-hidden="true" className="material-symbols-outlined text-sm">skip_next</span>
                             <span className="hidden sm:inline">{isIt ? 'Avanti' : 'Next'}</span>
                           </button>
                         )}
@@ -506,7 +515,7 @@ function handleConfirmCrit(index: number) {
                   ) : (
                     <div className="flex items-center justify-between gap-3 text-xs font-label">
                       <div className="flex items-center gap-2 text-primary">
-                        <span className="material-symbols-outlined text-sm text-primary">check_circle</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-sm text-primary">check_circle</span>
                         <span className="font-bold">
                           {isIt
                             ? `Routine completata: ${results.length} attacchi eseguiti`
@@ -556,7 +565,7 @@ function handleConfirmCrit(index: number) {
                             </h4>
                             {r.label === 'Ki Flurry Attack' && (
                               <span className="px-2 py-0.5 rounded-full bg-secondary/20 text-secondary border border-secondary/40 text-[10px] font-label font-bold uppercase tracking-wider flex items-center gap-1">
-                                <span className="material-symbols-outlined text-[11px]">sports_martial_arts</span>
+                                <span aria-hidden="true" className="material-symbols-outlined text-[11px]">sports_martial_arts</span>
                                 Ki Flurry
                               </span>
                             )}
@@ -592,7 +601,7 @@ function handleConfirmCrit(index: number) {
                     >
                       <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                         <div className="w-12 h-12 rounded-xl flex items-center justify-center border border-white/5 bg-surface-container-lowest text-tertiary flex-shrink-0">
-                          <span className="material-symbols-outlined text-xl opacity-40">casino</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-xl opacity-40">casino</span>
                         </div>
                         <div className="min-w-0 flex-1">
                           <h4 className="font-headline text-base font-bold text-white/70 truncate">
@@ -663,7 +672,7 @@ function handleConfirmCrit(index: number) {
                           </h4>
                           {r.label === 'Ki Flurry Attack' && (
                             <span className="px-2 py-0.5 rounded-full bg-secondary/20 text-secondary border border-secondary/40 text-[10px] font-label font-bold uppercase tracking-wider flex items-center gap-1">
-                              <span className="material-symbols-outlined text-[11px]">sports_martial_arts</span>
+                              <span aria-hidden="true" className="material-symbols-outlined text-[11px]">sports_martial_arts</span>
                               Ki Flurry
                             </span>
                           )}
@@ -701,7 +710,7 @@ function handleConfirmCrit(index: number) {
                         {isConfirming && (
                           <div className="mt-2 flex items-center gap-2">
                             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-secondary/20 border border-secondary/40 text-secondary font-label text-xs font-bold animate-pulse">
-                              <span className="material-symbols-outlined text-sm animate-spin">
+                              <span aria-hidden="true" className="material-symbols-outlined text-sm animate-spin">
                                 progress_activity
                               </span>
                               <span>{isIt ? 'Tiro dado di conferma...' : 'Rolling confirmation dice...'}</span>
@@ -712,12 +721,12 @@ function handleConfirmCrit(index: number) {
                           <div className="mt-2 flex items-center gap-2 flex-wrap">
                             {r.critConfirmation.naturalRoll === 1 ? (
                               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-error/20 border border-error/50 text-error font-label text-xs font-bold shadow-[0_0_12px_rgba(255,75,96,0.3)]">
-                                <span className="material-symbols-outlined text-sm">cancel</span>
+                                <span aria-hidden="true" className="material-symbols-outlined text-sm">cancel</span>
                                 <span>{isIt ? 'Nat 1 — Non Confermato' : 'Nat 1 — Not Confirmed'}</span>
                               </span>
                             ) : (
                               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-secondary/20 border border-secondary/50 text-secondary font-label text-xs font-bold shadow-[0_0_12px_rgba(217,70,239,0.3)]">
-                                <span className="material-symbols-outlined text-sm">verified</span>
+                                <span aria-hidden="true" className="material-symbols-outlined text-sm">verified</span>
                                 <span>{isIt ? 'Tiro di Conferma:' : 'Confirm Roll:'} {r.critConfirmation.total}</span>
                               </span>
                             )}
@@ -753,7 +762,7 @@ function handleConfirmCrit(index: number) {
                             onClick={() => handleConfirmCrit(r.index)}
                             className="w-full sm:w-auto px-3.5 py-1.5 bg-gradient-to-r from-secondary to-fuchsia-600 hover:from-secondary hover:to-pink-500 text-black font-label text-[11px] font-black uppercase tracking-wider rounded-lg shadow-[0_0_14px_rgba(217,70,239,0.5)] hover:shadow-[0_0_20px_rgba(217,70,239,0.8)] transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5"
                           >
-                            <span className="material-symbols-outlined text-xs font-bold">verified</span>
+                            <span aria-hidden="true" className="material-symbols-outlined text-xs font-bold">verified</span>
                             <span>{isIt ? 'Conferma Critico' : 'Confirm Crit'}</span>
                           </button>
                         )}
@@ -772,7 +781,7 @@ onClick={() => {
                               }}
                               className="w-full sm:w-auto px-3 py-1.5 font-label text-[11px] font-bold uppercase tracking-wider rounded-lg transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5 bg-secondary/25 hover:bg-secondary/35 border border-secondary text-secondary shadow-[0_0_12px_rgba(217,70,239,0.3)] hover:shadow-[0_0_18px_rgba(217,70,239,0.5)]"
                             >
-                              <span className="material-symbols-outlined text-xs">swords</span>
+                              <span aria-hidden="true" className="material-symbols-outlined text-xs">swords</span>
                               <span>{isIt ? `Tira Danno Critico (x${weapon.critMultiplier})` : `Roll Crit Dmg (x${weapon.critMultiplier})`}</span>
                             </button>
                             <button
@@ -788,7 +797,7 @@ onClick={() => {
                               }}
                               className="w-full sm:w-auto px-3 py-1.5 font-label text-[11px] font-bold uppercase tracking-wider rounded-lg transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5 bg-surface-container-high hover:bg-surface-container-highest border border-white/10 hover:border-primary/40 text-primary"
                             >
-                              <span className="material-symbols-outlined text-xs">swords</span>
+                              <span aria-hidden="true" className="material-symbols-outlined text-xs">swords</span>
                               <span>{isIt ? 'Tira Danno Normale' : 'Roll Normal Dmg'}</span>
                             </button>
                           </div>
@@ -806,7 +815,7 @@ onClick={() => {
                             }}
                             className="w-full sm:w-auto px-3.5 py-1.5 font-label text-[11px] font-bold uppercase tracking-wider rounded-lg transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5 bg-primary/20 hover:bg-primary/30 border border-primary/40 text-primary hover:shadow-[0_0_12px_rgba(0,240,255,0.25)]"
                           >
-                            <span className="material-symbols-outlined text-xs">swords</span>
+                            <span aria-hidden="true" className="material-symbols-outlined text-xs">swords</span>
                             <span>{isIt ? 'Tira Danno' : 'Roll Dmg'} ({r.damageOverride ? r.damageOverride.dice : weapon.damageDice}{(r.damageOverride ? r.damageOverride.bonus : totalDmgMod) >= 0 ? `+${r.damageOverride ? r.damageOverride.bonus : totalDmgMod}` : (r.damageOverride ? r.damageOverride.bonus : totalDmgMod)})</span>
                           </button>
                         )}
@@ -825,7 +834,7 @@ onClick={() => {
                     onClick={onRollExtraDice}
                     className="px-3.5 py-1.5 rounded-xl bg-surface-container-high border border-secondary/40 text-secondary hover:bg-secondary/20 font-label text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
                   >
-                    <span className="material-symbols-outlined text-sm">casino</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm">casino</span>
                     <span>{isIt ? `Tira ${extraDiceLabel ?? 'Extra'} (${sneakAttackDice})` : `Roll ${extraDiceLabel ?? 'Extra'} (${sneakAttackDice})`}</span>
                   </button>
                 )}

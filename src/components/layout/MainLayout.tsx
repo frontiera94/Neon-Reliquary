@@ -27,10 +27,16 @@ export function MainLayout() {
         />
       </div>
       <div className="relative z-10 min-h-screen flex flex-col">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-primary focus:text-black focus:font-label focus:text-xs focus:font-bold focus:uppercase focus:tracking-wider"
+        >
+          Skip to main content
+        </a>
         <TopBar />
         <div className="flex flex-1">
           <Sidebar />
-          <main className="flex-1 min-w-0 pb-36 md:pb-8">
+          <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 pb-36 md:pb-8 focus:outline-none">
             <motion.div
               key={location.pathname}
               variants={PAGE_VARIANTS}

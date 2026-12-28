@@ -31,7 +31,7 @@ export function ActionAlertBanner({ restrictions }: ActionAlertBannerProps) {
             key={r.condition}
             className={`p-3.5 flex items-start gap-3 bg-surface-container border border-outline-variant/20 shadow-[0_2px_12px_rgba(0,0,0,0.3)] ${borderStyle}`}
           >
-            <span className="material-symbols-outlined text-xl flex-shrink-0 mt-0.5">
+            <span aria-hidden="true" className="material-symbols-outlined text-xl flex-shrink-0 mt-0.5">
               {iconName}
             </span>
             <div className="flex-1 min-w-0">
@@ -39,7 +39,7 @@ export function ActionAlertBanner({ restrictions }: ActionAlertBannerProps) {
                 <h4 className="font-headline text-xs uppercase tracking-widest font-bold">
                   {locale === 'it' ? 'Restrizione Tattica:' : 'Tactical Restriction:'} {r.title}
                 </h4>
-                <span className="font-label text-[9px] uppercase px-1.5 py-0.5 border border-current opacity-80">
+                <span className="font-label text-[10px] uppercase px-1.5 py-0.5 border border-current opacity-80">
                   {r.severity}
                 </span>
               </div>

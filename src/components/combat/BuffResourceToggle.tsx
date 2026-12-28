@@ -195,7 +195,7 @@ export function BuffResourceToggle({
               )}
             </div>
             {!isActive && summary && (
-              <p className="font-label text-[9px] text-tertiary mt-1 truncate">{buff.duration ?? t('buffToggle.readyToToggle')}</p>
+              <p className="font-label text-[10px] text-tertiary mt-1 truncate">{buff.duration ?? t('buffToggle.readyToToggle')}</p>
             )}
           </div>
         </div>
@@ -231,7 +231,7 @@ export function BuffResourceToggle({
               aria-label={t('buffToggle.inspectBuffAria', { name: displayBuffName })}
               className="min-h-[44px] min-w-[44px] px-2 flex items-center justify-center gap-1 font-label text-[10px] uppercase tracking-wider text-tertiary hover:text-primary border border-white/10 rounded-xl cursor-pointer transition-colors"
             >
-              <span className="material-symbols-outlined text-sm">open_in_new</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm">open_in_new</span>
               <span className="hidden xl:inline">{t('buffToggle.details')}</span>
             </button>
           )}

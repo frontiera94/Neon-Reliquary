@@ -160,7 +160,7 @@ function NotesWorkspace({ charId }: { charId: string }) {
           onClick={handleCreateNote}
           className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary/15 hover:bg-primary/25 border border-primary/40 text-primary font-label text-xs uppercase tracking-wider font-bold transition-all shadow-[0_0_15px_rgba(0,240,255,0.15)] cursor-pointer"
         >
-          <span className="material-symbols-outlined text-base">add</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-base">add</span>
           <span>{t('notes.newNote')}</span>
         </button>
       </div>
@@ -177,7 +177,7 @@ function NotesWorkspace({ charId }: { charId: string }) {
           {/* Search Bar */}
           <div className="p-3 border-b border-white/10">
             <div className="relative">
-              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-tertiary text-base select-none">
+              <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-tertiary text-base select-none">
                 search
               </span>
               <input
@@ -195,7 +195,7 @@ function NotesWorkspace({ charId }: { charId: string }) {
                   aria-label={t('common.clear')}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-tertiary hover:text-white cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-sm">close</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">close</span>
                 </button>
               )}
             </div>
@@ -205,7 +205,7 @@ function NotesWorkspace({ charId }: { charId: string }) {
           <div className="flex-1 overflow-y-auto p-2 space-y-1.5 max-h-[65vh] md:max-h-[520px]">
             {rawNotes.length === 0 ? (
               <div className="flex flex-col items-center justify-center text-center px-4 py-12 space-y-3">
-                <span className="material-symbols-outlined text-4xl text-tertiary/50">edit_note</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-4xl text-tertiary/50">edit_note</span>
                 <div className="space-y-1">
                   <p className="font-headline text-sm font-bold text-white/80">
                     {t('notes.emptyListTitle')}
@@ -217,7 +217,7 @@ function NotesWorkspace({ charId }: { charId: string }) {
                   onClick={handleCreateNote}
                   className="mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/15 hover:bg-primary/25 border border-primary/30 text-primary font-label text-[11px] uppercase tracking-wider font-bold transition-colors cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-sm">add</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">add</span>
                   <span>{t('notes.createFirst')}</span>
                 </button>
               </div>
@@ -250,7 +250,7 @@ function NotesWorkspace({ charId }: { charId: string }) {
                         {displayTitle}
                       </span>
                       {note.pinned && (
-                        <span
+                        <span aria-hidden="true"
                           className="material-symbols-outlined text-sm text-secondary flex-shrink-0"
                           title={t('notes.pinned')}
                         >
@@ -288,12 +288,12 @@ function NotesWorkspace({ charId }: { charId: string }) {
                     onClick={() => setMobileEditorOpen(false)}
                     className="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-label uppercase tracking-wider text-white cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-base">arrow_back</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-base">arrow_back</span>
                     <span>{t('common.back')}</span>
                   </button>
 
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-label uppercase tracking-wider text-tertiary truncate">
-                    <span className="material-symbols-outlined text-sm text-primary/80">
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm text-primary/80">
                       cloud_done
                     </span>
                     <span className="hidden sm:inline">{t('notes.autoSaved')} ·</span>
@@ -314,7 +314,7 @@ function NotesWorkspace({ charId }: { charId: string }) {
                         : 'bg-white/5 border-white/10 text-tertiary hover:text-white hover:bg-white/10'
                     }`}
                   >
-                    <span className="material-symbols-outlined text-base">push_pin</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-base">push_pin</span>
                     <span className="hidden sm:inline">
                       {activeNote.pinned ? t('notes.pinned') : t('notes.pin')}
                     </span>
@@ -327,7 +327,7 @@ function NotesWorkspace({ charId }: { charId: string }) {
                     title={t('notes.deleteNote')}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 text-xs font-label uppercase tracking-wider transition-colors cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-base">delete</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-base">delete</span>
                     <span className="hidden sm:inline">{t('common.delete')}</span>
                   </button>
                 </div>
@@ -362,14 +362,14 @@ function NotesWorkspace({ charId }: { charId: string }) {
             </>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-3">
-              <span className="material-symbols-outlined text-5xl text-tertiary/40">edit_note</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-5xl text-tertiary/40">edit_note</span>
               <p className="text-sm text-tertiary">{t('notes.selectPrompt')}</p>
               <button
                 type="button"
                 onClick={handleCreateNote}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary/15 hover:bg-primary/25 border border-primary/40 text-primary font-label text-xs uppercase tracking-wider font-bold transition-colors cursor-pointer"
               >
-                <span className="material-symbols-outlined text-base">add</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">add</span>
                 <span>{t('notes.newNote')}</span>
               </button>
             </div>
@@ -392,7 +392,7 @@ function NotesWorkspace({ charId }: { charId: string }) {
           >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center text-red-400">
-                <span className="material-symbols-outlined text-xl">delete_forever</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-xl">delete_forever</span>
               </div>
               <h2
                 id="delete-note-dialog-title"

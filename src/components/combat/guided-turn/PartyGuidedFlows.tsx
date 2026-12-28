@@ -320,7 +320,7 @@ export function MonkGuidedFlow({
               }}
               className="flex items-center gap-1.5 rounded-xl border border-primary/45 bg-primary/15 px-3 py-2 font-label text-xs font-black text-primary hover:bg-primary/25 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-sm">sports_martial_arts</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm">sports_martial_arts</span>
               {idx + 1}° ({formatSigned(bonus)})
             </button>
           ))}
@@ -659,7 +659,7 @@ export function BloodragerGuidedFlow({
                 }}
                 className="flex items-center gap-1.5 rounded-xl border border-primary/50 bg-primary/15 px-3 py-2 font-label text-xs font-black text-primary hover:bg-primary/25 cursor-pointer"
               >
-                <span className="material-symbols-outlined text-sm">swords</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">swords</span>
                 TxC ({formatSigned(effectiveMain.attackBonus[0] ?? 0)})
               </button>
 
@@ -1009,7 +1009,7 @@ export function RogueGuidedFlow({
                 }}
                 className="flex items-center gap-1.5 rounded-xl border border-primary/50 bg-primary/15 px-3 py-2 font-label text-xs font-black text-primary hover:bg-primary/25 cursor-pointer"
               >
-                <span className="material-symbols-outlined text-sm">swords</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">swords</span>
                 {isIt ? 'Primario' : 'Primary'} ({formatSigned(effectiveDagger.attackBonus[0] ?? 0)})
               </button>
 
@@ -1394,7 +1394,7 @@ export function WitchGuidedFlow({
                   className="text-tertiary hover:text-error cursor-pointer"
                   title={isIt ? 'Rimuovi fattura' : 'Remove hex'}
                 >
-                  <span className="material-symbols-outlined text-sm">close</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">close</span>
                 </button>
               </div>
             ))}
