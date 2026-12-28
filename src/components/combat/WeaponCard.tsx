@@ -320,7 +320,7 @@ const { locale, t } = useTranslation()
                   <span className="font-headline text-xs font-bold text-white">
                     Spellstrike: {spellstrikeRider.spellName}
                   </span>
-                  <span className="rounded-full border border-secondary/40 bg-secondary/20 px-1.5 py-0.2 font-label text-[10px] font-bold text-secondary">
+                  <span className="rounded-full border border-secondary/40 bg-secondary/20 px-1.5 py-0.5 font-label text-[10px] font-bold text-secondary">
                     {spellstrikeRider.chargesRemaining}/{spellstrikeRider.chargesMax} cariche
                   </span>
                 </div>
@@ -357,6 +357,7 @@ const { locale, t } = useTranslation()
                   type="button"
                   onClick={spellstrikeRider.onClear}
                   className="text-tertiary hover:text-white p-1 cursor-pointer"
+                  aria-label={t('combat.cancelSpellstrike')}
                   title={t('combat.cancelSpellstrike')}
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-sm">close</span>

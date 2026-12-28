@@ -96,14 +96,14 @@ export function CompanionPage() {
 
   if (companions.length === 0) {
     return (
-      <div className="p-6 md:p-12 max-w-5xl mx-auto space-y-8">
+      <div className="p-4 md:p-8 max-w-6xl mx-auto space-y-6">
         <div className="text-center space-y-3">
           <div className="w-16 h-16 mx-auto bg-surface-container-high rounded-2xl border border-primary/30 flex items-center justify-center text-primary shadow-[0_0_20px_rgba(0,240,255,0.15)]">
             <span aria-hidden="true" className="material-symbols-outlined text-3xl">pets</span>
           </div>
-          <h2 className="font-headline text-2xl sm:text-3xl font-black text-white tracking-tight uppercase">
+          <h1 className="font-headline text-2xl sm:text-3xl font-black text-white tracking-tight uppercase">
             {t('companion.manifestTitle')}
-          </h2>
+          </h1>
           <p className="font-body text-xs sm:text-sm text-tertiary max-w-lg mx-auto leading-relaxed">
             {t('companion.manifestDesc', { name: char.name })}
           </p>
@@ -150,11 +150,12 @@ export function CompanionPage() {
                   {t('companion.attacks')}: {preset.attacks.map((a) => translateNaturalAttack(a.name, locale)).join(', ')}
                 </span>
                 <button
+                  type="button"
                   onClick={() => {
                     setCompanion(char.id, preset)
                     setActiveCompanion(char.id, preset.id)
                   }}
-                  className="px-4 py-2 bg-gradient-to-r from-primary to-cyan-400 text-surface-lowest font-label text-xs uppercase tracking-wider font-bold rounded-xl hover:shadow-[0_0_15px_rgba(0,240,255,0.3)] transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+                  className="px-4 py-2 bg-gradient-to-r from-primary to-cyan-400 text-on-primary font-label text-xs uppercase tracking-wider font-bold rounded-xl hover:shadow-[0_0_15px_rgba(0,240,255,0.3)] transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-sm">add</span>
                   {t('companion.manifest')}
@@ -631,7 +632,7 @@ export function CompanionPage() {
                         ],
                       })
                     }
-                    className="flex-1 py-3 bg-gradient-to-r from-primary to-cyan-400 text-surface-lowest font-label text-xs uppercase tracking-widest hover:shadow-[0_0_20px_rgba(0,240,255,0.3)] rounded-xl transition-all font-bold cursor-pointer active:scale-95"
+                    className="flex-1 py-3 bg-gradient-to-r from-primary to-cyan-400 text-on-primary font-label text-xs uppercase tracking-widest hover:shadow-[0_0_20px_rgba(0,240,255,0.3)] rounded-xl transition-all font-bold cursor-pointer active:scale-95"
                   >
                     {t('companion.strike')} (+{totalAttack})
                   </button>
@@ -813,12 +814,18 @@ export function CompanionPage() {
               }}
             >
               <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="companion-manifest-modal-title"
                 className="bg-surface-container border border-white/10 rounded-2xl p-6 max-w-2xl w-full max-h-[85vh] overflow-y-auto space-y-4 shadow-[0_0_50px_rgba(0,240,255,0.2)]"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                <div className="flex items-center justify-between border-b border-white/10 pb-3 gap-3">
                   <div>
-                    <h3 className="font-headline text-xl font-bold text-white uppercase tracking-tight flex items-center gap-2">
+                    <h3
+                      id="companion-manifest-modal-title"
+                      className="font-headline text-xl font-bold text-white uppercase tracking-tight flex items-center gap-2"
+                    >
                       <span aria-hidden="true" className="material-symbols-outlined text-primary">pets</span>
                       {companions.length > 0 ? t('companion.replaceModalTitle') : t('companion.manifestTitle')}
                     </h3>
@@ -831,8 +838,8 @@ export function CompanionPage() {
                   <button
                     type="button"
                     onClick={() => setShowManifestModal(false)}
-                    className="text-tertiary hover:text-white p-1 rounded-lg transition-colors cursor-pointer"
-                    aria-label="Close modal"
+                    className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border border-white/10 text-tertiary hover:text-white hover:bg-white/10 hover:border-white/20 transition-colors cursor-pointer"
+                    aria-label={t('common.close')}
                   >
                     <span aria-hidden="true" className="material-symbols-outlined text-xl">close</span>
                   </button>
@@ -873,13 +880,13 @@ export function CompanionPage() {
                               </span>
                               {isCurrent && (
                                 <span className="font-label text-[10px] uppercase px-1.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/40 font-bold">
-                                  Current
+                                  {isIt ? 'Attuale' : 'Current'}
                                 </span>
                               )}
                             </div>
                             <h4 className="font-headline text-base font-bold text-white mt-0.5 truncate">{preset.name}</h4>
                             <p className="font-body text-xs text-tertiary mt-1">
-                              HP: {preset.maxHp} • AC: {preset.armorClass.total} • Speed: {preset.speed}
+                              {t('hud.hp')}: {preset.maxHp} • {t('hud.ac')}: {preset.armorClass.total} • {t('hud.speed')}: {preset.speed}
                             </p>
                           </div>
                         </div>
@@ -892,10 +899,10 @@ export function CompanionPage() {
                             setSelectedCompanionId(preset.id)
                             setShowManifestModal(false)
                           }}
-                          className={`w-full py-2 font-label text-xs uppercase tracking-wider font-bold rounded-lg border transition-all flex items-center justify-center gap-1.5 ${
+                          className={`w-full py-2 font-label text-xs uppercase tracking-wider font-bold rounded-lg border transition-colors flex items-center justify-center gap-1.5 ${
                             isCurrent
                               ? 'border-white/10 text-tertiary bg-white/5 cursor-default'
-                              : 'border-primary/40 bg-primary/20 hover:bg-primary text-primary hover:text-surface-lowest cursor-pointer shadow-[0_0_15px_rgba(0,240,255,0.15)] active:scale-98'
+                              : 'border-primary/40 bg-primary/20 hover:bg-primary text-primary hover:text-on-primary cursor-pointer shadow-[0_0_15px_rgba(0,240,255,0.15)] active:scale-95'
                           }`}
                         >
                           <span aria-hidden="true" className="material-symbols-outlined text-sm">
@@ -924,12 +931,18 @@ export function CompanionPage() {
               }}
             >
               <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="companion-dismiss-modal-title"
                 className="bg-surface-container border border-error/40 rounded-2xl p-6 max-w-md w-full space-y-4 shadow-[0_0_50px_rgba(255,80,80,0.2)]"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center gap-3 text-error">
                   <span aria-hidden="true" className="material-symbols-outlined text-2xl">warning</span>
-                  <h3 className="font-headline text-lg font-bold text-white uppercase tracking-tight">
+                  <h3
+                    id="companion-dismiss-modal-title"
+                    className="font-headline text-lg font-bold text-white uppercase tracking-tight"
+                  >
                     {t('companion.dismissCompanion')}
                   </h3>
                 </div>

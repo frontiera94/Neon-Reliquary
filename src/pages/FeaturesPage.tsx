@@ -157,7 +157,7 @@ export function FeaturesPage() {
               >
                 {tab.label}
                 <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full tabular-nums font-mono ${
+                  className={`text-[10px] px-1.5 py-0.5 rounded-full tabular-nums font-mono ${
                     isActive ? 'bg-black/25 text-black font-bold' : 'bg-white/10 text-tertiary'
                   }`}
                 >
@@ -265,7 +265,7 @@ function ClassAbilityItem({
                   {ability.name}
                 </span>
                 {ability.isSignature && (
-                  <span className="font-label text-[10px] uppercase tracking-wider text-primary bg-primary/20 border border-primary/30 px-1.5 py-0.2 rounded font-bold">
+                  <span className="font-label text-[10px] uppercase tracking-wider text-primary bg-primary/20 border border-primary/30 px-1.5 py-0.5 rounded font-bold">
                     {locale === 'it' ? 'Distintiva' : 'Signature'}
                   </span>
                 )}

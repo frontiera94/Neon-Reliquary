@@ -271,7 +271,7 @@ describe('CompanionPage component', () => {
     expect(screen.getByText('Replace Companion Preset')).toBeInTheDocument()
 
     // Close via close button
-    fireEvent.click(screen.getByRole('button', { name: /close modal/i }))
+    fireEvent.click(screen.getByRole('button', { name: /close|chiudi/i }))
     expect(screen.queryByText('Replace Companion Preset')).not.toBeInTheDocument()
 
     // Reopen modal and close via Escape

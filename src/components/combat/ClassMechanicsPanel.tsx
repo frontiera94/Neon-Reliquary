@@ -705,6 +705,7 @@ export function ClassMechanicsPanel({ char, effectiveAbilities }: ClassMechanics
                         type="button"
                         onClick={() => removeHex(char.id, hex.id)}
                         className="text-tertiary hover:text-error transition-colors p-0.5 cursor-pointer"
+                        aria-label={`Rimuovi fattura ${hex.hexType} su ${hex.targetName}`}
                         title="Rimuovi fattura"
                       >
                         <span aria-hidden="true" className="material-symbols-outlined text-sm">close</span>
@@ -1110,6 +1111,7 @@ export function ClassMechanicsPanel({ char, effectiveAbilities }: ClassMechanics
                   <button
                     type="button"
                     onClick={() => applyDebilitatingInjury(char.id, null)}
+                    aria-label="Rimuovi promemoria Debilitating Injury"
                     title="Rimuovi promemoria"
                     className="text-tertiary hover:text-error transition-colors cursor-pointer"
                   >
@@ -1139,6 +1141,7 @@ export function ClassMechanicsPanel({ char, effectiveAbilities }: ClassMechanics
             <div className="flex items-center gap-2 pt-1">
               <input
                 type="text"
+                aria-label="Nome bersaglio Debilitating Injury"
                 placeholder="Nome Bersaglio"
                 value={debInjuryTarget}
                 onChange={(e) => setDebInjuryTarget(e.target.value)}
