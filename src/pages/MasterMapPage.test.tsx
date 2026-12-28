@@ -4,6 +4,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { MasterMapPage } from './MasterMapPage'
 import { useBattlemapStore } from '../store/useBattlemapStore'
+import { useCharacterStore } from '../store/useCharacterStore'
 import { useLocaleStore } from '../store/useLocaleStore'
 import { handleMapsRequest, resetMemoryMaps } from '../../api/maps'
 import type { ApiResponse } from '../../api/sessions'
@@ -382,6 +383,40 @@ describe('MasterMapPage (/master-map) — Library, Party Deploy, Enemies, Doors 
     fireEvent.click(screen.getByTestId('initiative-next-turn-btn'))
     await waitFor(() => {
       expect(useBattlemapStore.getState().masterMap?.activeTurnTokenId).toBeTruthy()
+    })
+  })
+
+  it('allows deploying and removing individual PCs without deploying the entire party', async () => {
+    render(
+      <MemoryRouter>
+        <MasterMapPage />
+      </MemoryRouter>
+    )
+
+    fireEvent.change(screen.getByTestId('new-map-name-input'), {
+      target: { value: 'Stanza Selettiva' },
+    })
+    fireEvent.click(screen.getByTestId('create-map-btn'))
+    await waitFor(() => {
+      expect(useBattlemapStore.getState().masterMap?.name).toBe('Stanza Selettiva')
+    })
+
+    const firstChar = useCharacterStore.getState().characters[0]
+    expect(firstChar).toBeDefined()
+
+    // Deploy only the first PC
+    fireEvent.click(screen.getByTestId(`deploy-pc-${firstChar.id}`))
+    await waitFor(() => {
+      const pcs = useBattlemapStore.getState().masterMap?.tokens.filter((t) => t.type === 'pc') ?? []
+      expect(pcs).toHaveLength(1)
+      expect(pcs[0].characterId).toBe(firstChar.id)
+    })
+
+    // Remove the same PC with one click from the roster list
+    fireEvent.click(await screen.findByTestId(`remove-pc-${firstChar.id}`))
+    await waitFor(() => {
+      const pcs = useBattlemapStore.getState().masterMap?.tokens.filter((t) => t.type === 'pc') ?? []
+      expect(pcs).toHaveLength(0)
     })
   })
 })

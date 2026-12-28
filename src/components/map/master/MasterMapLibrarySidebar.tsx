@@ -30,6 +30,8 @@ interface MasterMapLibrarySidebarProps {
   onImportHvBook: (bookId: HellsVengeanceBookId) => void
   onLoadHvPreset: (preset: HellsVengeanceMapPreset) => void
   onDeployParty: () => void
+  onDeployCharacter: (charId: string) => void
+  onRemoveToken: (tokenId: string) => void
   onDeployCompanion: (ownerCharId: string, compId: string, name: string, maxHp: number) => void
   onHighlightWall: (wallId: string | null) => void
   onToggleDoor: (wallId: string) => void
@@ -56,6 +58,8 @@ export function MasterMapLibrarySidebar({
   onImportHvBook,
   onLoadHvPreset,
   onDeployParty,
+  onDeployCharacter,
+  onRemoveToken,
   onDeployCompanion,
   onHighlightWall,
   onToggleDoor,
@@ -280,20 +284,107 @@ export function MasterMapLibrarySidebar({
             <span>{t('battlemap.deployParty')}</span>
           </button>
 
-          {/* Companion deploy buttons */}
+          {/* Individual PC deploy / remove toggles */}
           <div className="space-y-1">
-            {characters.flatMap((c) =>
-              (c.companions ?? []).map((comp) => (
+            {characters.map((c) => {
+              const existingTok = masterMap.tokens.find(
+                (tok) => tok.type === 'pc' && tok.characterId === c.id
+              )
+              const isDeployed = Boolean(existingTok)
+              return (
                 <button
-                  key={`${c.id}-${comp.id}`}
+                  key={c.id}
                   type="button"
-                  onClick={() => onDeployCompanion(c.id, comp.id, comp.name, comp.maxHp)}
-                  className="w-full py-1.5 px-2.5 rounded-lg bg-surface-container-high/50 border border-white/10 text-[11px] text-tertiary hover:text-white transition-colors cursor-pointer flex items-center justify-between"
+                  data-testid={isDeployed ? `remove-pc-${c.id}` : `deploy-pc-${c.id}`}
+                  onClick={() => {
+                    if (existingTok) {
+                      onRemoveToken(existingTok.id)
+                    } else {
+                      onDeployCharacter(c.id)
+                    }
+                  }}
+                  aria-pressed={isDeployed}
+                  className={`w-full py-1.5 px-2.5 rounded-lg border text-[11px] transition-colors cursor-pointer flex items-center justify-between gap-2 ${
+                    isDeployed
+                      ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200 hover:bg-error/15 hover:border-error/40 hover:text-error'
+                      : 'bg-surface-container-high/50 border-white/10 text-tertiary hover:text-white hover:border-primary/40'
+                  }`}
                 >
-                  <span>+ {comp.name}</span>
-                  <span className="text-[10px] opacity-70">{c.name}</span>
+                  <span className="flex items-center gap-1.5 min-w-0">
+                    <span
+                      aria-hidden="true"
+                      className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
+                        isDeployed ? 'bg-emerald-400' : 'bg-white/20'
+                      }`}
+                    />
+                    <span className="truncate font-medium">{c.name}</span>
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="material-symbols-outlined text-sm flex-shrink-0"
+                  >
+                    {isDeployed ? 'close' : 'add'}
+                  </span>
                 </button>
-              ))
+              )
+            })}
+          </div>
+
+          {/* Companion deploy / remove toggles */}
+          <div className="space-y-1 pt-2 border-t border-white/10">
+            {characters.flatMap((c) =>
+              (c.companions ?? []).map((comp) => {
+                const existingCompTok = masterMap.tokens.find(
+                  (tok) =>
+                    tok.type === 'companion' &&
+                    tok.characterId === c.id &&
+                    tok.companionId === comp.id
+                )
+                const isDeployed = Boolean(existingCompTok)
+                return (
+                  <button
+                    key={`${c.id}-${comp.id}`}
+                    type="button"
+                    data-testid={
+                      isDeployed
+                        ? `remove-comp-${c.id}-${comp.id}`
+                        : `deploy-comp-${c.id}-${comp.id}`
+                    }
+                    onClick={() => {
+                      if (existingCompTok) {
+                        onRemoveToken(existingCompTok.id)
+                      } else {
+                        onDeployCompanion(c.id, comp.id, comp.name, comp.maxHp)
+                      }
+                    }}
+                    aria-pressed={isDeployed}
+                    className={`w-full py-1.5 px-2.5 rounded-lg border text-[11px] transition-colors cursor-pointer flex items-center justify-between gap-2 ${
+                      isDeployed
+                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200 hover:bg-error/15 hover:border-error/40 hover:text-error'
+                        : 'bg-surface-container-high/50 border-white/10 text-tertiary hover:text-white hover:border-primary/40'
+                    }`}
+                  >
+                    <span className="flex items-center gap-1.5 min-w-0">
+                      <span
+                        aria-hidden="true"
+                        className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
+                          isDeployed ? 'bg-emerald-400' : 'bg-white/20'
+                        }`}
+                      />
+                      <span className="truncate">{comp.name}</span>
+                    </span>
+                    <span className="flex items-center gap-1 flex-shrink-0">
+                      <span className="text-[10px] opacity-70">{c.name}</span>
+                      <span
+                        aria-hidden="true"
+                        className="material-symbols-outlined text-sm"
+                      >
+                        {isDeployed ? 'close' : 'add'}
+                      </span>
+                    </span>
+                  </button>
+                )
+              })
             )}
           </div>
 
