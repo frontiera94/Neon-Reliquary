@@ -158,7 +158,7 @@ export function StatusPage() {
               </div>
               <Link
                 to="/companion"
-                className="px-4 py-2 bg-primary/10 border border-primary text-primary font-label text-xs uppercase tracking-widest rounded-xl hover:bg-primary/20 hover:shadow-[0_0_15px_rgba(0,240,255,0.3)] transition-all flex items-center gap-2 cursor-pointer"
+                className="px-4 py-2 bg-primary/10 border border-primary text-primary font-label text-xs uppercase tracking-widest rounded-xl hover:bg-primary/20 hover:shadow-[0_0_15px_rgba(0,240,255,0.3)] transition flex items-center gap-2 cursor-pointer"
               >
                 {locale === 'it' ? 'Apri Scheda Compagno' : 'Open Companion Sheet'}
                 <span aria-hidden="true" className="material-symbols-outlined text-xs">arrow_forward</span>
@@ -170,7 +170,7 @@ export function StatusPage() {
         {/* Vitality Core */}
         <motion.section
           variants={STAGGER_ITEM}
-          className="lg:col-span-12 flex flex-col items-center justify-center bg-surface-container/95 backdrop-blur-sm p-5 sm:p-8 relative overflow-hidden group rounded-2xl border border-white/10 shadow-[0_0_20px_rgba(0,240,255,0.08)] hover:border-primary/40 hover:shadow-[0_0_30px_rgba(0,240,255,0.2)] transition-all"
+          className="lg:col-span-12 flex flex-col items-center justify-center bg-surface-container/95 backdrop-blur-sm p-5 sm:p-8 relative overflow-hidden group rounded-2xl border border-white/10 shadow-[0_0_20px_rgba(0,240,255,0.08)] hover:border-primary/40 hover:shadow-[0_0_30px_rgba(0,240,255,0.2)] transition"
         >
           <div className="absolute inset-0 bg-gradient-to-tr from-primary/5 to-transparent pointer-events-none" />
           <h2 className="font-headline text-lg sm:text-xl font-bold uppercase tracking-wider text-secondary mb-6 sm:mb-8 neon-glow-accent">
@@ -219,7 +219,7 @@ export function StatusPage() {
           <div className="mt-6 sm:mt-8 flex items-center justify-center gap-2.5 sm:gap-3 w-full">
             <button
               onClick={() => applyDamage(char.id, hpDelta, effectiveAbilities.scores.con)}
-              className="px-4 sm:px-5 py-3 bg-error-container text-on-error-container hover:brightness-125 transition-all active:scale-95 font-label text-xs sm:text-sm font-bold uppercase tracking-wider sm:tracking-widest rounded-xl cursor-pointer"
+              className="px-4 sm:px-5 py-3 bg-error-container text-on-error-container hover:brightness-125 transition active:scale-95 font-label text-xs sm:text-sm font-bold uppercase tracking-wider sm:tracking-widest rounded-xl cursor-pointer"
               aria-label="Decrease HP"
             >
               {t('hud.damage')}
@@ -234,7 +234,7 @@ export function StatusPage() {
             />
             <button
               onClick={() => applyHealing(char.id, hpDelta, maxHp)}
-              className="px-4 sm:px-5 py-3 bg-primary-container text-on-primary-container hover:brightness-125 transition-all active:scale-95 font-label text-xs sm:text-sm font-bold uppercase tracking-wider sm:tracking-widest rounded-xl cursor-pointer"
+              className="px-4 sm:px-5 py-3 bg-primary-container text-on-primary-container hover:brightness-125 transition active:scale-95 font-label text-xs sm:text-sm font-bold uppercase tracking-wider sm:tracking-widest rounded-xl cursor-pointer"
               aria-label="Increase HP"
             >
               {t('hud.heal')}
@@ -244,7 +244,7 @@ export function StatusPage() {
             {tempEdit === null ? (
               <button
                 onClick={() => setTempEdit(String(session.tempHp))}
-                className="px-4 py-2 bg-surface-container-lowest border border-white/10 rounded-xl font-label text-xs text-primary hover:bg-surface-container-high transition-all cursor-pointer"
+                className="px-4 py-2 bg-surface-container-lowest border border-white/10 rounded-xl font-label text-xs text-primary hover:bg-surface-container-high transition-colors cursor-pointer"
               >
                 {locale === 'it' ? `PF TEMP: ${session.tempHp}` : `TEMP HP: ${session.tempHp}`}
               </button>
@@ -271,7 +271,7 @@ export function StatusPage() {
             {nlEdit === null ? (
               <button
                 onClick={() => setNlEdit(String(session.nonlethalDamage))}
-                className="px-4 py-2 bg-surface-container-lowest border border-white/10 rounded-xl font-label text-xs text-error hover:bg-surface-container-high transition-all cursor-pointer"
+                className="px-4 py-2 bg-surface-container-lowest border border-white/10 rounded-xl font-label text-xs text-error hover:bg-surface-container-high transition-colors cursor-pointer"
               >
                 {locale === 'it' ? `NON LETALI: ${session.nonlethalDamage}` : `NONLETHAL: ${session.nonlethalDamage}`}
               </button>
@@ -299,14 +299,14 @@ export function StatusPage() {
           <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
             <button
               onClick={() => longRest(char.id, maxHp)}
-              className="px-5 py-2.5 bg-surface-container-highest border border-white/15 rounded-xl font-label text-xs font-semibold text-secondary uppercase tracking-wider hover:bg-primary/10 hover:text-primary hover:border-primary/40 hover:shadow-[0_0_15px_rgba(0,240,255,0.3)] transition-all cursor-pointer"
+              className="px-5 py-2.5 bg-surface-container-highest border border-white/15 rounded-xl font-label text-xs font-semibold text-secondary uppercase tracking-wider hover:bg-primary/10 hover:text-primary hover:border-primary/40 hover:shadow-[0_0_15px_rgba(0,240,255,0.3)] transition cursor-pointer"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-sm align-middle mr-1">bedtime</span>
               {locale === 'it' ? 'Riposo Lungo' : 'Long Rest'}
             </button>
             <button
               onClick={() => setShowBuffModal(true)}
-              className="px-5 py-2.5 bg-primary/15 border border-primary/45 text-primary font-label text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-primary/25 hover:shadow-[0_0_15px_rgba(0,240,255,0.3)] transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-5 py-2.5 bg-primary/15 border border-primary/45 text-primary font-label text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-primary/25 hover:shadow-[0_0_15px_rgba(0,240,255,0.3)] transition flex items-center gap-1.5 cursor-pointer"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-sm">tune</span>
               {locale === 'it' ? 'Buff e Preset' : 'Buffs & Presets'}
@@ -317,7 +317,7 @@ export function StatusPage() {
         {/* Defense Grid */}
         <motion.section
           variants={STAGGER_ITEM}
-          className="lg:col-span-6 bg-surface-container/90 backdrop-blur-sm p-5 rounded-2xl border border-white/10 shadow-[0_0_15px_rgba(0,240,255,0.05)] hover:border-primary/30 transition-all grid grid-cols-2 gap-4"
+          className="lg:col-span-6 bg-surface-container/90 backdrop-blur-sm p-5 rounded-2xl border border-white/10 shadow-[0_0_15px_rgba(0,240,255,0.05)] hover:border-primary/30 transition grid grid-cols-2 gap-4"
         >
           <DefenseCard
             label={locale === 'it' ? 'Classe Armatura' : 'Armor Class'}
@@ -411,7 +411,7 @@ export function StatusPage() {
         {/* Ability Score Grid */}
         <motion.section
           variants={STAGGER_ITEM}
-          className="lg:col-span-6 bg-surface-container/90 backdrop-blur-sm p-5 rounded-2xl border border-white/10 shadow-[0_0_15px_rgba(0,240,255,0.05)] hover:border-primary/30 transition-all grid grid-cols-3 gap-3"
+          className="lg:col-span-6 bg-surface-container/90 backdrop-blur-sm p-5 rounded-2xl border border-white/10 shadow-[0_0_15px_rgba(0,240,255,0.05)] hover:border-primary/30 transition grid grid-cols-3 gap-3"
         >
           {ABILITY_KEYS.map((key) => {
             const baseScore = char.abilities[key]
@@ -432,7 +432,7 @@ export function StatusPage() {
                     breakdown: effectiveAbilities.breakdowns[key],
                   })
                 }
-                className="bg-surface-container hover:bg-surface-container-high rounded-xl p-3.5 sm:p-4 transition-all cursor-pointer group relative border border-white/10 hover:border-primary/40 hover:shadow-[0_0_20px_rgba(0,240,255,0.2)] text-left"
+                className="bg-surface-container hover:bg-surface-container-high rounded-xl p-3.5 sm:p-4 transition cursor-pointer group relative border border-white/10 hover:border-primary/40 hover:shadow-[0_0_20px_rgba(0,240,255,0.2)] text-left"
               >
                 <div className="flex justify-between items-center mb-1">
                   <p className="font-label text-[11px] text-tertiary uppercase tracking-wider font-bold">
@@ -470,7 +470,7 @@ export function StatusPage() {
         {char.dailyResources.length > 0 && (
           <motion.section
             variants={STAGGER_ITEM}
-            className="lg:col-span-12 bg-surface-container/90 backdrop-blur-sm p-5 rounded-2xl border border-white/10 shadow-[0_0_15px_rgba(0,240,255,0.05)] hover:border-primary/30 transition-all"
+            className="lg:col-span-12 bg-surface-container/90 backdrop-blur-sm p-5 rounded-2xl border border-white/10 shadow-[0_0_15px_rgba(0,240,255,0.05)] hover:border-primary/30 transition"
           >
             <h2 className="font-headline text-lg sm:text-xl font-bold uppercase tracking-wider text-secondary mb-4 neon-glow-accent">
               {t('status.dailyResources')}
@@ -479,7 +479,7 @@ export function StatusPage() {
               {char.dailyResources.map((res) => (
                 <div
                   key={res.id}
-                  className="rounded-xl border border-white/10 bg-surface-container-high/40 px-3.5 py-2 hover:border-primary/30 transition-all"
+                  className="rounded-xl border border-white/10 bg-surface-container-high/40 px-3.5 py-2 hover:border-primary/30 transition-colors"
                 >
                   <DailyResourcePips
                     characterId={char.id}
@@ -495,7 +495,7 @@ export function StatusPage() {
         {/* Conditions */}
         <motion.section
           variants={STAGGER_ITEM}
-          className="lg:col-span-12 bg-surface-container/90 backdrop-blur-sm p-5 rounded-2xl border border-white/10 shadow-[0_0_15px_rgba(0,240,255,0.05)] hover:border-primary/30 transition-all"
+          className="lg:col-span-12 bg-surface-container/90 backdrop-blur-sm p-5 rounded-2xl border border-white/10 shadow-[0_0_15px_rgba(0,240,255,0.05)] hover:border-primary/30 transition"
         >
           <div className="flex items-center justify-between mb-6">
             <h2 className="font-headline text-lg sm:text-xl font-bold uppercase tracking-wider text-secondary neon-glow-accent">
@@ -518,7 +518,7 @@ export function StatusPage() {
                 <div key={condition} className="relative group flex items-center gap-1">
                   <button
                     onClick={() => toggleCondition(char.id, condition)}
-                    className={`px-3.5 py-1.5 font-label text-xs uppercase tracking-widest rounded-lg transition-all cursor-pointer ${
+                    className={`px-3.5 py-1.5 font-label text-xs uppercase tracking-widest rounded-lg transition cursor-pointer ${
                       active
                         ? 'bg-error-container text-white shadow-[0_0_12px_rgba(255,107,125,0.4)] font-bold border border-error'
                         : 'bg-surface-container-high text-tertiary hover:text-error hover:bg-error-container/20 border border-white/10'
@@ -628,7 +628,7 @@ function DefenseCard({
   const card = onRoll ? (
     <button
       onClick={onRoll}
-      className="bg-surface-container hover:bg-surface-container-high rounded-xl border border-white/10 hover:border-primary/40 hover:shadow-[0_0_20px_rgba(0,240,255,0.2)] p-4 sm:p-5 transition-all cursor-pointer group relative w-full text-left"
+      className="bg-surface-container hover:bg-surface-container-high rounded-xl border border-white/10 hover:border-primary/40 hover:shadow-[0_0_20px_rgba(0,240,255,0.2)] p-4 sm:p-5 transition cursor-pointer group relative w-full text-left"
     >
       {cardContent}
     </button>

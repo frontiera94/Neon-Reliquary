@@ -4,6 +4,7 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { ClassMechanicsPanel } from './ClassMechanicsPanel'
 import { useSessionStore } from '../../store/useSessionStore'
 import { useCharacterStore } from '../../store/useCharacterStore'
+import { useLocaleStore } from '../../store/useLocaleStore'
 import type { SessionState } from '../../types/session'
 import {
   noorieChar,
@@ -77,20 +78,22 @@ describe('ClassMechanicsPanel Component', () => {
     )
 
     expect(screen.getByText(/wild shape \(beast shape i\)/i)).toBeInTheDocument()
-    const activateBtn = screen.getByRole('button', { name: /attiva wild shape/i })
+    const activateBtn = screen.getByRole('button', { name: /attiva wild shape|activate wild shape/i })
     expect(activateBtn).toBeInTheDocument()
 
     fireEvent.click(activateBtn)
 
     // Form is now active
-    expect(screen.getByText(/forma: wolf/i)).toBeInTheDocument()
-    expect(screen.getByText(/componenti verbali e somatiche bloccate/i)).toBeInTheDocument()
+    expect(screen.getByText(/(forma|form): wolf/i)).toBeInTheDocument()
+    expect(
+      screen.getByText(/componenti verbali e somatiche bloccate|verbal and somatic spell components blocked/i)
+    ).toBeInTheDocument()
 
-    const revertBtn = screen.getByRole('button', { name: /ritorna a forma umanoide/i })
+    const revertBtn = screen.getByRole('button', { name: /ritorna a forma umanoide|revert to humanoid form/i })
     expect(revertBtn).toBeInTheDocument()
     fireEvent.click(revertBtn)
 
-    expect(screen.queryByText(/forma: wolf/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/(forma|form): wolf/i)).not.toBeInTheDocument()
   })
 
   // 3. Shotrix (Magus)
@@ -109,17 +112,17 @@ describe('ClassMechanicsPanel Component', () => {
     fireEvent.click(screen.getByRole('button', { name: /shocking grasp/i }))
     expect(screen.getAllByText(/shocking grasp/i).length).toBeGreaterThan(0)
     expect(screen.getByText(/4d6/i)).toBeInTheDocument()
-    expect(screen.getByText(/\+3 txc vs bersaglio in metallo/i)).toBeInTheDocument()
+    expect(screen.getByText(/\+3 (txc|atk) vs (bersaglio in metallo|metal target)/i)).toBeInTheDocument()
 
     // Arcane Pool toggle button
-    const arcaneBtn = screen.getByRole('button', { name: /potenzia arma/i })
+    const arcaneBtn = screen.getByRole('button', { name: /potenzia arma|enhance weapon/i })
     fireEvent.click(arcaneBtn)
-    expect(screen.getAllByText(/arma arcana \+1/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/(arma arcana|arcane weapon) \+1/i).length).toBeGreaterThan(0)
 
     // Toggle off manually without needing turns
-    const deactivateArcaneBtn = screen.getByRole('button', { name: /arma arcana \+1 \(attiva/i })
+    const deactivateArcaneBtn = screen.getByRole('button', { name: /(arma arcana|arcane weapon) \+1 \((attiva|active)/i })
     fireEvent.click(deactivateArcaneBtn)
-    expect(screen.getByRole('button', { name: /potenzia arma/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /potenzia arma|enhance weapon/i })).toBeInTheDocument()
   })
 
   // 4. Knam (Bloodrager)
@@ -131,23 +134,23 @@ describe('ClassMechanicsPanel Component', () => {
       />
     )
 
-    const rageBtn = screen.getByRole('button', { name: /entra in ira di sangue/i })
+    const rageBtn = screen.getByRole('button', { name: /entra in ira di sangue|enter bloodrage/i })
     expect(rageBtn).toBeInTheDocument()
 
     fireEvent.click(rageBtn)
 
     // Bloodrage active
-    expect(screen.getByText(/morso \(ring of rat fangs\): sbloccato/i)).toBeInTheDocument()
-    expect(screen.getByText(/portata 3m \(aberrante\)/i)).toBeInTheDocument()
+    expect(screen.getByText(/(morso|bite) \(ring of rat fangs\): (sbloccato|unlocked)/i)).toBeInTheDocument()
+    expect(screen.getByText(/portata 3m \(aberrante\)|10 ft reach \(aberrant\)/i)).toBeInTheDocument()
 
-    const exitBtn = screen.getByRole('button', { name: /termina ira di sangue/i })
+    const exitBtn = screen.getByRole('button', { name: /termina ira di sangue|exit bloodrage/i })
     fireEvent.click(exitBtn)
 
     // Now fatigued, with 1-click removal button
-    const clearFatigueBtn = screen.getByRole('button', { name: /rimuovi affaticato/i })
+    const clearFatigueBtn = screen.getByRole('button', { name: /rimuovi affaticato|clear fatigued/i })
     expect(clearFatigueBtn).toBeInTheDocument()
     fireEvent.click(clearFatigueBtn)
-    expect(screen.queryByRole('button', { name: /rimuovi affaticato/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /rimuovi affaticato|clear fatigued/i })).not.toBeInTheDocument()
   })
 
   // 5. Mazikeen (Witch)
@@ -159,13 +162,13 @@ describe('ClassMechanicsPanel Component', () => {
       />
     )
 
-    expect(screen.getByText(/cd fatture: 17/i)).toBeInTheDocument()
+    expect(screen.getByText(/(cd fatture|hex dc): 17/i)).toBeInTheDocument()
 
     // Apply Evil Eye
-    const targetInput = screen.getByPlaceholderText(/nome bersaglio/i)
+    const targetInput = screen.getByPlaceholderText(/nome bersaglio|target name/i)
     fireEvent.change(targetInput, { target: { value: 'Goblin Boss' } })
 
-    const applyBtn = screen.getByRole('button', { name: /applica fattura/i })
+    const applyBtn = screen.getByRole('button', { name: /applica fattura|apply hex/i })
     fireEvent.click(applyBtn)
 
     expect(screen.getByText(/goblin boss/i)).toBeInTheDocument()
@@ -188,7 +191,7 @@ describe('ClassMechanicsPanel Component', () => {
       />
     )
 
-    expect(screen.getByText(/cd stunning fist: 14/i)).toBeInTheDocument()
+    expect(screen.getByText(/(cd|dc) stunning fist: 14/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /extra flurry attack/i })).toBeInTheDocument()
     const kiDefBtn = screen.getByRole('button', { name: /ki defense/i })
     expect(kiDefBtn).toBeInTheDocument()
@@ -196,11 +199,11 @@ describe('ClassMechanicsPanel Component', () => {
 
     // Activate Ki Defense
     fireEvent.click(kiDefBtn)
-    expect(screen.getByText(/ki defense \+4 ca/i)).toBeInTheDocument()
+    expect(screen.getByText(/ki defense \+4 (ca|ac)/i)).toBeInTheDocument()
 
     // Click again to toggle off
     fireEvent.click(kiDefBtn)
-    expect(screen.queryByText(/attivo nell'hud/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/attivo nell'hud|active in hud/i)).not.toBeInTheDocument()
   })
 
   it('Wholeness of Body heals with 2 Ki, opens dice roll, and disables when Ki < 2', () => {
@@ -243,7 +246,7 @@ describe('ClassMechanicsPanel Component', () => {
     )
 
     expect(screen.getByRole('button', { name: /wholeness of body/i })).toBeDisabled()
-    expect(screen.getByText(/ki insufficiente \(servono 2 ki\)/i)).toBeInTheDocument()
+    expect(screen.getByText(/ki insufficiente \(servono 2 ki\)|not enough ki \(needs 2 ki\)/i)).toBeInTheDocument()
   })
 
   // 7. Mariano (Rogue)
@@ -259,10 +262,10 @@ describe('ClassMechanicsPanel Component', () => {
     expect(screen.getByRole('button', { name: /bewildered/i })).toBeInTheDocument()
 
     // Apply Debilitating Injury
-    const applyInjuryBtn = screen.getByRole('button', { name: /applica promemoria/i })
+    const applyInjuryBtn = screen.getByRole('button', { name: /applica promemoria|apply reminder/i })
     fireEvent.click(applyInjuryBtn)
 
-    expect(screen.getByText(/bewildered su bersaglio/i)).toBeInTheDocument()
+    expect(screen.getByText(/bewildered (su bersaglio|on target)/i)).toBeInTheDocument()
 
     // Underhanded
     const underhandedBtn = screen.getByRole('button', { name: /18 flat sneak damage/i })
@@ -270,8 +273,32 @@ describe('ClassMechanicsPanel Component', () => {
     expect(underhandedBtn).toBeDisabled()
 
     // Restore Underhanded
-    const restoreBtn = screen.getByRole('button', { name: /ripristina/i })
+    const restoreBtn = screen.getByRole('button', { name: /ripristina|restore/i })
     fireEvent.click(restoreBtn)
     expect(underhandedBtn).not.toBeDisabled()
+  })
+
+  it('switches UI copy cleanly between English and Italian locales', () => {
+    useLocaleStore.setState({ locale: 'en' })
+    const { rerender } = render(
+      <ClassMechanicsPanel
+        char={mazikeenChar}
+        effectiveAbilities={{ scores: mazikeenChar.abilities, mods: { str: -1, dex: 2, con: 1, int: 5, wis: 1, cha: 0 } }}
+      />
+    )
+    expect(screen.getByText('Class Mechanics')).toBeInTheDocument()
+    expect(screen.getByText('Hex DC: 17')).toBeInTheDocument()
+
+    useLocaleStore.setState({ locale: 'it' })
+    rerender(
+      <ClassMechanicsPanel
+        char={mazikeenChar}
+        effectiveAbilities={{ scores: mazikeenChar.abilities, mods: { str: -1, dex: 2, con: 1, int: 5, wis: 1, cha: 0 } }}
+      />
+    )
+    expect(screen.getByText('Meccaniche di Classe')).toBeInTheDocument()
+    expect(screen.getByText('CD Fatture: 17')).toBeInTheDocument()
+
+    useLocaleStore.setState({ locale: 'en' })
   })
 })

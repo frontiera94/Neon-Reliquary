@@ -6,6 +6,7 @@ import { rollDice } from '../../lib/dice-engine'
 import { DiceRollingAnimation } from './DiceRollingAnimation'
 import { CRIT_HIT_SHAKE, FUMBLE_GLITCH_SHAKE, SNAPPY_SPRING } from '../../lib/motion-presets'
 import { useTranslation } from '../../i18n'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 
 export function DiceOverlayModal() {
   const { isOpen, isRolling, pendingRoll, lastResult, openRoll, setResult, close } = useDiceStore()
@@ -14,6 +15,8 @@ export function DiceOverlayModal() {
   const [critConfirmed, setCritConfirmed] = useState<boolean | null>(null)
   const [confirmationResult, setConfirmationResult] = useState<number | null>(null)
   const { locale, t } = useTranslation()
+  const dialogRef = useRef<HTMLElement>(null)
+  useFocusTrap(dialogRef, isOpen)
 
   const resolveRollImmediately = useCallback(() => {
     if (!pendingRoll) return
@@ -63,6 +66,7 @@ export function DiceOverlayModal() {
           onClick={close}
         >
           <motion.section
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label={pendingRoll?.label ?? lastResult?.label ?? 'Dice Roll'}
@@ -249,7 +253,7 @@ export function DiceOverlayModal() {
                         <div className="flex gap-2">
                           <button
                             type="button"
-                            className="flex-1 py-3.5 bg-gradient-to-r from-secondary to-secondary-container text-white font-label font-bold text-xs uppercase tracking-wider rounded-xl shadow-[0_0_20px_rgba(217,70,239,0.35)] hover:shadow-[0_0_30px_rgba(217,70,239,0.55)] transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
+                            className="flex-1 py-3.5 bg-gradient-to-r from-secondary to-secondary-container text-white font-label font-bold text-xs uppercase tracking-wider rounded-xl shadow-[0_0_20px_rgba(217,70,239,0.35)] hover:shadow-[0_0_30px_rgba(217,70,239,0.55)] transition active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
                             onClick={() => {
                               const followUp = pendingRoll.followUpRoll
                               if (!followUp) return
@@ -274,7 +278,7 @@ export function DiceOverlayModal() {
                           </button>
                           <button
                             type="button"
-                            className="flex-1 py-3.5 bg-surface-container-high hover:bg-surface-container-highest border border-white/10 hover:border-primary/40 text-white font-label font-bold text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                            className="flex-1 py-3.5 bg-surface-container-high hover:bg-surface-container-highest border border-white/10 hover:border-primary/40 text-white font-label font-bold text-xs uppercase tracking-wider rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                             onClick={() => {
                               const followUp = pendingRoll.followUpRoll
                               if (!followUp) return
@@ -298,7 +302,7 @@ export function DiceOverlayModal() {
                       <div className="flex gap-3">
                         <button
                           type="button"
-                          className="flex-1 py-3.5 bg-gradient-to-r from-secondary to-secondary-container text-white font-label font-bold text-xs md:text-sm uppercase tracking-wider rounded-xl hover:shadow-[0_0_25px_rgba(217,70,239,0.45)] transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
+                          className="flex-1 py-3.5 bg-gradient-to-r from-secondary to-secondary-container text-white font-label font-bold text-xs md:text-sm uppercase tracking-wider rounded-xl hover:shadow-[0_0_25px_rgba(217,70,239,0.45)] transition active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
                           onClick={() => {
                             if (!pendingRoll) return
                             isConfirmingRef.current = true
@@ -320,7 +324,7 @@ const bonus = pendingRoll.critConfirmationBonus ?? 0
                         </button>
                         <button
                           type="button"
-                          className="flex-1 py-3.5 bg-surface-container-high hover:bg-surface-container-highest border border-white/10 hover:border-secondary/40 text-white font-label font-bold text-xs md:text-sm uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                          className="flex-1 py-3.5 bg-surface-container-high hover:bg-surface-container-highest border border-white/10 hover:border-secondary/40 text-white font-label font-bold text-xs md:text-sm uppercase tracking-wider rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                           onClick={() => {
                             const followUp = pendingRoll.followUpRoll
                             if (!followUp) return
@@ -342,7 +346,7 @@ const bonus = pendingRoll.critConfirmationBonus ?? 0
                     ) : (
                       <button
                         type="button"
-                        className="w-full py-3.5 bg-gradient-to-r from-secondary to-secondary-container text-white font-label font-bold text-xs md:text-sm uppercase tracking-wider rounded-xl shadow-[0_0_20px_rgba(217,70,239,0.35)] hover:shadow-[0_0_30px_rgba(217,70,239,0.55)] transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+                        className="w-full py-3.5 bg-gradient-to-r from-secondary to-secondary-container text-white font-label font-bold text-xs md:text-sm uppercase tracking-wider rounded-xl shadow-[0_0_20px_rgba(217,70,239,0.35)] hover:shadow-[0_0_30px_rgba(217,70,239,0.55)] transition active:scale-95 cursor-pointer flex items-center justify-center gap-2"
                         onClick={() => {
                           const followUp = pendingRoll.followUpRoll
                           if (!followUp) return
@@ -374,7 +378,7 @@ const bonus = pendingRoll.critConfirmationBonus ?? 0
                     <div className="flex gap-3">
                       <button
                         type="button"
-                        className="flex-1 py-2.5 bg-surface-container-high hover:bg-surface-container-highest border border-white/10 hover:border-primary/40 text-tertiary hover:text-white font-label text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                        className="flex-1 py-2.5 bg-surface-container-high hover:bg-surface-container-highest border border-white/10 hover:border-primary/40 text-tertiary hover:text-white font-label text-xs uppercase tracking-wider rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                         onClick={() => { setCritConfirmed(null); if (pendingRoll) openRoll({ ...pendingRoll }) }}
                       >
                         <span aria-hidden="true" className="material-symbols-outlined text-sm">refresh</span>
@@ -382,7 +386,7 @@ const bonus = pendingRoll.critConfirmationBonus ?? 0
                       </button>
                       <button
                         type="button"
-                        className="flex-1 py-2.5 border border-white/10 text-tertiary font-label text-xs uppercase tracking-wider rounded-xl hover:bg-white/5 hover:text-white transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                        className="flex-1 py-2.5 border border-white/10 text-tertiary font-label text-xs uppercase tracking-wider rounded-xl hover:bg-white/5 hover:text-white transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                         onClick={() => { close(); setCritConfirmed(null) }}
                       >
                         <span aria-hidden="true" className="material-symbols-outlined text-sm">close</span>
@@ -394,7 +398,7 @@ const bonus = pendingRoll.critConfirmationBonus ?? 0
                   <div className="flex gap-4">
                     {critConfirmed === null && lastResult.isCriticalThreat ? (
                       <button
-                        className="flex-1 py-4 bg-gradient-to-r from-secondary to-secondary-container text-white font-label font-bold text-sm uppercase tracking-widest rounded-xl hover:shadow-[0_0_25px_rgba(217,70,239,0.45)] transition-all active:scale-95 cursor-pointer"
+                        className="flex-1 py-4 bg-gradient-to-r from-secondary to-secondary-container text-white font-label font-bold text-sm uppercase tracking-widest rounded-xl hover:shadow-[0_0_25px_rgba(217,70,239,0.45)] transition active:scale-95 cursor-pointer"
                         onClick={() => {
                           if (!pendingRoll) return
                           isConfirmingRef.current = true
@@ -405,14 +409,14 @@ const bonus = pendingRoll.critConfirmationBonus ?? 0
                       </button>
                     ) : (
                       <button
-                        className="flex-1 py-4 bg-gradient-to-r from-primary to-primary-container text-black font-label font-bold text-sm uppercase tracking-widest rounded-xl hover:shadow-[0_0_25px_rgba(0,240,255,0.45)] transition-all active:scale-95 cursor-pointer"
+                        className="flex-1 py-4 bg-gradient-to-r from-primary to-primary-container text-black font-label font-bold text-sm uppercase tracking-widest rounded-xl hover:shadow-[0_0_25px_rgba(0,240,255,0.45)] transition active:scale-95 cursor-pointer"
                         onClick={() => { setCritConfirmed(null); if (pendingRoll) openRoll({ ...pendingRoll }) }}
                       >
                         {t('dice.rollAgain')}
                       </button>
                     )}
                     <button
-                      className="flex-1 py-4 border border-white/15 text-tertiary font-label text-sm uppercase tracking-widest rounded-xl hover:bg-white/5 hover:text-white transition-all cursor-pointer"
+                      className="flex-1 py-4 border border-white/15 text-tertiary font-label text-sm uppercase tracking-widest rounded-xl hover:bg-white/5 hover:text-white transition-colors cursor-pointer"
                       onClick={() => { close(); setCritConfirmed(null) }}
                     >
                       {t('dice.dismiss')}

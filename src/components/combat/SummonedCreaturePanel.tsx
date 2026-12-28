@@ -37,7 +37,7 @@ export function SummonedCreaturePanel({
           </div>
           <button
             onClick={onDismiss}
-            className="px-3 py-2 font-label text-[10px] uppercase tracking-widest text-tertiary border border-outline-variant/30 hover:text-error hover:border-error/50 transition-all"
+            className="px-3 py-2 font-label text-[10px] uppercase tracking-widest text-tertiary border border-outline-variant/30 hover:text-error hover:border-error/50 transition-colors"
           >
             {t('combat.dismiss')}
           </button>
@@ -49,7 +49,7 @@ export function SummonedCreaturePanel({
         <button
           onClick={() => onAdjustHp(-1)}
           aria-label={isIt ? 'Riduci PF' : 'Decrease HP'}
-          className="w-10 h-10 bg-surface-container-high hover:bg-error-container text-primary hover:text-on-error transition-all active:scale-95 flex items-center justify-center flex-shrink-0 cursor-pointer"
+          className="w-10 h-10 bg-surface-container-high hover:bg-error-container text-primary hover:text-on-error transition active:scale-95 flex items-center justify-center flex-shrink-0 cursor-pointer"
         >
           <span aria-hidden="true" className="material-symbols-outlined text-lg">remove</span>
         </button>
@@ -62,7 +62,7 @@ export function SummonedCreaturePanel({
         <div className="flex-1 space-y-1">
           <div className="h-2 bg-surface-container-lowest overflow-hidden">
             <div
-              className="h-full transition-all duration-300"
+              className="h-full transition-[width] duration-300"
               style={{ width: `${percent}%`, background: 'linear-gradient(90deg, #00daf3 0%, #93000a 100%)' }}
             />
           </div>
@@ -70,7 +70,7 @@ export function SummonedCreaturePanel({
         <button
           onClick={() => onAdjustHp(1)}
           aria-label={isIt ? 'Aumenta PF' : 'Increase HP'}
-          className="w-10 h-10 bg-surface-container-high hover:bg-primary-container text-primary hover:text-on-primary transition-all active:scale-95 flex items-center justify-center flex-shrink-0 cursor-pointer"
+          className="w-10 h-10 bg-surface-container-high hover:bg-primary-container text-primary hover:text-on-primary transition active:scale-95 flex items-center justify-center flex-shrink-0 cursor-pointer"
         >
           <span aria-hidden="true" className="material-symbols-outlined text-lg">add</span>
         </button>
@@ -86,7 +86,7 @@ export function SummonedCreaturePanel({
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => openRoll({ diceType: 20, count: 1, modifier: attack.bonus, label: `${option.name} — ${attack.name}`, critRange: 20 })}
-                className="py-4 bg-gradient-to-br from-primary to-primary-container text-on-primary hover:shadow-[0_0_20px_rgba(0,218,243,0.2)] transition-all active:scale-95 flex flex-col items-center cursor-pointer"
+                className="py-4 bg-gradient-to-br from-primary to-primary-container text-on-primary hover:shadow-[0_0_20px_rgba(0,218,243,0.2)] transition active:scale-95 flex flex-col items-center cursor-pointer"
               >
                 <span className="font-label text-[10px] uppercase tracking-widest opacity-80 mb-0.5">
                   {isIt ? 'Attacco' : 'Attack'}
@@ -98,7 +98,7 @@ export function SummonedCreaturePanel({
                   const { count, sides, bonus } = parseDiceFormula(attack.damageDice)
                   openRoll({ diceType: sides, count, modifier: attack.damageBonus + bonus, label: `${option.name} — ${attack.name} Dmg` })
                 }}
-                className="py-4 bg-surface-container-lowest border border-outline-variant/30 text-secondary hover:bg-surface-container-highest transition-all flex flex-col items-center cursor-pointer"
+                className="py-4 bg-surface-container-lowest border border-outline-variant/30 text-secondary hover:bg-surface-container-highest transition flex flex-col items-center cursor-pointer"
               >
                 <span className="font-label text-[10px] uppercase tracking-widest opacity-60 mb-0.5">
                   {isIt ? 'Danno' : 'Damage'}

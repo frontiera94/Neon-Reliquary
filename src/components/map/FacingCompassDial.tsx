@@ -87,7 +87,7 @@ export function FacingCompassDial({
               disabled={disabled}
               data-testid={`compass-dir-${item.label}`}
               onClick={() => onChangeFacing(item.deg)}
-              className={`h-8 rounded-lg font-label text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer disabled:opacity-40 ${
+              className={`h-8 rounded-lg font-label text-[10px] font-bold uppercase tracking-wider transition cursor-pointer disabled:opacity-40 ${
                 isActive
                   ? 'bg-primary/25 text-primary border border-primary/60 shadow-[0_0_10px_rgba(0,240,255,0.35)]'
                   : 'bg-surface-container-high/60 text-tertiary border border-white/10 hover:text-white hover:border-white/25'

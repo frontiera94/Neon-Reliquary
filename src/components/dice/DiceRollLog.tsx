@@ -54,7 +54,7 @@ const { t } = useTranslation()
               key={d}
               type="button"
               onClick={() => handleQuickRoll(d)}
-              className="px-2 py-1 rounded-lg bg-surface-container border border-white/10 hover:border-primary/50 hover:bg-primary/10 text-on-surface hover:text-primary font-label text-[11px] font-bold transition-all active:scale-95 cursor-pointer shadow-sm"
+              className="px-2 py-1 rounded-lg bg-surface-container border border-white/10 hover:border-primary/50 hover:bg-primary/10 text-on-surface hover:text-primary font-label text-[11px] font-bold transition active:scale-95 cursor-pointer shadow-sm"
               title={`Roll d${d}${customMod !== 0 ? ` + ${customMod}` : ''}`}
             >
               d{d}

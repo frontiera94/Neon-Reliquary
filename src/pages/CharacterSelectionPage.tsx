@@ -128,7 +128,7 @@ const [settingsOpen, setSettingsOpen] = useState(false)
           </span>
           <Link
             to="/master-map"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/[0.05] border border-white/10 hover:border-secondary/50 hover:text-secondary text-tertiary font-label text-xs uppercase tracking-wider transition-all"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/[0.05] border border-white/10 hover:border-secondary/50 hover:text-secondary text-tertiary font-label text-xs uppercase tracking-wider transition-colors"
           >
             <span aria-hidden="true" className="material-symbols-outlined text-sm">map</span>
             <span className="hidden sm:inline">{t('battlemap.masterConsoleBadge')}</span>
@@ -139,7 +139,7 @@ const [settingsOpen, setSettingsOpen] = useState(false)
             type="button"
             onClick={() => setSettingsOpen(true)}
             aria-label={t('hud.manageSheetsAria')}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.05] border border-white/10 hover:border-primary/40 hover:bg-primary/10 text-on-surface-variant hover:text-primary font-label text-xs uppercase tracking-wider transition-all cursor-pointer relative"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.05] border border-white/10 hover:border-primary/40 hover:bg-primary/10 text-on-surface-variant hover:text-primary font-label text-xs uppercase tracking-wider transition-colors cursor-pointer relative"
             title={t('hud.manageSheetsTitle')}
           >
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-primary">folder_shared</span>
@@ -210,7 +210,7 @@ const [settingsOpen, setSettingsOpen] = useState(false)
                 <button
                   key={char.id}
                   onClick={() => setSelectedId(char.id)}
-                  className={`flex-shrink-0 snap-start flex items-center gap-2.5 px-3 py-2 rounded-xl border transition-all cursor-pointer ${
+                  className={`flex-shrink-0 snap-start flex items-center gap-2.5 px-3 py-2 rounded-xl border transition cursor-pointer ${
                     isSelected
                       ? 'bg-primary/15 border-primary shadow-[0_0_15px_rgba(0,240,255,0.25)] text-white'
                       : 'bg-surface-container/80 border-white/10 text-tertiary hover:border-white/20'
@@ -435,7 +435,7 @@ const [settingsOpen, setSettingsOpen] = useState(false)
               <div className="pt-2">
                 <button
                   onClick={handleManifest}
-                  className="w-full py-4 px-6 bg-gradient-to-r from-primary via-primary-soft to-primary text-black font-label font-bold text-sm uppercase tracking-widest rounded-xl hover:shadow-[0_0_35px_rgba(0,240,255,0.45)] active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2 group"
+                  className="w-full py-4 px-6 bg-gradient-to-r from-primary via-primary-soft to-primary text-black font-label font-bold text-sm uppercase tracking-widest rounded-xl hover:shadow-[0_0_35px_rgba(0,240,255,0.45)] active:scale-[0.99] transition cursor-pointer flex items-center justify-center gap-2 group"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-lg transition-transform group-hover:translate-x-1">
                     {isCurrentlyActive ? 'play_arrow' : 'login'}
@@ -492,7 +492,7 @@ function RosterItemCard({
   return (
     <button
       onClick={onSelect}
-      className={`w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer relative overflow-hidden group flex items-center gap-3.5 ${
+      className={`w-full text-left p-3.5 rounded-xl border transition cursor-pointer relative overflow-hidden group flex items-center gap-3.5 ${
         isSelected
           ? 'bg-surface-container-high border-primary ring-1 ring-primary shadow-[0_0_20px_rgba(0,240,255,0.18)]'
           : 'bg-surface-container/70 border-white/[0.08] hover:bg-surface-container hover:border-white/20'
@@ -541,7 +541,7 @@ function RosterItemCard({
         <div className="mt-2 flex items-center gap-2">
           <div className="flex-1 h-1 bg-surface-container-lowest rounded-full overflow-hidden border border-white/[0.06]">
             <div
-              className="h-full rounded-full transition-all"
+              className="h-full rounded-full transition-[width]"
               style={{
                 width: `${hpPct}%`,
                 background:
@@ -602,7 +602,7 @@ function VitalitySummaryStrip({ char }: { char: FullCharacter }) {
 
       <div className="h-2 w-full bg-surface-container-lowest rounded-full overflow-hidden border border-white/[0.08] relative mb-2">
         <div
-          className="h-full rounded-full transition-all duration-300"
+          className="h-full rounded-full transition-[width] duration-300"
           style={{
             width: `${hpPct}%`,
             background:

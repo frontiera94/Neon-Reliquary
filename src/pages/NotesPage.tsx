@@ -3,6 +3,7 @@ import { useCharacterStore } from '../store/useCharacterStore'
 import { useSessionStore } from '../store/useSessionStore'
 import type { CharacterNote } from '../types/session'
 import { useTranslation } from '../i18n'
+import { useFocusTrap } from '../hooks/useFocusTrap'
 
 const EMPTY_NOTES: CharacterNote[] = []
 
@@ -42,6 +43,7 @@ function NotesWorkspace({ charId }: { charId: string }) {
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
 
   const titleInputRef = useRef<HTMLInputElement | null>(null)
+  const deleteModalRef = useRef<HTMLDivElement>(null)
 
   const sortedNotes = useMemo(() => {
     return [...rawNotes].sort((a, b) => {
@@ -75,6 +77,8 @@ function NotesWorkspace({ charId }: { charId: string }) {
     () => (pendingDeleteId ? rawNotes.find((n) => n.id === pendingDeleteId) ?? null : null),
     [rawNotes, pendingDeleteId]
   )
+
+  useFocusTrap(deleteModalRef, Boolean(pendingDeleteNote))
 
   useEffect(() => {
     if (!pendingDeleteNote) return
@@ -158,7 +162,7 @@ function NotesWorkspace({ charId }: { charId: string }) {
         <button
           type="button"
           onClick={handleCreateNote}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary/15 hover:bg-primary/25 border border-primary/40 text-primary font-label text-xs uppercase tracking-wider font-bold transition-all shadow-[0_0_15px_rgba(0,240,255,0.15)] cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary/15 hover:bg-primary/25 border border-primary/40 text-primary font-label text-xs uppercase tracking-wider font-bold transition shadow-[0_0_15px_rgba(0,240,255,0.15)] cursor-pointer"
         >
           <span aria-hidden="true" className="material-symbols-outlined text-base">add</span>
           <span>{t('notes.newNote')}</span>
@@ -235,7 +239,7 @@ function NotesWorkspace({ charId }: { charId: string }) {
                     key={note.id}
                     type="button"
                     onClick={() => handleSelectNote(note.id)}
-                    className={`w-full text-left p-3 rounded-xl border transition-all cursor-pointer ${
+                    className={`w-full text-left p-3 rounded-xl border transition cursor-pointer ${
                       isSelected
                         ? 'bg-primary/10 border-primary/40 shadow-[0_0_12px_rgba(0,240,255,0.12)]'
                         : 'bg-white/[0.02] border-white/5 hover:bg-white/[0.05] hover:border-white/15'
@@ -384,6 +388,7 @@ function NotesWorkspace({ charId }: { charId: string }) {
           onClick={() => setPendingDeleteId(null)}
         >
           <div
+            ref={deleteModalRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="delete-note-dialog-title"

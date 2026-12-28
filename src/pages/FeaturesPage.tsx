@@ -149,7 +149,7 @@ export function FeaturesPage() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-3 py-1.5 rounded-xl font-label text-xs uppercase tracking-wider font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-xl font-label text-xs uppercase tracking-wider font-semibold transition cursor-pointer flex items-center gap-1.5 ${
                   isActive
                     ? 'bg-primary text-black font-bold shadow-[0_0_12px_rgba(0,240,255,0.3)]'
                     : 'bg-surface-container/60 text-tertiary border border-white/5 hover:text-white hover:bg-surface-container'

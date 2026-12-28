@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDiceStore } from '../../store/useDiceStore'
 import { useChatStore } from '../../store/useChatStore'
 import { useCharacterStore } from '../../store/useCharacterStore'
@@ -9,6 +9,7 @@ import { SheetUploadForm } from '../sheets/SheetUploadForm'
 import { SheetQueueList } from '../sheets/SheetQueueList'
 import { LanguageToggle } from './LanguageToggle'
 import { useTranslation } from '../../i18n'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 import type { DiceType } from '../../types/dice'
 
 const DICE_TYPES: DiceType[] = [4, 6, 8, 10, 12, 20, 100]
@@ -41,6 +42,8 @@ export function SettingsPanel({ isOpen, onClose, initialTab = 'tools' }: Setting
   const [diceCount, setDiceCount] = useState(1)
   const [modifier, setModifier] = useState(0)
   const [rollLabel, setRollLabel] = useState('')
+  const panelRef = useRef<HTMLDivElement>(null)
+  useFocusTrap(panelRef, isOpen)
 
   useEffect(() => {
     if (isOpen) {
@@ -69,11 +72,12 @@ export function SettingsPanel({ isOpen, onClose, initialTab = 'tools' }: Setting
 
       {/* Slide-in panel — z-[75] renders cleanly above sticky TopBar and BottomNav on mobile & desktop */}
       <div
+        ref={panelRef}
         role={isOpen ? 'dialog' : undefined}
         aria-modal={isOpen ? true : undefined}
         aria-label={t('settings.title')}
         aria-hidden={!isOpen}
-        className={`fixed top-0 right-0 bottom-0 z-[75] w-full max-w-sm sm:max-w-md bg-surface-container/98 backdrop-blur-xl border-l border-white/15 flex flex-col transition-all duration-300 ${
+        className={`fixed top-0 right-0 bottom-0 z-[75] w-full max-w-sm sm:max-w-md bg-surface-container/98 backdrop-blur-xl border-l border-white/15 flex flex-col transition duration-300 ${
           isOpen ? 'visible pointer-events-auto' : 'invisible pointer-events-none'
         }`}
         style={{
@@ -103,7 +107,7 @@ export function SettingsPanel({ isOpen, onClose, initialTab = 'tools' }: Setting
           <button
             type="button"
             onClick={() => setActiveTab('tools')}
-            className={`flex-1 py-2 px-3 rounded-xl font-label text-xs uppercase tracking-wider font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            className={`flex-1 py-2 px-3 rounded-xl font-label text-xs uppercase tracking-wider font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
               activeTab === 'tools'
                 ? 'bg-primary/20 text-primary border border-primary/40 shadow-[0_0_12px_rgba(0,240,255,0.2)]'
                 : 'text-tertiary hover:text-white bg-surface-container-high/40 border border-white/5'
@@ -116,7 +120,7 @@ export function SettingsPanel({ isOpen, onClose, initialTab = 'tools' }: Setting
           <button
             type="button"
             onClick={() => setActiveTab('sheets')}
-            className={`flex-1 py-2 px-3 rounded-xl font-label text-xs uppercase tracking-wider font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer relative ${
+            className={`flex-1 py-2 px-3 rounded-xl font-label text-xs uppercase tracking-wider font-bold transition flex items-center justify-center gap-1.5 cursor-pointer relative ${
               activeTab === 'sheets'
                 ? 'bg-primary/20 text-primary border border-primary/40 shadow-[0_0_12px_rgba(0,240,255,0.2)]'
                 : 'text-tertiary hover:text-white bg-surface-container-high/40 border border-white/5'
@@ -143,7 +147,7 @@ export function SettingsPanel({ isOpen, onClose, initialTab = 'tools' }: Setting
               <button
                 type="button"
                 onClick={() => setSheetSubView('queue')}
-                className={`flex-1 py-1.5 px-2 rounded-lg font-label text-[11px] uppercase tracking-wider font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                className={`flex-1 py-1.5 px-2 rounded-lg font-label text-[11px] uppercase tracking-wider font-semibold transition-colors flex items-center justify-center gap-1 cursor-pointer ${
                   sheetSubView === 'queue'
                     ? 'bg-white/10 text-white border border-white/20'
                     : 'text-tertiary hover:text-white'
@@ -156,7 +160,7 @@ export function SettingsPanel({ isOpen, onClose, initialTab = 'tools' }: Setting
               <button
                 type="button"
                 onClick={() => setSheetSubView('upload')}
-                className={`flex-1 py-1.5 px-2 rounded-lg font-label text-[11px] uppercase tracking-wider font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                className={`flex-1 py-1.5 px-2 rounded-lg font-label text-[11px] uppercase tracking-wider font-semibold transition-colors flex items-center justify-center gap-1 cursor-pointer ${
                   sheetSubView === 'upload'
                     ? 'bg-primary/15 text-primary border border-primary/30'
                     : 'text-tertiary hover:text-white'
@@ -264,7 +268,7 @@ export function SettingsPanel({ isOpen, onClose, initialTab = 'tools' }: Setting
                     modifier,
                     label: rollLabel.trim() || `${diceCount}d${diceType}${modifier !== 0 ? (modifier > 0 ? `+${modifier}` : modifier) : ''}`,
                   })}
-                  className="px-4 py-2 bg-primary text-black font-bold font-label text-xs uppercase tracking-widest rounded-xl hover:shadow-[0_0_15px_rgba(0,240,255,0.4)] transition-all active:scale-95 cursor-pointer"
+                  className="px-4 py-2 bg-primary text-black font-bold font-label text-xs uppercase tracking-widest rounded-xl hover:shadow-[0_0_15px_rgba(0,240,255,0.4)] transition active:scale-95 cursor-pointer"
                 >
                   Roll
                 </button>

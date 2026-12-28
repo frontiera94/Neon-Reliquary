@@ -77,7 +77,7 @@ describe('Option A: Native Class Mechanics Integration', () => {
     )
 
     expect(screen.getByText(/hex weave & cackle/i)).toBeInTheDocument()
-    expect(screen.getByText(/cd fatture: 17/i)).toBeInTheDocument()
+    expect(screen.getByText(/cd fatture: 17|hex dc: 17/i)).toBeInTheDocument()
   })
 
   // 2. Knam (Bloodrager) native integration in Buffs & Effects

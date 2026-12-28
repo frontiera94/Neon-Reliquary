@@ -4,6 +4,7 @@ import type { Weapon } from '../../types/combat'
 import type { EffectiveWeaponCalculated } from '../../lib/stat-calc'
 import { parseDiceFormula, rollDie } from '../../lib/dice-engine'
 import { useTranslation, type Locale } from '../../i18n'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 
 export interface AttackResult {
   index: number
@@ -336,6 +337,8 @@ function handleConfirmCrit(index: number) {
   const totalDmgMod = effective.damageBonus + diceBonus
   const isRollingSequence = isAnimated && revealedCount < results.length
   const currentRollingAttack = isRollingSequence ? results[revealedCount] : null
+  const dialogRef = useRef<HTMLDivElement>(null)
+  useFocusTrap(dialogRef, isOpen)
 
   return (
     <AnimatePresence>
@@ -348,6 +351,7 @@ function handleConfirmCrit(index: number) {
           onClick={onClose}
         >
           <motion.div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label={isIt ? 'Attacco Completo' : 'Full Attack Routine'}
@@ -389,7 +393,7 @@ function handleConfirmCrit(index: number) {
                           ? 'Punti Ki esauriti'
                           : 'Spendi 1 Ki per un attacco extra nella raffica'
                       }
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-label font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1 ${
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-label font-bold uppercase tracking-wider transition cursor-pointer flex items-center gap-1 ${
                         kiExtraAttackActive
                           ? 'bg-secondary text-black shadow-[0_0_10px_rgba(217,70,239,0.4)]'
                           : 'bg-secondary/15 text-secondary border border-secondary/30 hover:bg-secondary/25 disabled:opacity-40 disabled:cursor-not-allowed'
@@ -496,7 +500,7 @@ function handleConfirmCrit(index: number) {
                         <button
                           type="button"
                           onClick={() => setIsPaused((p) => !p)}
-                          className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-surface-container hover:bg-white/10 border border-white/10 text-white font-label text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+                          className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-surface-container hover:bg-white/10 border border-white/10 text-white font-label text-xs uppercase tracking-wider transition flex items-center gap-1.5 cursor-pointer active:scale-95"
                           title={isPaused ? (isIt ? 'Riprendi tiro automatico' : 'Resume auto-roll') : (isIt ? 'Pausa sequenza' : 'Pause sequence')}
                         >
                           <span aria-hidden="true" className="material-symbols-outlined text-sm">
@@ -510,7 +514,7 @@ function handleConfirmCrit(index: number) {
                           <button
                             type="button"
                             onClick={handleStepNext}
-                            className="px-3 py-1.5 rounded-xl bg-primary/20 hover:bg-primary/30 border border-primary/40 text-primary font-label text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-[0_0_10px_rgba(0,240,255,0.2)]"
+                            className="px-3 py-1.5 rounded-xl bg-primary/20 hover:bg-primary/30 border border-primary/40 text-primary font-label text-xs uppercase tracking-wider transition flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-[0_0_10px_rgba(0,240,255,0.2)]"
                           >
                             <span aria-hidden="true" className="material-symbols-outlined text-sm">skip_next</span>
                             <span className="hidden sm:inline">{isIt ? 'Avanti' : 'Next'}</span>
@@ -552,7 +556,7 @@ function handleConfirmCrit(index: number) {
                       key={r.index}
                       initial={{ scale: 0.98, opacity: 0.8 }}
                       animate={{ scale: 1, opacity: 1 }}
-                      className="p-3.5 sm:p-4 rounded-2xl border border-primary/50 bg-primary/5 shadow-[0_0_20px_rgba(0,240,255,0.2)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 transition-all"
+                      className="p-3.5 sm:p-4 rounded-2xl border border-primary/50 bg-primary/5 shadow-[0_0_20px_rgba(0,240,255,0.2)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 transition"
                     >
                       <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                         <motion.div
@@ -603,7 +607,7 @@ function handleConfirmCrit(index: number) {
                   return (
                     <div
                       key={r.index}
-                      className="p-3.5 sm:p-4 rounded-2xl border border-white/5 bg-surface-container-high/40 opacity-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 transition-all"
+                      className="p-3.5 sm:p-4 rounded-2xl border border-white/5 bg-surface-container-high/40 opacity-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 transition"
                     >
                       <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                         <div className="w-12 h-12 rounded-xl flex items-center justify-center border border-white/5 bg-surface-container-lowest text-tertiary flex-shrink-0">
@@ -640,7 +644,7 @@ function handleConfirmCrit(index: number) {
                     initial={isAnimated ? { scale: 0.95, opacity: 0 } : false}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{ type: 'spring', damping: 20 }}
-                    className={`p-3.5 sm:p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 ${
+                    className={`p-3.5 sm:p-4 rounded-2xl border transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 ${
                       r.isCritThreat
                         ? 'bg-gradient-to-r from-secondary/15 via-secondary/10 to-surface-container-high/90 border-secondary/60 shadow-[0_0_25px_rgba(217,70,239,0.25)]'
                         : r.isNat1
@@ -651,7 +655,7 @@ function handleConfirmCrit(index: number) {
                     {/* Attack info */}
                     <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                       <div
-                        className={`w-12 h-12 rounded-xl flex items-center justify-center border flex-shrink-0 transition-all ${
+                        className={`w-12 h-12 rounded-xl flex items-center justify-center border flex-shrink-0 transition ${
                           r.isCritThreat
                             ? 'bg-secondary/20 border-secondary/60 shadow-[0_0_15px_rgba(217,70,239,0.35)]'
                             : r.isNat1
@@ -766,7 +770,7 @@ function handleConfirmCrit(index: number) {
                         {r.isCritThreat && !r.critConfirmation && !isConfirming && (
                           <button
                             onClick={() => handleConfirmCrit(r.index)}
-                            className="w-full sm:w-auto px-3.5 py-1.5 bg-gradient-to-r from-secondary to-fuchsia-600 hover:from-secondary hover:to-pink-500 text-black font-label text-[11px] font-black uppercase tracking-wider rounded-lg shadow-[0_0_14px_rgba(217,70,239,0.5)] hover:shadow-[0_0_20px_rgba(217,70,239,0.8)] transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5"
+                            className="w-full sm:w-auto px-3.5 py-1.5 bg-gradient-to-r from-secondary to-fuchsia-600 hover:from-secondary hover:to-pink-500 text-black font-label text-[11px] font-black uppercase tracking-wider rounded-lg shadow-[0_0_14px_rgba(217,70,239,0.5)] hover:shadow-[0_0_20px_rgba(217,70,239,0.8)] transition cursor-pointer active:scale-95 flex items-center justify-center gap-1.5"
                           >
                             <span aria-hidden="true" className="material-symbols-outlined text-xs font-bold">verified</span>
                             <span>{isIt ? 'Conferma Critico' : 'Confirm Crit'}</span>
@@ -785,7 +789,7 @@ onClick={() => {
                                   onRollDamage(label, bonus, true)
                                 }
                               }}
-                              className="w-full sm:w-auto px-3 py-1.5 font-label text-[11px] font-bold uppercase tracking-wider rounded-lg transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5 bg-secondary/25 hover:bg-secondary/35 border border-secondary text-secondary shadow-[0_0_12px_rgba(217,70,239,0.3)] hover:shadow-[0_0_18px_rgba(217,70,239,0.5)]"
+                              className="w-full sm:w-auto px-3 py-1.5 font-label text-[11px] font-bold uppercase tracking-wider rounded-lg transition cursor-pointer active:scale-95 flex items-center justify-center gap-1.5 bg-secondary/25 hover:bg-secondary/35 border border-secondary text-secondary shadow-[0_0_12px_rgba(217,70,239,0.3)] hover:shadow-[0_0_18px_rgba(217,70,239,0.5)]"
                             >
                               <span aria-hidden="true" className="material-symbols-outlined text-xs">swords</span>
                               <span>{isIt ? `Tira Danno Critico (x${weapon.critMultiplier})` : `Roll Crit Dmg (x${weapon.critMultiplier})`}</span>
@@ -801,7 +805,7 @@ onClick={() => {
                                   onRollDamage(label, bonus, false)
                                 }
                               }}
-                              className="w-full sm:w-auto px-3 py-1.5 font-label text-[11px] font-bold uppercase tracking-wider rounded-lg transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5 bg-surface-container-high hover:bg-surface-container-highest border border-white/10 hover:border-primary/40 text-primary"
+                              className="w-full sm:w-auto px-3 py-1.5 font-label text-[11px] font-bold uppercase tracking-wider rounded-lg transition cursor-pointer active:scale-95 flex items-center justify-center gap-1.5 bg-surface-container-high hover:bg-surface-container-highest border border-white/10 hover:border-primary/40 text-primary"
                             >
                               <span aria-hidden="true" className="material-symbols-outlined text-xs">swords</span>
                               <span>{isIt ? 'Tira Danno Normale' : 'Roll Normal Dmg'}</span>
@@ -819,7 +823,7 @@ onClick={() => {
                                 onRollDamage(label, bonus, false)
                               }
                             }}
-                            className="w-full sm:w-auto px-3.5 py-1.5 font-label text-[11px] font-bold uppercase tracking-wider rounded-lg transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5 bg-primary/20 hover:bg-primary/30 border border-primary/40 text-primary hover:shadow-[0_0_12px_rgba(0,240,255,0.25)]"
+                            className="w-full sm:w-auto px-3.5 py-1.5 font-label text-[11px] font-bold uppercase tracking-wider rounded-lg transition cursor-pointer active:scale-95 flex items-center justify-center gap-1.5 bg-primary/20 hover:bg-primary/30 border border-primary/40 text-primary hover:shadow-[0_0_12px_rgba(0,240,255,0.25)]"
                           >
                             <span aria-hidden="true" className="material-symbols-outlined text-xs">swords</span>
                             <span>{isIt ? 'Tira Danno' : 'Roll Dmg'} ({r.damageOverride ? r.damageOverride.dice : weapon.damageDice}{(r.damageOverride ? r.damageOverride.bonus : totalDmgMod) >= 0 ? `+${r.damageOverride ? r.damageOverride.bonus : totalDmgMod}` : (r.damageOverride ? r.damageOverride.bonus : totalDmgMod)})</span>
@@ -838,7 +842,7 @@ onClick={() => {
                 {sneakAttackDice && onRollExtraDice && (
                   <button
                     onClick={onRollExtraDice}
-                    className="px-3.5 py-1.5 rounded-xl bg-surface-container-high border border-secondary/40 text-secondary hover:bg-secondary/20 font-label text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+                    className="px-3.5 py-1.5 rounded-xl bg-surface-container-high border border-secondary/40 text-secondary hover:bg-secondary/20 font-label text-xs uppercase tracking-wider transition flex items-center gap-1.5 cursor-pointer active:scale-95"
                   >
                     <span aria-hidden="true" className="material-symbols-outlined text-sm">casino</span>
                     <span>{isIt ? `Tira ${extraDiceLabel ?? 'Extra'} (${sneakAttackDice})` : `Roll ${extraDiceLabel ?? 'Extra'} (${sneakAttackDice})`}</span>
@@ -848,7 +852,7 @@ onClick={() => {
 
               <button
                 onClick={onClose}
-                className="px-5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-label text-xs uppercase tracking-wider transition-all cursor-pointer ml-auto"
+                className="px-5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-label text-xs uppercase tracking-wider transition-colors cursor-pointer ml-auto"
               >
                 {isIt ? 'Chiudi Routine' : 'Close Routine'}
               </button>

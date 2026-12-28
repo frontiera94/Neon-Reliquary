@@ -59,7 +59,7 @@ export function StepCard({
     <div
       data-testid={`guided-step-${stepNumber}`}
       data-status={status}
-      className={`rounded-2xl border transition-all ${
+      className={`rounded-2xl border transition ${
         isActive
           ? 'border-primary/50 bg-surface-container-high/90 shadow-[0_0_24px_rgba(0,240,255,0.14)]'
           : isDone

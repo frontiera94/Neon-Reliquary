@@ -7,6 +7,7 @@ import { useSessionStore } from '../../store/useSessionStore'
 import { callChatApi } from '../../lib/chat-client'
 import type { ChatMessage } from '../../store/useChatStore'
 import { useTranslation } from '../../i18n'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 
 export function ChatModal() {
   const { t } = useTranslation()
@@ -34,6 +35,8 @@ export function ChatModal() {
   const [text, setText] = useState('')
   const bottomRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
+  useFocusTrap(dialogRef, isOpen)
 
   useEffect(() => {
     if (isOpen) {
@@ -112,6 +115,7 @@ export function ChatModal() {
           onClick={closeChat}
         >
           <motion.div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label={t('chat.title')}
@@ -162,7 +166,7 @@ export function ChatModal() {
                         key={s}
                         onClick={() => void sendMessage(s)}
                         disabled={!character}
-                        className="text-left font-label text-xs px-3.5 py-2.5 bg-surface-container-high border border-white/10 rounded-xl hover:border-primary/40 hover:bg-primary/5 hover:text-primary transition-all text-on-surface-variant cursor-pointer"
+                        className="text-left font-label text-xs px-3.5 py-2.5 bg-surface-container-high border border-white/10 rounded-xl hover:border-primary/40 hover:bg-primary/5 hover:text-primary transition-colors text-on-surface-variant cursor-pointer"
                       >
                         {s}
                       </button>
@@ -243,7 +247,7 @@ export function ChatModal() {
                 onClick={() => void sendMessage(text)}
                 disabled={isLoading || !text.trim() || !character}
                 aria-label={t('chat.send')}
-                className="flex-shrink-0 w-12 h-12 bg-primary text-black rounded-xl font-bold flex items-center justify-center hover:shadow-[0_0_20px_rgba(0,240,255,0.45)] transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:shadow-none cursor-pointer"
+                className="flex-shrink-0 w-12 h-12 bg-primary text-black rounded-xl font-bold flex items-center justify-center hover:shadow-[0_0_20px_rgba(0,240,255,0.45)] transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:shadow-none cursor-pointer"
               >
                 {isLoading ? (
                   <div style={{

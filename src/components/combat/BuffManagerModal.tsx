@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { nanoid } from 'nanoid'
 import { useCharacterStore } from '../../store/useCharacterStore'
@@ -6,6 +6,7 @@ import { useSessionStore } from '../../store/useSessionStore'
 import { BUFF_PRESETS } from '../../lib/buff-presets'
 import type { BuffToggle, ConditionType } from '../../types/combat'
 import { useTranslation, getConditionInfo } from '../../i18n'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 
 interface BuffManagerModalProps {
   isOpen: boolean
@@ -27,6 +28,8 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
   const isIt = locale === 'it'
 
   const [activeTab, setActiveTab] = useState<'presets' | 'active' | 'create' | 'conditions'>(initialTab)
+  const dialogRef = useRef<HTMLElement>(null)
+  useFocusTrap(dialogRef, isOpen)
 
   useEffect(() => {
     if (!isOpen) return
@@ -130,6 +133,7 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
         onClick={onClose}
       >
         <motion.section
+          ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-label={isIt ? 'Gestione Buff e Condizioni' : 'Buff & Condition Manager'}
@@ -168,7 +172,7 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
           <div className="p-2 border-b border-white/10 bg-surface-container-lowest/80 flex gap-1.5 overflow-x-auto">
             <button
               onClick={() => setActiveTab('presets')}
-              className={`flex-1 min-w-[110px] py-2 px-3 rounded-xl font-label text-xs uppercase tracking-wider text-center transition-all cursor-pointer font-bold ${
+              className={`flex-1 min-w-[110px] py-2 px-3 rounded-xl font-label text-xs uppercase tracking-wider text-center transition cursor-pointer font-bold ${
                 activeTab === 'presets'
                   ? 'bg-primary text-black shadow-[0_0_15px_rgba(0,240,255,0.4)]'
                   : 'text-slate-300 hover:text-white hover:bg-white/5'
@@ -178,7 +182,7 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
             </button>
             <button
               onClick={() => setActiveTab('active')}
-              className={`flex-1 min-w-[110px] py-2 px-3 rounded-xl font-label text-xs uppercase tracking-wider text-center transition-all cursor-pointer font-bold ${
+              className={`flex-1 min-w-[110px] py-2 px-3 rounded-xl font-label text-xs uppercase tracking-wider text-center transition cursor-pointer font-bold ${
                 activeTab === 'active'
                   ? 'bg-primary text-black shadow-[0_0_15px_rgba(0,240,255,0.4)]'
                   : 'text-slate-300 hover:text-white hover:bg-white/5'
@@ -188,7 +192,7 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
             </button>
             <button
               onClick={() => setActiveTab('create')}
-              className={`flex-1 min-w-[110px] py-2 px-3 rounded-xl font-label text-xs uppercase tracking-wider text-center transition-all cursor-pointer font-bold ${
+              className={`flex-1 min-w-[110px] py-2 px-3 rounded-xl font-label text-xs uppercase tracking-wider text-center transition cursor-pointer font-bold ${
                 activeTab === 'create'
                   ? 'bg-primary text-black shadow-[0_0_15px_rgba(0,240,255,0.4)]'
                   : 'text-slate-300 hover:text-white hover:bg-white/5'
@@ -198,7 +202,7 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
             </button>
             <button
               onClick={() => setActiveTab('conditions')}
-              className={`flex-1 min-w-[110px] py-2 px-3 rounded-xl font-label text-xs uppercase tracking-wider text-center transition-all cursor-pointer font-bold ${
+              className={`flex-1 min-w-[110px] py-2 px-3 rounded-xl font-label text-xs uppercase tracking-wider text-center transition cursor-pointer font-bold ${
                 activeTab === 'conditions'
                   ? 'bg-secondary text-white shadow-[0_0_15px_rgba(217,70,239,0.4)]'
                   : 'text-slate-300 hover:text-white hover:bg-white/5'
@@ -218,7 +222,7 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
                   return (
                     <div
                       key={preset.id}
-                      className={`p-4 rounded-2xl border transition-all flex flex-col justify-between ${
+                      className={`p-4 rounded-2xl border transition flex flex-col justify-between ${
                         isActive
                           ? 'border-primary/60 bg-primary/10 shadow-[0_0_20px_rgba(0,240,255,0.15)]'
                           : 'border-white/10 bg-surface-container-high/40 hover:border-white/20 hover:bg-surface-container-high/60'
@@ -246,7 +250,7 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
 
                       <button
                         onClick={() => handleTogglePreset(preset)}
-                        className={`w-full py-2 rounded-xl font-label text-xs uppercase tracking-wider font-bold transition-all cursor-pointer active:scale-[0.98] ${
+                        className={`w-full py-2 rounded-xl font-label text-xs uppercase tracking-wider font-bold transition cursor-pointer active:scale-[0.98] ${
                           isActive
                             ? 'bg-error text-white hover:bg-error/90 shadow-[0_0_12px_rgba(255,75,96,0.3)]'
                             : 'bg-primary/15 border border-primary/40 text-primary hover:bg-primary hover:text-black hover:shadow-[0_0_15px_rgba(0,240,255,0.3)]'
@@ -273,7 +277,7 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
                     return (
                       <div
                         key={buff.id}
-                        className={`p-4 rounded-2xl border transition-all flex items-center justify-between gap-4 ${
+                        className={`p-4 rounded-2xl border transition flex items-center justify-between gap-4 ${
                           isActive
                             ? 'border-primary/50 bg-primary/10 shadow-[0_0_15px_rgba(0,240,255,0.1)]'
                             : 'border-white/10 bg-surface-container-high/40'
@@ -323,7 +327,7 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
                         <div className="flex items-center gap-2 flex-shrink-0">
                           <button
                             onClick={() => toggleBuff(char.id, buff.id)}
-                            className={`px-4 py-1.5 rounded-xl font-label text-xs uppercase font-bold tracking-wider transition-all cursor-pointer active:scale-95 ${
+                            className={`px-4 py-1.5 rounded-xl font-label text-xs uppercase font-bold tracking-wider transition cursor-pointer active:scale-95 ${
                               isActive
                                 ? 'bg-primary text-black shadow-[0_0_12px_rgba(0,240,255,0.35)]'
                                 : 'bg-white/5 border border-white/10 text-slate-300 hover:text-white hover:bg-white/10'
@@ -364,7 +368,7 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={isIt ? 'es. Favore Divino, Grazia del Gatto, Eroismo...' : "e.g. Divine Favor, Cat's Grace, Heroism..."}
-                    className="w-full bg-surface-container-highest/60 border border-white/10 rounded-xl px-3.5 py-2.5 font-body text-sm text-white placeholder:text-slate-500 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
+                    className="w-full bg-surface-container-highest/60 border border-white/10 rounded-xl px-3.5 py-2.5 font-body text-sm text-white placeholder:text-slate-500 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition"
                   />
                 </div>
 
@@ -414,7 +418,7 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
                       <button
                         type="button"
                         onClick={() => setSaveType('all')}
-                        className={`font-label text-xs uppercase px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                        className={`font-label text-xs uppercase px-2.5 py-1 rounded-lg font-bold transition cursor-pointer ${
                           saveType === 'all'
                             ? 'bg-primary text-black shadow-[0_0_8px_rgba(0,240,255,0.3)]'
                             : 'bg-white/5 border border-white/10 text-slate-300 hover:text-white'
@@ -425,7 +429,7 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
                       <button
                         type="button"
                         onClick={() => setSaveType('specific')}
-                        className={`font-label text-xs uppercase px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                        className={`font-label text-xs uppercase px-2.5 py-1 rounded-lg font-bold transition cursor-pointer ${
                           saveType === 'specific'
                             ? 'bg-primary text-black shadow-[0_0_8px_rgba(0,240,255,0.3)]'
                             : 'bg-white/5 border border-white/10 text-slate-300 hover:text-white'
@@ -569,7 +573,7 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
 
                 <button
                   type="submit"
-                  className="w-full py-3 mt-4 rounded-xl bg-primary text-black font-label text-sm uppercase tracking-widest hover:shadow-[0_0_20px_rgba(0,240,255,0.4)] transition-all font-bold cursor-pointer active:scale-[0.99]"
+                  className="w-full py-3 mt-4 rounded-xl bg-primary text-black font-label text-sm uppercase tracking-widest hover:shadow-[0_0_20px_rgba(0,240,255,0.4)] transition font-bold cursor-pointer active:scale-[0.99]"
                 >
                   {isIt ? 'Crea Buff Personalizzato' : 'Manifest Custom Buff'}
                 </button>
@@ -585,7 +589,7 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
                   return (
                     <div
                       key={cond}
-                      className={`p-4 rounded-2xl border transition-all flex flex-col justify-between ${
+                      className={`p-4 rounded-2xl border transition flex flex-col justify-between ${
                         isActive
                           ? 'border-error/60 bg-error/15 shadow-[0_0_20px_rgba(255,75,96,0.2)]'
                           : 'border-white/10 bg-surface-container-high/40 hover:border-white/20 hover:bg-surface-container-high/60'
@@ -621,7 +625,7 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
 
                       <button
                         onClick={() => toggleCondition(char.id, cond)}
-                        className={`w-full mt-3.5 py-2 rounded-xl font-label text-xs uppercase tracking-wider font-bold transition-all cursor-pointer active:scale-[0.98] ${
+                        className={`w-full mt-3.5 py-2 rounded-xl font-label text-xs uppercase tracking-wider font-bold transition cursor-pointer active:scale-[0.98] ${
                           isActive
                             ? 'bg-error text-white hover:bg-error/90 shadow-[0_0_12px_rgba(255,75,96,0.3)]'
                             : 'bg-white/5 border border-white/15 text-slate-200 hover:bg-primary/20 hover:text-primary hover:border-primary/50 hover:shadow-[0_0_12px_rgba(0,240,255,0.2)]'

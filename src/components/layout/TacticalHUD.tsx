@@ -68,7 +68,7 @@ export function TacticalHUD() {
             <CloudSyncBadge />
             <button
               onClick={() => navigate('/characters')}
-              className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 bg-surface-container/90 backdrop-blur-sm border border-white/15 text-white font-label text-xs sm:text-sm rounded-xl hover:border-primary/50 hover:bg-primary/10 hover:text-primary transition-all cursor-pointer"
+              className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 bg-surface-container/90 backdrop-blur-sm border border-white/15 text-white font-label text-xs sm:text-sm rounded-xl hover:border-primary/50 hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-sm text-primary">account_circle</span>
               <span className="hidden sm:inline">{t('hud.characterSwitcher')}</span>
@@ -76,7 +76,7 @@ export function TacticalHUD() {
             <button
               onClick={() => setSettingsOpen(true)}
               aria-label={t('hud.settings')}
-              className="p-1.5 text-tertiary hover:text-primary transition-all duration-300 rounded-lg hover:bg-white/5 cursor-pointer relative"
+              className="p-1.5 text-tertiary hover:text-primary transition-colors duration-300 rounded-lg hover:bg-white/5 cursor-pointer relative"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base md:text-lg">settings</span>
               {newSheetsCount > 0 && (
@@ -179,11 +179,11 @@ export function TacticalHUD() {
                   if (e.key === 'Enter' || e.key === ' ') setHpPopoverOpen((prev) => !prev)
                 }}
                 aria-label={t('hud.manageHp')}
-                className="cursor-pointer group py-1 px-2 rounded-xl bg-surface-container/50 xl:bg-transparent border border-white/[0.06] xl:border-transparent hover:bg-white/[0.05] transition-all"
+                className="cursor-pointer group py-1 px-2 rounded-xl bg-surface-container/50 xl:bg-transparent border border-white/[0.06] xl:border-transparent hover:bg-white/[0.05] transition-colors"
               >
                 <div className="h-2.5 w-full bg-surface-container-lowest rounded-full overflow-hidden border border-white/[0.1] relative">
                   <div
-                    className="h-full rounded-full transition-all duration-300"
+                    className="h-full rounded-full transition-[width] duration-300"
                     style={{
                       width: `${pctCurrent}%`,
                       background:
@@ -199,7 +199,7 @@ export function TacticalHUD() {
                   />
                   {tempHp > 0 && (
                     <div
-                      className="h-full absolute top-0 rounded-r-full transition-all duration-300"
+                      className="h-full absolute top-0 rounded-r-full transition-colors duration-300"
                       style={{
                         left: `${pctCurrent}%`,
                         width: `${pctTemp}%`,
@@ -210,7 +210,7 @@ export function TacticalHUD() {
                   )}
                   {nonlethalDamage > 0 && (
                     <div
-                      className="h-full absolute top-0 transition-all duration-300"
+                      className="h-full absolute top-0 transition-colors duration-300"
                       style={{
                         left: `${Math.max(0, pctCurrent - pctNonlethal)}%`,
                         width: `${pctNonlethal}%`,
@@ -313,14 +313,14 @@ export function TacticalHUD() {
                 <button
                   onClick={() => cycleTo(-1)}
                   aria-label={t('hud.previousCharacter')}
-                  className="p-1.5 text-tertiary hover:text-primary transition-all duration-300 rounded-lg hover:bg-white/5 cursor-pointer"
+                  className="p-1.5 text-tertiary hover:text-primary transition-colors duration-300 rounded-lg hover:bg-white/5 cursor-pointer"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-base md:text-lg">chevron_left</span>
                 </button>
                 <button
                   onClick={() => cycleTo(1)}
                   aria-label={t('hud.nextCharacter')}
-                  className="p-1.5 text-tertiary hover:text-primary transition-all duration-300 rounded-lg hover:bg-white/5 cursor-pointer"
+                  className="p-1.5 text-tertiary hover:text-primary transition-colors duration-300 rounded-lg hover:bg-white/5 cursor-pointer"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-base md:text-lg">chevron_right</span>
                 </button>
@@ -334,7 +334,7 @@ export function TacticalHUD() {
             <button
               onClick={() => setSettingsOpen(true)}
               aria-label={t('hud.settings')}
-              className="p-1.5 text-tertiary hover:text-primary transition-all duration-300 rounded-lg hover:bg-white/5 cursor-pointer relative"
+              className="p-1.5 text-tertiary hover:text-primary transition-colors duration-300 rounded-lg hover:bg-white/5 cursor-pointer relative"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base md:text-lg">settings</span>
               {newSheetsCount > 0 && (

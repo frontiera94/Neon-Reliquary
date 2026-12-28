@@ -84,7 +84,7 @@ export function DailyResourcePips({ characterId, resource, spent, compact = fals
                 layout
                 animate={{ scale: isSpent ? 0.95 : 1 }}
                 transition={SNAPPY_SPRING}
-                className={`block transition-all group-hover:scale-110 ${
+                className={`block transition group-hover:scale-110 ${
                   isSpent
                     ? 'w-2.5 h-2.5 rounded-full border border-white/20 bg-surface-container-highest'
                     : 'w-2.5 h-2.5 rounded-full bg-primary shadow-[0_0_8px_rgba(0,240,255,0.55)]'
@@ -147,7 +147,7 @@ export function BuffResourceToggle({
         whileHover={{ scale: 1.006 }}
         whileTap={{ scale: 0.985 }}
         transition={TACTICAL_SPRING}
-        className="w-full flex items-start justify-between gap-3 p-4 border rounded-xl transition-all cursor-pointer text-left bg-surface-container/90 backdrop-blur-sm hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+        className="w-full flex items-start justify-between gap-3 p-4 border rounded-xl transition cursor-pointer text-left bg-surface-container/90 backdrop-blur-sm hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
         style={
           isActive
             ? {
@@ -200,7 +200,7 @@ export function BuffResourceToggle({
           </div>
         </div>
         <span
-          className="font-label text-[10px] uppercase tracking-widest px-2.5 py-0.5 flex-shrink-0 border rounded-full transition-all font-bold"
+          className="font-label text-[10px] uppercase tracking-widest px-2.5 py-0.5 flex-shrink-0 border rounded-full transition-colors font-bold"
           style={
             isActive
               ? { color: hex, borderColor: hex, boxShadow: `0 0 8px ${hex}` }

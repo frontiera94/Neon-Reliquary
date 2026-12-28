@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
 import { useCharacterStore } from '../store/useCharacterStore'
@@ -20,6 +20,7 @@ import {
   translateCompanionType,
 } from '../i18n'
 import { STAGGER_CONTAINER, STAGGER_ITEM, SNAPPY_SPRING } from '../lib/motion-presets'
+import { useFocusTrap } from '../hooks/useFocusTrap'
 
 const ABILITY_KEYS = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const
 const ABILITY_NAMES: Record<string, string> = {
@@ -58,6 +59,10 @@ export function CompanionPage() {
   const [selectedCompanionId, setSelectedCompanionId] = useState<string | null>(null)
   const [showManifestModal, setShowManifestModal] = useState(false)
   const [showDismissModal, setShowDismissModal] = useState(false)
+  const manifestModalRef = useRef<HTMLDivElement>(null)
+  const dismissModalRef = useRef<HTMLDivElement>(null)
+  useFocusTrap(manifestModalRef, showManifestModal)
+  useFocusTrap(dismissModalRef, showDismissModal)
 
   useEffect(() => {
     if (!showManifestModal && !showDismissModal) return
@@ -113,7 +118,7 @@ export function CompanionPage() {
           {COMPANION_PRESETS.map((preset) => (
             <div
               key={preset.id}
-              className="bg-surface-container/70 backdrop-blur-md border border-white/10 hover:border-primary/50 rounded-2xl p-6 transition-all duration-300 hover:shadow-[0_0_25px_rgba(0,240,255,0.15)] flex flex-col justify-between gap-4 group"
+              className="bg-surface-container/70 backdrop-blur-md border border-white/10 hover:border-primary/50 rounded-2xl p-6 transition duration-300 hover:shadow-[0_0_25px_rgba(0,240,255,0.15)] flex flex-col justify-between gap-4 group"
             >
               <div className="flex items-start gap-4">
                 {preset.portrait ? (
@@ -155,7 +160,7 @@ export function CompanionPage() {
                     setCompanion(char.id, preset)
                     setActiveCompanion(char.id, preset.id)
                   }}
-                  className="px-4 py-2 bg-gradient-to-r from-primary to-cyan-400 text-on-primary font-label text-xs uppercase tracking-wider font-bold rounded-xl hover:shadow-[0_0_15px_rgba(0,240,255,0.3)] transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+                  className="px-4 py-2 bg-gradient-to-r from-primary to-cyan-400 text-on-primary font-label text-xs uppercase tracking-wider font-bold rounded-xl hover:shadow-[0_0_15px_rgba(0,240,255,0.3)] transition cursor-pointer flex items-center gap-1.5 active:scale-95"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-sm">add</span>
                   {t('companion.manifest')}
@@ -233,7 +238,7 @@ export function CompanionPage() {
                 <button
                   key={comp.id}
                   onClick={() => handleSelectCompanion(comp)}
-                  className={`px-3 py-1 font-label text-xs uppercase tracking-wider rounded-xl transition-all flex items-center gap-1.5 border cursor-pointer ${
+                  className={`px-3 py-1 font-label text-xs uppercase tracking-wider rounded-xl transition flex items-center gap-1.5 border cursor-pointer ${
                     isSelected
                       ? 'border-primary text-primary bg-primary/20 shadow-[0_0_10px_rgba(0,240,255,0.2)] font-bold'
                       : 'border-white/10 text-tertiary hover:text-white hover:bg-white/5'
@@ -264,7 +269,7 @@ export function CompanionPage() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowManifestModal(true)}
-            className="px-3 py-1.5 rounded-xl border border-primary/30 text-primary hover:bg-primary/10 font-label text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-3 py-1.5 rounded-xl border border-primary/30 text-primary hover:bg-primary/10 font-label text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
             title={isIt ? 'Sostituisci compagno con un altro modello' : 'Replace companion with another preset'}
           >
             <span aria-hidden="true" className="material-symbols-outlined text-sm">swap_horiz</span>
@@ -272,7 +277,7 @@ export function CompanionPage() {
           </button>
           <button
             onClick={() => setShowDismissModal(true)}
-            className="px-3 py-1.5 rounded-xl border border-error/30 text-error hover:bg-error/10 font-label text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-3 py-1.5 rounded-xl border border-error/30 text-error hover:bg-error/10 font-label text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
             title={isIt ? 'Congeda compagno' : 'Dismiss / release companion'}
           >
             <span aria-hidden="true" className="material-symbols-outlined text-sm">person_remove</span>
@@ -366,7 +371,7 @@ export function CompanionPage() {
           <div className="mt-6 flex items-center gap-3">
             <button
               onClick={() => adjustCompanionHp(char.id, activeCompanion.id, -hpDelta, activeCompanion.maxHp)}
-              className="px-4 py-2 bg-error-container text-on-error-container hover:brightness-125 rounded-xl transition-all font-label text-xs uppercase tracking-widest cursor-pointer active:scale-95"
+              className="px-4 py-2 bg-error-container text-on-error-container hover:brightness-125 rounded-xl transition font-label text-xs uppercase tracking-widest cursor-pointer active:scale-95"
               aria-label={isIt ? 'Riduci PF compagno' : 'Decrease companion HP'}
             >
               {t('companion.damageBtn')}
@@ -381,7 +386,7 @@ export function CompanionPage() {
             />
             <button
               onClick={() => adjustCompanionHp(char.id, activeCompanion.id, hpDelta, activeCompanion.maxHp)}
-              className="px-4 py-2 bg-primary-container text-on-primary-container hover:brightness-125 rounded-xl transition-all font-label text-xs uppercase tracking-widest cursor-pointer active:scale-95"
+              className="px-4 py-2 bg-primary-container text-on-primary-container hover:brightness-125 rounded-xl transition font-label text-xs uppercase tracking-widest cursor-pointer active:scale-95"
               aria-label={isIt ? 'Aumenta PF compagno' : 'Increase companion HP'}
             >
               {t('hud.heal')}
@@ -392,7 +397,7 @@ export function CompanionPage() {
             {tempEdit === null ? (
               <button
                 onClick={() => setTempEdit(String(tempHp))}
-                className="px-3 py-1.5 bg-surface-container-lowest font-label text-xs text-primary hover:bg-surface-container-high rounded-xl transition-all cursor-pointer border border-primary/20"
+                className="px-3 py-1.5 bg-surface-container-lowest font-label text-xs text-primary hover:bg-surface-container-high rounded-xl transition-colors cursor-pointer border border-primary/20"
               >
                 {t('hud.temp').toUpperCase()} {t('hud.hp')}: {tempHp}
               </button>
@@ -446,7 +451,7 @@ export function CompanionPage() {
                   : `${activeCompanion.name} Initiative`,
               })
             }
-            className="bg-surface-container-low/80 rounded-xl p-4 text-left hover:bg-surface-container-high/80 border border-white/5 hover:border-primary/40 transition-all cursor-pointer group"
+            className="bg-surface-container-low/80 rounded-xl p-4 text-left hover:bg-surface-container-high/80 border border-white/5 hover:border-primary/40 transition-colors cursor-pointer group"
           >
             <p className="font-label text-[10px] uppercase tracking-widest text-primary font-semibold">
               {t('companion.initiative')}
@@ -472,7 +477,7 @@ export function CompanionPage() {
                 ],
               })
             }
-            className="bg-surface-container-low/80 rounded-xl p-4 text-left hover:bg-surface-container-high/80 border border-white/5 hover:border-secondary/40 transition-all cursor-pointer group"
+            className="bg-surface-container-low/80 rounded-xl p-4 text-left hover:bg-surface-container-high/80 border border-white/5 hover:border-secondary/40 transition-colors cursor-pointer group"
           >
             <p className="font-label text-[10px] uppercase tracking-widest text-secondary font-semibold">
               {t('companion.fortitude')}
@@ -498,7 +503,7 @@ export function CompanionPage() {
                 ],
               })
             }
-            className="bg-surface-container-low/80 rounded-xl p-4 text-left hover:bg-surface-container-high/80 border border-white/5 hover:border-secondary/40 transition-all cursor-pointer group"
+            className="bg-surface-container-low/80 rounded-xl p-4 text-left hover:bg-surface-container-high/80 border border-white/5 hover:border-secondary/40 transition-colors cursor-pointer group"
           >
             <p className="font-label text-[10px] uppercase tracking-widest text-secondary font-semibold">
               {t('companion.reflex')}
@@ -524,7 +529,7 @@ export function CompanionPage() {
                 ],
               })
             }
-            className="col-span-2 bg-surface-container-low/80 rounded-xl p-4 text-left hover:bg-surface-container-high/80 border border-white/5 hover:border-secondary/40 transition-all cursor-pointer group"
+            className="col-span-2 bg-surface-container-low/80 rounded-xl p-4 text-left hover:bg-surface-container-high/80 border border-white/5 hover:border-secondary/40 transition-colors cursor-pointer group"
           >
             <p className="font-label text-[10px] uppercase tracking-widest text-secondary font-semibold">
               {t('companion.willpower')}
@@ -560,7 +565,7 @@ export function CompanionPage() {
                       : `${activeCompanion.name} ${fullAbility} Check`,
                   })
                 }
-                className="bg-surface-container-low/80 rounded-xl p-3 hover:bg-surface-container-high/80 hover:shadow-[0_0_15px_rgba(0,240,255,0.2)] transition-all text-center cursor-pointer border border-white/5 hover:border-primary/40 active:scale-95"
+                className="bg-surface-container-low/80 rounded-xl p-3 hover:bg-surface-container-high/80 hover:shadow-[0_0_15px_rgba(0,240,255,0.2)] transition text-center cursor-pointer border border-white/5 hover:border-primary/40 active:scale-95"
               >
                 <span className="font-label text-[10px] text-tertiary uppercase block">
                   {translateAbilityShort(key, locale)}
@@ -632,7 +637,7 @@ export function CompanionPage() {
                         ],
                       })
                     }
-                    className="flex-1 py-3 bg-gradient-to-r from-primary to-cyan-400 text-on-primary font-label text-xs uppercase tracking-widest hover:shadow-[0_0_20px_rgba(0,240,255,0.3)] rounded-xl transition-all font-bold cursor-pointer active:scale-95"
+                    className="flex-1 py-3 bg-gradient-to-r from-primary to-cyan-400 text-on-primary font-label text-xs uppercase tracking-widest hover:shadow-[0_0_20px_rgba(0,240,255,0.3)] rounded-xl transition font-bold cursor-pointer active:scale-95"
                   >
                     {t('companion.strike')} (+{totalAttack})
                   </button>
@@ -659,7 +664,7 @@ export function CompanionPage() {
                         ],
                       })
                     }}
-                    className="flex-1 py-3 border border-secondary text-secondary font-label text-xs uppercase tracking-widest hover:bg-secondary/10 rounded-xl transition-all font-semibold cursor-pointer active:scale-95"
+                    className="flex-1 py-3 border border-secondary text-secondary font-label text-xs uppercase tracking-widest hover:bg-secondary/10 rounded-xl transition font-semibold cursor-pointer active:scale-95"
                   >
                     {isIt ? 'Danni' : 'Dmg'} ({atk.damageDice})
                   </button>
@@ -700,7 +705,7 @@ export function CompanionPage() {
                       ],
                     })
                   }
-                  className="w-full bg-surface-container-low/80 hover:bg-surface-container-high/80 p-3.5 rounded-xl flex items-center justify-between border border-white/5 hover:border-primary/40 transition-all text-left cursor-pointer group active:scale-[0.99]"
+                  className="w-full bg-surface-container-low/80 hover:bg-surface-container-high/80 p-3.5 rounded-xl flex items-center justify-between border border-white/5 hover:border-primary/40 transition text-left cursor-pointer group active:scale-[0.99]"
                 >
                   <div>
                     <span className="font-headline text-sm font-bold text-white">
@@ -780,7 +785,7 @@ export function CompanionPage() {
               <div key={cond} className="relative group">
                 <button
                   onClick={() => toggleCompanionCondition(char.id, activeCompanion.id, cond)}
-                  className={`px-3 py-1.5 font-label text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 font-label text-xs uppercase tracking-wider rounded-xl transition cursor-pointer ${
                     isActive
                       ? 'bg-error-container text-white border border-error shadow-[0_0_12px_rgba(255,107,125,0.4)] font-bold'
                       : 'bg-surface-container-low/80 text-tertiary hover:text-error hover:bg-error-container/30 border border-white/10'
@@ -814,6 +819,7 @@ export function CompanionPage() {
               }}
             >
               <div
+                ref={manifestModalRef}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="companion-manifest-modal-title"
@@ -931,6 +937,7 @@ export function CompanionPage() {
               }}
             >
               <div
+                ref={dismissModalRef}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="companion-dismiss-modal-title"
@@ -964,7 +971,7 @@ export function CompanionPage() {
                       setSelectedCompanionId(null)
                       setShowDismissModal(false)
                     }}
-                    className="px-4 py-2 rounded-xl bg-error/20 hover:bg-error text-error hover:text-white border border-error/40 font-label text-xs uppercase tracking-wider font-bold transition-all cursor-pointer shadow-[0_0_15px_rgba(255,80,80,0.2)]"
+                    className="px-4 py-2 rounded-xl bg-error/20 hover:bg-error text-error hover:text-white border border-error/40 font-label text-xs uppercase tracking-wider font-bold transition cursor-pointer shadow-[0_0_15px_rgba(255,80,80,0.2)]"
                   >
                     {t('companion.confirmDismiss')}
                   </button>

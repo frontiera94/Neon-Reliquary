@@ -161,7 +161,7 @@ export function SheetQueueList() {
                 key={key}
                 type="button"
                 onClick={() => setFilter(key)}
-                className={`px-2 py-1 font-label text-[10px] uppercase tracking-wider rounded-lg transition-all cursor-pointer ${
+                className={`px-2 py-1 font-label text-[10px] uppercase tracking-wider rounded-lg transition-colors cursor-pointer ${
                   filter === key
                     ? 'bg-primary/20 text-primary border border-primary/40 font-bold'
                     : 'text-tertiary hover:text-white bg-surface-container-high/40 border border-white/5'
@@ -213,7 +213,7 @@ export function SheetQueueList() {
           {filteredSheets.map((sheet) => (
             <div
               key={sheet.id}
-              className={`p-3.5 rounded-xl border transition-all ${
+              className={`p-3.5 rounded-xl border transition ${
                 sheet.status === 'new'
                   ? 'bg-surface-container-high/80 border-primary/30 shadow-[0_0_15px_rgba(0,240,255,0.06)]'
                   : 'bg-surface-container-high/40 border-white/5'
@@ -261,7 +261,7 @@ export function SheetQueueList() {
                   <button
                     type="button"
                     onClick={() => downloadSheet(sheet.id, sheet.fileName)}
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/30 text-primary hover:bg-primary/20 font-label text-[10px] uppercase tracking-wider font-bold transition-all cursor-pointer"
+                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/30 text-primary hover:bg-primary/20 font-label text-[10px] uppercase tracking-wider font-bold transition-colors cursor-pointer"
                     title={t('sheets.downloadPdf')}
                   >
                     <span aria-hidden="true" className="material-symbols-outlined text-xs">download</span>

@@ -87,7 +87,7 @@ export function SpellUsePips({
                 layout
                 animate={{ scale: isSpent ? 0.95 : 1 }}
                 transition={SNAPPY_SPRING}
-                className={`block transition-all ${isInteractive ? 'group-hover:scale-110' : ''} ${
+                className={`block transition ${isInteractive ? 'group-hover:scale-110' : ''} ${
                   isSpent
                     ? 'w-2.5 h-2.5 rounded-full border border-white/20 bg-surface-container-highest'
                     : 'w-2.5 h-2.5 rounded-full bg-primary shadow-[0_0_8px_rgba(0,240,255,0.55)]'
