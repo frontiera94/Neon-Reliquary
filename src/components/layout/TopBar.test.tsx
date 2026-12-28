@@ -133,7 +133,7 @@ describe('TopBar component', () => {
     expect(screen.getByText(/Level 4 Magus \(Kensai\)/i)).toBeInTheDocument()
   })
 
-  it('displays current and max HP and active condition badge', () => {
+  it('displays current and max HP without condition pills in the fixed top bar', () => {
     render(
       <MemoryRouter>
         <TopBar />
@@ -141,7 +141,7 @@ describe('TopBar component', () => {
     )
 
     expect(screen.getByText('28 / 38 HP')).toBeInTheDocument()
-    expect(screen.getByText('shaken')).toBeInTheDocument()
+    expect(screen.queryByText('shaken')).not.toBeInTheDocument()
   })
 
   it('cycles character when next character button is clicked', () => {
