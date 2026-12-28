@@ -367,6 +367,14 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => {
             serverClockOffsetMs: data.serverNow !== undefined ? nextOffset : s.serverClockOffsetMs,
             error: null,
           }))
+          if (
+            current &&
+            current.imageHash &&
+            current.imageHash !== 'blank' &&
+            !getCachedMapImage(get().imageCache, current)
+          ) {
+            void get().ensureMapImage(current.id, current.imageHash, role)
+          }
           return
         }
 

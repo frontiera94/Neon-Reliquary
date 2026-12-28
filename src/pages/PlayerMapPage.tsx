@@ -115,10 +115,38 @@ export function PlayerMapPage() {
   }, [activeMap])
 
   const imageUrl = getCachedMapImage(imageCache, activeMap)
+  const isMapFullyFogged =
+    Boolean(activeMap) &&
+    alliedTokens.length === 0 &&
+    (activeMap?.fog.manualRevealedCells.length ?? 0) === 0 &&
+    (activeMap?.fog.exploredCells.length ?? 0) === 0
 
   if (!activeMap) {
     return (
-      <div className="max-w-5xl mx-auto p-6 md:p-10">
+      <div className="max-w-5xl mx-auto p-6 md:p-10 space-y-4">
+        {error && (
+          <div
+            role="status"
+            data-testid="map-sync-error"
+            className="flex items-center justify-between gap-3 rounded-xl bg-amber-500/15 border border-amber-400/40 px-4 py-2 text-xs text-amber-200 font-medium"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <span aria-hidden="true" className="material-symbols-outlined text-sm flex-shrink-0">wifi_off</span>
+              <span className="truncate">
+                {locale === 'it'
+                  ? `Sincronizzazione mappa non riuscita (${error}). Nuovo tentativo in corso...`
+                  : `Map sync failed (${error}). Retrying...`}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => void pollActiveMap('player', true)}
+              className="text-amber-100 hover:text-white font-label text-[10px] uppercase tracking-wider font-bold cursor-pointer flex-shrink-0"
+            >
+              {locale === 'it' ? 'Riprova' : 'Retry'}
+            </button>
+          </div>
+        )}
         <div
           data-testid="player-no-active-map"
           className="rounded-2xl bg-surface-container/80 backdrop-blur-md border border-white/10 p-10 text-center flex flex-col items-center gap-3 shadow-xl"
@@ -254,6 +282,22 @@ export function PlayerMapPage() {
           <span aria-hidden="true" className="material-symbols-outlined text-sm text-amber-300">star</span>
           <span>
             {t('battlemap.activeTurnBadge')}: {activeTurnToken.name}
+          </span>
+        </div>
+      )}
+
+      {/* Full Fog / No Party Tokens Banner */}
+      {isMapFullyFogged && (
+        <div
+          role="status"
+          data-testid="player-full-fog-hint"
+          className="flex items-center gap-2 rounded-xl bg-surface-container-high/80 border border-primary/30 px-4 py-2.5 text-xs text-on-surface-variant"
+        >
+          <span aria-hidden="true" className="material-symbols-outlined text-sm text-primary flex-shrink-0">visibility_off</span>
+          <span>
+            {locale === 'it'
+              ? "La mappa è completamente coperta dalla nebbia di guerra finché il Master non posiziona il party o rivela un'area."
+              : 'The map is completely covered by fog of war until the GM deploys the party or reveals an area.'}
           </span>
         </div>
       )}

@@ -282,4 +282,84 @@ describe('PlayerMapPage (/map) & Navigation Isolation', () => {
     clickGridCell(3, 1, currentMap)
     expect(await screen.findByTestId('ruler-overlay')).toHaveTextContent('10 ft')
   })
+
+  it('shows sync error banner when no active map is loaded and warns when fog covers 100% of the map', async () => {
+    useBattlemapStore.setState({ activeMap: null, error: 'HTTP 503' })
+    const { rerender } = render(
+      <MemoryRouter>
+        <PlayerMapPage />
+      </MemoryRouter>
+    )
+    expect(screen.getByTestId('map-sync-error')).toHaveTextContent('HTTP 503')
+
+    await seedServerMap({
+      name: 'Mappa Vuota',
+      setActive: true,
+      grid: { cols: 8, rows: 8, visionRangeCells: 5 },
+      tokens: [],
+    })
+    await useBattlemapStore.getState().pollActiveMap('player', true)
+    rerender(
+      <MemoryRouter>
+        <PlayerMapPage />
+      </MemoryRouter>
+    )
+    expect(await screen.findByTestId('player-full-fog-hint')).toBeInTheDocument()
+  })
+
+  it('retries ensureMapImage when pollActiveMap returns unchanged and image is missing from cache', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const urlStr = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
+      if (urlStr.includes('includeImage=1')) {
+        return new Response(
+          JSON.stringify({
+            map: {
+              id: 'm-img',
+              name: 'Img Map',
+              isActive: true,
+              imageHash: 'hash123',
+              imageData: 'data:image/webp;base64,AA==',
+              imageWidth: 800,
+              imageHeight: 600,
+              grid: { cols: 8, rows: 6, offsetX: 0, offsetY: 0, cellSizePx: 50, gridOpacity: 0.3, visionRangeCells: 6, coneAngleDeg: 90 },
+              walls: [],
+              tokens: [],
+              fog: { exploredCells: [], manualRevealedCells: [], manualHiddenCells: [] },
+              pings: [],
+              updatedAt: 100,
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+      return new Response(
+        JSON.stringify({ unchanged: true, mapId: 'm-img', updatedAt: 100, serverNow: 200 }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    })
+
+    useBattlemapStore.setState({
+      activeMap: {
+        id: 'm-img',
+        name: 'Img Map',
+        isActive: true,
+        imageHash: 'hash123',
+        imageWidth: 800,
+        imageHeight: 600,
+        grid: { cols: 8, rows: 6, offsetX: 0, offsetY: 0, cellSizePx: 50, gridOpacity: 0.3, visionRangeCells: 6, coneAngleDeg: 90 },
+        walls: [],
+        tokens: [],
+        fog: { exploredCells: [], manualRevealedCells: [], manualHiddenCells: [] },
+        pings: [],
+        updatedAt: 100,
+      },
+      imageCache: {},
+    })
+
+    await useBattlemapStore.getState().pollActiveMap('player', false)
+    await waitFor(() => {
+      expect(useBattlemapStore.getState().imageCache['m-img:hash123']).toBe('data:image/webp;base64,AA==')
+    })
+    expect(fetchSpy).toHaveBeenCalled()
+  })
 })
