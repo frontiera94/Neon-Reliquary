@@ -470,7 +470,7 @@ export function StatusPage() {
         {char.dailyResources.length > 0 && (
           <motion.section
             variants={STAGGER_ITEM}
-            className="lg:col-span-12 bg-surface-container/90 backdrop-blur-sm p-6 rounded-2xl border border-white/10 shadow-[0_0_15px_rgba(0,240,255,0.05)] hover:border-primary/30 transition-all"
+            className="lg:col-span-12 bg-surface-container/90 backdrop-blur-sm p-5 rounded-2xl border border-white/10 shadow-[0_0_15px_rgba(0,240,255,0.05)] hover:border-primary/30 transition-all"
           >
             <h2 className="font-headline text-lg sm:text-xl font-bold uppercase tracking-wider text-secondary mb-4 neon-glow-accent">
               {t('status.dailyResources')}
@@ -495,7 +495,7 @@ export function StatusPage() {
         {/* Conditions */}
         <motion.section
           variants={STAGGER_ITEM}
-          className="lg:col-span-12 bg-surface-container/90 backdrop-blur-sm p-6 rounded-2xl border border-white/10 shadow-[0_0_15px_rgba(0,240,255,0.05)] hover:border-primary/30 transition-all"
+          className="lg:col-span-12 bg-surface-container/90 backdrop-blur-sm p-5 rounded-2xl border border-white/10 shadow-[0_0_15px_rgba(0,240,255,0.05)] hover:border-primary/30 transition-all"
         >
           <div className="flex items-center justify-between mb-6">
             <h2 className="font-headline text-lg sm:text-xl font-bold uppercase tracking-wider text-secondary neon-glow-accent">

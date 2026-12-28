@@ -133,10 +133,10 @@ export function ChatModal() {
               </div>
               <button
                 onClick={closeChat}
-                className="text-tertiary hover:text-primary transition-colors p-1 rounded-lg hover:bg-white/5 cursor-pointer"
+                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border border-white/10 text-tertiary hover:text-white hover:bg-white/10 hover:border-white/20 transition-colors cursor-pointer"
                 aria-label={t('chat.close')}
               >
-                <span aria-hidden="true" className="material-symbols-outlined">close</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-xl">close</span>
               </button>
             </div>
 
