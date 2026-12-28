@@ -371,7 +371,7 @@ const { locale, t } = useTranslation()
           <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-lg border border-white/10 bg-surface-container/60 px-2 py-1.5">
             <span className="flex items-center gap-1 font-label text-[10px] uppercase tracking-wider text-secondary font-bold">
               <span aria-hidden="true" className="material-symbols-outlined text-xs">electric_bolt</span>
-              Carica Spellstrike:
+              {isIt ? 'Carica Spellstrike:' : 'Spellstrike Charge:'}
             </span>
             {quickSpellstrikeArm.availableSpells.map((sp) => (
               <button

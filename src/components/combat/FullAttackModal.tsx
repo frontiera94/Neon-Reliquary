@@ -348,6 +348,9 @@ function handleConfirmCrit(index: number) {
           onClick={onClose}
         >
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={isIt ? 'Attacco Completo' : 'Full Attack Routine'}
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.95, opacity: 0 }}

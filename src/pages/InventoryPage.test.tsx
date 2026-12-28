@@ -118,7 +118,7 @@ describe('InventoryPage', () => {
 
   it('filters items by search input', () => {
     render(<InventoryPage />)
-    const searchInput = screen.getByPlaceholderText(/cerca oggetti/i)
+    const searchInput = screen.getByPlaceholderText(/cerca oggetti|search items/i)
     fireEvent.change(searchInput, { target: { value: 'potion' } })
 
     expect(screen.getByText('Potion of Cure Light Wounds (1d8+1)')).toBeInTheDocument()
@@ -157,10 +157,10 @@ describe('InventoryPage', () => {
   it('allows adding and removing custom loot items', () => {
     render(<InventoryPage />)
 
-    const addBtn = screen.getByRole('button', { name: /\+ aggiungi loot/i })
+    const addBtn = screen.getByRole('button', { name: /\+ aggiungi loot|\+ add loot/i })
     fireEvent.click(addBtn)
 
-    expect(screen.getByText('Aggiungi Loot / Oggetto')).toBeInTheDocument()
+    expect(screen.getByText(/Aggiungi Loot \/ Oggetto|Add Loot \/ Item/i)).toBeInTheDocument()
 
     const nameInput = screen.getByPlaceholderText(/es\. pozione di cura/i)
     fireEvent.change(nameInput, { target: { value: 'Antitoxin' } })
@@ -174,7 +174,7 @@ describe('InventoryPage', () => {
     expect(sess.customItems?.some((i) => i.name === 'Antitoxin')).toBe(true)
 
     // Remove the loot item
-    const removeBtn = screen.getByRole('button', { name: /rimuovi antitoxin/i })
+    const removeBtn = screen.getByRole('button', { name: /rimuovi antitoxin|remove antitoxin/i })
     fireEvent.click(removeBtn)
 
     expect(screen.queryByText('Antitoxin')).not.toBeInTheDocument()

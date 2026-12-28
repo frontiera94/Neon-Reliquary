@@ -98,8 +98,19 @@ export function SkillsPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t('skills.searchPlaceholder')}
+                aria-label={t('skills.searchPlaceholder')}
                 className="w-full h-10 bg-surface-container-high/90 rounded-xl pl-10 pr-9 font-label text-sm text-on-surface placeholder:text-tertiary/70 outline-none border border-white/15 focus:border-primary transition-colors"
               />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  aria-label={t('common.clear')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-tertiary hover:text-white cursor-pointer"
+                >
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">close</span>
+                </button>
+              )}
             </div>
             {/* Filter */}
             <button

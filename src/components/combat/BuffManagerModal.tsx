@@ -130,6 +130,9 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
         onClick={onClose}
       >
         <motion.section
+          role="dialog"
+          aria-modal="true"
+          aria-label={isIt ? 'Gestione Buff e Condizioni' : 'Buff & Condition Manager'}
           initial={{ scale: 0.95, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.95, opacity: 0 }}

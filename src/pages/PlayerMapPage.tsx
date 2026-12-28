@@ -382,9 +382,9 @@ export function PlayerMapPage() {
                       setUserDeselected(true)
                       setSelectedTokenId(null)
                     }}
-                    className="px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 text-[10px] text-tertiary hover:text-white cursor-pointer"
+                    className="p-1 rounded bg-white/5 hover:bg-white/15 text-tertiary hover:text-white cursor-pointer inline-flex items-center justify-center"
                   >
-                    ✕
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm">close</span>
                   </button>
                 </div>
               </div>

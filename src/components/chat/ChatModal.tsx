@@ -112,6 +112,9 @@ export function ChatModal() {
           onClick={closeChat}
         >
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('chat.title')}
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}

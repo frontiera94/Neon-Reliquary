@@ -197,7 +197,7 @@ const {
           </div>
           <button
             type="button"
-            aria-label="+ Aggiungi Loot"
+            aria-label={locale === 'it' ? '+ Aggiungi Loot' : '+ Add Loot'}
             onClick={() => setShowAddModal(true)}
             className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-primary/20 to-secondary/20 hover:from-primary/30 hover:to-secondary/30 border border-primary/40 text-white font-label text-xs font-bold uppercase tracking-wider shadow-[0_0_15px_rgba(0,240,255,0.2)] transition-all active:scale-95 cursor-pointer"
           >
@@ -210,16 +210,27 @@ const {
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 bg-surface-container/60 rounded-2xl border border-white/10">
         <div className="relative flex-1 max-w-md">
-          <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-tertiary text-sm">
+          <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-tertiary text-base">
             search
           </span>
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cerca oggetti, pozioni, pergamene..."
-            className="w-full bg-surface-container-high/70 rounded-xl pl-9 pr-4 py-2 font-label text-xs text-on-surface placeholder:text-tertiary/60 outline-none border border-white/5 focus:border-primary transition-colors"
+            placeholder={t('inventory.searchPlaceholder')}
+            aria-label={t('inventory.searchPlaceholder')}
+            className="w-full h-10 bg-surface-container-high/70 rounded-xl pl-10 pr-9 font-label text-sm text-on-surface placeholder:text-tertiary/60 outline-none border border-white/10 focus:border-primary transition-colors"
           />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              aria-label={t('common.clear')}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-tertiary hover:text-white cursor-pointer"
+            >
+              <span aria-hidden="true" className="material-symbols-outlined text-sm">close</span>
+            </button>
+          )}
         </div>
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           <button
@@ -231,7 +242,7 @@ const {
                 : 'bg-surface-container border border-white/10 text-tertiary hover:text-white'
             }`}
           >
-            Tutti ({allItems.length})
+            {t('common.all')} ({allItems.length})
           </button>
           {CATEGORY_ORDER.map((cat) => {
             const count = allItems.filter((i) => i.category === cat).length
@@ -362,6 +373,9 @@ const {
             onClick={() => setShowAddModal(false)}
           >
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={locale === 'it' ? 'Aggiungi Loot / Oggetto' : 'Add Loot / Item'}
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
@@ -370,14 +384,15 @@ const {
             >
               <div className="flex items-center justify-between border-b border-white/10 pb-3">
                 <h3 className="font-headline text-lg font-bold text-white uppercase tracking-wider">
-                  Aggiungi Loot / Oggetto
+                  {locale === 'it' ? 'Aggiungi Loot / Oggetto' : 'Add Loot / Item'}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="p-1 rounded-lg text-tertiary hover:text-white hover:bg-white/10 cursor-pointer"
+                  aria-label={t('common.close')}
+                  className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border border-white/10 text-tertiary hover:text-white hover:bg-white/10 hover:border-white/20 transition-colors cursor-pointer"
                 >
-                  <span aria-hidden="true" className="material-symbols-outlined text-lg">close</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-xl">close</span>
                 </button>
               </div>
 

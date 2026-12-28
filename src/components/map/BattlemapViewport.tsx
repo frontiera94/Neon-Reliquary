@@ -2232,7 +2232,7 @@ export function BattlemapViewport({
                 {isActiveTurn && (
                   <span
                     data-testid={`token-turn-badge-${tok.id}`}
-                    className="absolute -top-3 left-1/2 -translate-x-1/2 px-1 py-0.5 rounded bg-amber-400 text-[7px] font-black uppercase text-black leading-none shadow"
+                    className="absolute -top-3 left-1/2 -translate-x-1/2 px-1 py-0.5 rounded bg-amber-400 text-[10px] font-black uppercase text-black leading-none shadow"
                   >
                     ★
                   </span>

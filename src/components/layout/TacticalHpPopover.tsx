@@ -153,32 +153,41 @@ export function TacticalHpPopover({
 
       {/* Critical Status Banners */}
       {isDead && (
-        <div className="mb-3 px-3 py-1.5 rounded-lg bg-error text-white font-label text-xs font-black uppercase tracking-wider text-center animate-pulse">
-          {locale === 'it' ? `💀 Personaggio Morto (≤ -${conScore} PF)` : `💀 Character is Dead (≤ -${conScore} HP)`}
+        <div className="mb-3 px-3 py-1.5 rounded-lg bg-error text-white font-label text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 animate-pulse">
+          <span aria-hidden="true" className="material-symbols-outlined text-sm">skull</span>
+          <span>{locale === 'it' ? `Personaggio Morto (≤ -${conScore} PF)` : `Character is Dead (≤ -${conScore} HP)`}</span>
         </div>
       )}
       {isDying && (
-        <div className="mb-3 px-3 py-1.5 rounded-lg bg-error/80 text-white font-label text-xs font-bold uppercase tracking-wider text-center animate-pulse">
-          {locale === 'it' ? `🩸 Personaggio Morente (${currentHp} PF)` : `🩸 Character is Dying (${currentHp} HP)`}
+        <div className="mb-3 px-3 py-1.5 rounded-lg bg-error/80 text-white font-label text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 animate-pulse">
+          <span aria-hidden="true" className="material-symbols-outlined text-sm">emergency</span>
+          <span>{locale === 'it' ? `Personaggio Morente (${currentHp} PF)` : `Character is Dying (${currentHp} HP)`}</span>
         </div>
       )}
       {isDisabled && (
-        <div className="mb-3 px-3 py-1.5 rounded-lg bg-amber-500/80 text-black font-label text-xs font-bold uppercase tracking-wider text-center">
-          {locale === 'it' ? '⚠ Personaggio Inabile (0 PF)' : '⚠ Character is Disabled (0 HP)'}
+        <div className="mb-3 px-3 py-1.5 rounded-lg bg-amber-500/80 text-black font-label text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5">
+          <span aria-hidden="true" className="material-symbols-outlined text-sm">warning</span>
+          <span>{locale === 'it' ? 'Personaggio Inabile (0 PF)' : 'Character is Disabled (0 HP)'}</span>
         </div>
       )}
       {isUnconscious && (
-        <div className="mb-3 px-3 py-1.5 rounded-lg bg-warning-soft text-black font-label text-xs font-bold uppercase tracking-wider text-center animate-pulse">
-          {locale === 'it'
-            ? `💤 Privo di Sensi (Danni NL ${nonlethalDamage} > PF Attuali ${currentHp})`
-            : `💤 Unconscious (NL Damage ${nonlethalDamage} > Current HP ${currentHp})`}
+        <div className="mb-3 px-3 py-1.5 rounded-lg bg-warning-soft text-black font-label text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 animate-pulse">
+          <span aria-hidden="true" className="material-symbols-outlined text-sm">bedtime</span>
+          <span>
+            {locale === 'it'
+              ? `Privo di Sensi (Danni NL ${nonlethalDamage} > PF Attuali ${currentHp})`
+              : `Unconscious (NL Damage ${nonlethalDamage} > Current HP ${currentHp})`}
+          </span>
         </div>
       )}
       {isStaggered && (
-        <div className="mb-3 px-3 py-1.5 rounded-lg bg-amber-400 text-black font-label text-xs font-bold uppercase tracking-wider text-center">
-          {locale === 'it'
-            ? `⚡ Barcollante (Danni NL ${nonlethalDamage} = PF Attuali ${currentHp})`
-            : `⚡ Staggered (NL Damage ${nonlethalDamage} = Current HP ${currentHp})`}
+        <div className="mb-3 px-3 py-1.5 rounded-lg bg-amber-400 text-black font-label text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5">
+          <span aria-hidden="true" className="material-symbols-outlined text-sm">bolt</span>
+          <span>
+            {locale === 'it'
+              ? `Barcollante (Danni NL ${nonlethalDamage} = PF Attuali ${currentHp})`
+              : `Staggered (NL Damage ${nonlethalDamage} = Current HP ${currentHp})`}
+          </span>
         </div>
       )}
 
@@ -234,7 +243,7 @@ export function TacticalHpPopover({
             if (e.key === 'Enter') handleCustomDamage()
           }}
           aria-label="Custom HP delta amount"
-          placeholder="Amt"
+          placeholder={locale === 'it' ? 'Qtà' : 'Amt'}
           className="w-20 px-2.5 py-1.5 rounded-xl bg-surface-container-lowest border border-white/10 text-white font-label text-sm text-center focus:border-primary focus:outline-none"
         />
         <button

@@ -732,9 +732,10 @@ export function CompanionPage() {
                 {activeCompanion.tricks.map((trick, idx) => (
                   <span
                     key={idx}
-                    className="px-3 py-1 bg-surface-container-low/80 border border-white/10 rounded-full font-label text-xs text-white"
+                    className="inline-flex items-center gap-1 px-3 py-1 bg-surface-container-low/80 border border-white/10 rounded-full font-label text-xs text-white"
                   >
-                    ✓ {translateTrick(trick, locale)}
+                    <span aria-hidden="true" className="material-symbols-outlined text-xs text-primary">check</span>
+                    <span>{translateTrick(trick, locale)}</span>
                   </span>
                 ))}
               </div>

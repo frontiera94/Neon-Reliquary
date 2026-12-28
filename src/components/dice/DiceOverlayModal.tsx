@@ -63,6 +63,9 @@ export function DiceOverlayModal() {
           onClick={close}
         >
           <motion.section
+            role="dialog"
+            aria-modal="true"
+            aria-label={pendingRoll?.label ?? lastResult?.label ?? 'Dice Roll'}
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.9, opacity: 0 }}
