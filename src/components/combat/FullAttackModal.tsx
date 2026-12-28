@@ -344,7 +344,7 @@ function handleConfirmCrit(index: number) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto"
+          className="fixed inset-0 z-[110] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto"
           onClick={onClose}
         >
           <motion.div
@@ -415,23 +415,26 @@ function handleConfirmCrit(index: number) {
               <div className="flex items-center gap-2 flex-shrink-0">
                 {isRollingSequence && (
                   <button
+                    type="button"
                     onClick={handleSkipAnimation}
-                    className="px-3 py-1.5 rounded-xl bg-surface-container-high hover:bg-white/10 border border-white/20 text-white font-label text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+                    className="px-3 py-1.5 rounded-xl bg-surface-container-high hover:bg-white/10 border border-white/20 text-white font-label text-xs uppercase tracking-wider transition-colors flex items-center gap-1.5 cursor-pointer active:scale-95"
                     aria-label={isIt ? 'Salta animazione dadi' : 'Skip dice animation'}
                   >
                     <span aria-hidden="true" className="material-symbols-outlined text-sm">fast_forward</span>
-                    <span className="hidden xs:inline">{isIt ? 'Salta' : 'Skip'}</span>
+                    <span className="hidden sm:inline">{isIt ? 'Salta' : 'Skip'}</span>
                   </button>
                 )}
                 <button
+                  type="button"
                   onClick={rollSequence}
-                  className="px-3 py-1.5 rounded-xl bg-surface-container-high hover:bg-primary/20 border border-primary/40 text-primary font-label text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-[0_0_12px_rgba(0,240,255,0.15)]"
+                  className="px-3 py-1.5 rounded-xl bg-surface-container-high hover:bg-primary/20 border border-primary/40 text-primary font-label text-xs uppercase tracking-wider transition-colors flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-[0_0_12px_rgba(0,240,255,0.15)]"
                   aria-label={isIt ? 'Ritira sequenza di attacco' : 'Re-roll attack sequence'}
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-sm">casino</span>
-                  <span className="hidden xs:inline">{isIt ? 'Ritira' : 'Re-roll'}</span>
+                  <span className="hidden sm:inline">{isIt ? 'Ritira' : 'Re-roll'}</span>
                 </button>
                 <button
+                  type="button"
                   onClick={onClose}
                   className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border border-white/10 text-tertiary hover:text-white hover:bg-white/10 hover:border-white/20 transition-colors cursor-pointer"
                   aria-label={isIt ? 'Chiudi modale' : 'Close modal'}

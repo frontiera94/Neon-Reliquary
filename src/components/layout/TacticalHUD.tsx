@@ -55,12 +55,13 @@ export function TacticalHUD() {
           className="sticky top-0 z-50 w-full backdrop-blur-md bg-surface/95 border-b border-white/[0.1] px-3 sm:px-6 py-2.5 md:h-16 md:py-0 flex flex-wrap justify-between items-center gap-2"
           style={{ boxShadow: '0 4px 24px -6px rgba(0,240,255,0.1)' }}
         >
-          <span
-            className="text-lg sm:text-2xl font-black tracking-tighter text-primary uppercase font-headline cursor-pointer neon-glow-cyan-soft whitespace-nowrap"
+          <button
+            type="button"
+            className="text-lg sm:text-2xl font-black tracking-tighter text-primary uppercase font-headline cursor-pointer neon-glow-cyan-soft whitespace-nowrap bg-transparent border-0 p-0 text-left"
             onClick={() => navigate('/')}
           >
             NEON RELIQUARY
-          </span>
+          </button>
           <span className="sr-only md:not-sr-only font-label text-xs text-tertiary">{t('hud.noActiveCharacter')}</span>
           <div className="flex items-center gap-2 sm:gap-3">
             <LanguageToggle />
@@ -137,12 +138,13 @@ export function TacticalHUD() {
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base">hexagon</span>
             </button>
-            <span
-              className="hidden lg:inline text-xl xl:text-2xl font-black tracking-tighter text-primary uppercase font-headline cursor-pointer neon-glow-cyan-soft select-none whitespace-nowrap"
+            <button
+              type="button"
+              className="hidden lg:inline text-xl xl:text-2xl font-black tracking-tighter text-primary uppercase font-headline cursor-pointer neon-glow-cyan-soft select-none whitespace-nowrap bg-transparent border-0 p-0 text-left"
               onClick={() => navigate('/')}
             >
               NEON RELIQUARY
-            </span>
+            </button>
             <div className="hidden lg:block h-7 w-px bg-white/10 mx-0.5 shrink-0" />
             <div className="flex items-center gap-2 sm:gap-2.5 select-none min-w-0">
               <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg overflow-hidden flex-shrink-0 border border-white/10">

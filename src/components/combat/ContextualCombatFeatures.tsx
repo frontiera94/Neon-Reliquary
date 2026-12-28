@@ -340,7 +340,7 @@ export function ContextualCombatFeatures({
               </span>
               {debilitatingInjury && (debilitatingInjury.remainingRounds ?? 0) > 0 && (
                 <div className="flex items-center gap-1">
-                  <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.2 font-label text-[10px] font-bold text-amber-300">
+                  <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-label text-[10px] font-bold text-amber-300">
                     {debilitatingInjury.type ?? debilitatingInjury.mode} su {debilitatingInjury.targetName || 'Bersaglio'}
                   </span>
                   <button

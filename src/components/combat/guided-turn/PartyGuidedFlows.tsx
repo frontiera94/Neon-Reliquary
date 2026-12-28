@@ -565,8 +565,9 @@ export function BloodragerGuidedFlow({
         </div>
 
         {exitSafety && exitSafety.severity !== 'none' && (
-          <p className="rounded-lg border border-error/50 bg-error/15 px-2.5 py-1.5 font-label text-[11px] font-bold text-error">
-            ⚠️ {exitSafety.message}
+          <p className="flex items-center gap-1.5 rounded-lg border border-error/50 bg-error/15 px-2.5 py-1.5 font-label text-[11px] font-bold text-error">
+            <span aria-hidden="true" className="material-symbols-outlined text-sm shrink-0">warning</span>
+            <span>{exitSafety.message}</span>
           </p>
         )}
       </StepCard>
@@ -1313,8 +1314,11 @@ export function WitchGuidedFlow({
         </div>
 
         {isImmune && (
-          <p className="rounded-lg border border-error/50 bg-error/15 px-3 py-1.5 font-label text-xs font-bold text-error">
-            ⚠️ {targetName} {isIt ? `è già immune a ${hexType} per 24 ore!` : `is already immune to ${hexType} for 24h!`}
+          <p className="flex items-center gap-1.5 rounded-lg border border-error/50 bg-error/15 px-3 py-1.5 font-label text-xs font-bold text-error">
+            <span aria-hidden="true" className="material-symbols-outlined text-sm shrink-0">warning</span>
+            <span>
+              {targetName} {isIt ? `è già immune a ${hexType} per 24 ore!` : `is already immune to ${hexType} for 24h!`}
+            </span>
           </p>
         )}
       </StepCard>
@@ -1392,6 +1396,7 @@ export function WitchGuidedFlow({
                   type="button"
                   onClick={() => removeHex(char.id, h.id)}
                   className="text-tertiary hover:text-error cursor-pointer"
+                  aria-label={isIt ? `Rimuovi fattura su ${h.targetName}` : `Remove hex on ${h.targetName}`}
                   title={isIt ? 'Rimuovi fattura' : 'Remove hex'}
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-sm">close</span>

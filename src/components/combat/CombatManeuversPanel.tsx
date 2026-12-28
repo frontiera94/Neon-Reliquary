@@ -345,7 +345,7 @@ export function CombatManeuversPanel({ maneuversCalc, openRoll }: CombatManeuver
                       <div className="flex items-center gap-1.5 text-secondary text-[11px] font-medium">
                         <span aria-hidden="true" className="material-symbols-outlined text-[12px] leading-none">star</span>
                         <span>{m.featApplied}</span>
-                        <span className="font-mono text-[10px] px-1 py-0.2 rounded bg-secondary/20 border border-secondary/30">
+                        <span className="font-mono text-[10px] px-1 py-0.5 rounded bg-secondary/20 border border-secondary/30">
                           {bonusDiff >= 0 ? `+${bonusDiff}` : bonusDiff}
                         </span>
                       </div>

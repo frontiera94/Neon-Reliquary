@@ -303,10 +303,13 @@ export function BattlemapViewport({
   const rulerStart = isRulerMode && rulerState?.mapId === map.id ? rulerState.start : null
   const rulerEnd = isRulerMode && rulerState?.mapId === map.id ? rulerState.end : null
   const rulerLocked = isRulerMode && rulerState?.mapId === map.id ? rulerState.locked : false
-  const aoeOrigin =
-    isAoEMode && aoeOriginState?.mapId === map.id
-      ? { col: aoeOriginState.col, row: aoeOriginState.row }
-      : null
+  const aoeOrigin = useMemo(
+    () =>
+      isAoEMode && aoeOriginState?.mapId === map.id
+        ? { col: aoeOriginState.col, row: aoeOriginState.row }
+        : null,
+    [isAoEMode, aoeOriginState, map.id]
+  )
   const calibrateRect =
     isCalibrateMode && calibrateRectState?.mapId === map.id ? calibrateRectState.rect : null
 
@@ -649,6 +652,11 @@ export function BattlemapViewport({
     grid.cols,
     grid.rows,
     onMoveToken,
+    setAoeOrigin,
+    setCalibrateRect,
+    setRulerEnd,
+    setRulerLocked,
+    setRulerStart,
   ])
 
   const reachableCells = useMemo(() => {
@@ -1377,9 +1385,9 @@ export function BattlemapViewport({
       onPointerUp={handleContainerPointerUp}
       onPointerCancel={handleContainerPointerUp}
       onPointerLeave={() => setHoverCell(null)}
-      className={`relative overflow-hidden bg-[#06060d] border border-white/10 shadow-2xl select-none touch-none ${
+      className={`relative overflow-hidden bg-surface-container-lowest border border-white/10 shadow-2xl select-none touch-none ${
         isFullscreen
-          ? 'fixed inset-0 z-50 h-screen w-screen rounded-none'
+          ? 'fixed inset-0 z-[65] h-screen w-screen rounded-none'
           : 'w-full h-[68vh] min-h-[440px] rounded-2xl'
       } ${isPanning ? 'cursor-grabbing' : ''}`}
     >
@@ -2159,7 +2167,7 @@ export function BattlemapViewport({
               }`}
             >
               {/* Token Circular Pog + HP Ring + Facing Indicator */}
-              <div className="relative w-full h-full rounded-full bg-[#0b0d18]/95 border border-white/15 flex items-center justify-center overflow-visible">
+              <div className="relative w-full h-full rounded-full bg-surface-container-low/95 border border-white/15 flex items-center justify-center overflow-visible">
                 {/* Circular HP Progress Arc */}
                 <svg
                   viewBox="0 0 100 100"

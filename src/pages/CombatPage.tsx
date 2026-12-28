@@ -761,9 +761,9 @@ export function CombatPage({ embedded = false }: { embedded?: boolean } = {}) {
                             key={comp.id}
                             type="button"
                             onClick={() => setActiveCompanion(char.id, comp.id)}
-                            className={`rounded-md px-2 py-0.5 font-label text-[10px] font-bold uppercase transition-all cursor-pointer ${
+                            className={`rounded-md px-2 py-0.5 font-label text-[10px] font-bold uppercase transition-colors cursor-pointer ${
                               isSelected
-                                ? 'bg-primary text-surface-lowest shadow-[0_0_10px_rgba(0,240,255,0.3)]'
+                                ? 'bg-primary text-on-primary shadow-[0_0_10px_rgba(0,240,255,0.3)]'
                                 : 'text-tertiary hover:bg-white/5 hover:text-white'
                             }`}
                           >
@@ -806,7 +806,7 @@ export function CombatPage({ embedded = false }: { embedded?: boolean } = {}) {
                         {companionConditions.map((cond) => (
                           <span
                             key={cond}
-                            className="rounded-full border border-error/40 bg-error/20 px-1.5 py-0.2 font-label text-[10px] font-bold uppercase tracking-wider text-error"
+                            className="rounded-full border border-error/40 bg-error/20 px-1.5 py-0.5 font-label text-[10px] font-bold uppercase tracking-wider text-error"
                           >
                             {getConditionInfo(cond, locale).name}
                           </span>
@@ -817,8 +817,10 @@ export function CombatPage({ embedded = false }: { embedded?: boolean } = {}) {
 
                   <div className="flex items-center gap-2">
                     <button
+                      type="button"
                       onClick={() => adjustCompanionHp(char.id, companion.id, -1, companion.maxHp)}
                       className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/5 bg-surface-container-high text-sm font-bold text-primary transition-colors hover:bg-error/20 hover:text-white cursor-pointer"
+                      aria-label={`-1 ${t('hud.hp')} (${companion.name})`}
                       title={`-1 ${t('hud.hp')}`}
                     >
                       -
@@ -834,8 +836,10 @@ export function CombatPage({ embedded = false }: { embedded?: boolean } = {}) {
                       </div>
                     </div>
                     <button
+                      type="button"
                       onClick={() => adjustCompanionHp(char.id, companion.id, 1, companion.maxHp)}
                       className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/5 bg-surface-container-high text-sm font-bold text-primary transition-colors hover:bg-primary/20 hover:text-white cursor-pointer"
+                      aria-label={`+1 ${t('hud.hp')} (${companion.name})`}
                       title={`+1 ${t('hud.hp')}`}
                     >
                       +

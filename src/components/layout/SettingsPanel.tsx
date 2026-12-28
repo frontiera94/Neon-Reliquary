@@ -89,6 +89,7 @@ export function SettingsPanel({ isOpen, onClose, initialTab = 'tools' }: Setting
             </h2>
           </div>
           <button
+            type="button"
             onClick={onClose}
             className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border border-white/10 text-tertiary hover:text-white hover:bg-white/10 hover:border-white/20 transition-colors cursor-pointer"
             aria-label={t('settings.close')}
@@ -126,7 +127,7 @@ export function SettingsPanel({ isOpen, onClose, initialTab = 'tools' }: Setting
             {newSheetsCount > 0 && (
               <span
                 data-testid="settings-sheets-badge"
-                className="ml-1 px-1.5 py-0.2 rounded-full bg-primary text-black font-label text-[10px] font-black"
+                className="ml-1 px-1.5 py-0.5 rounded-full bg-primary text-black font-label text-[10px] font-black"
               >
                 {newSheetsCount}
               </span>
@@ -197,9 +198,11 @@ export function SettingsPanel({ isOpen, onClose, initialTab = 'tools' }: Setting
               <div className="flex flex-wrap gap-1.5">
                 {DICE_TYPES.map((d) => (
                   <button
+                    type="button"
                     key={d}
                     onClick={() => setDiceType(d)}
-                    className={`px-2.5 py-1 font-label text-[10px] uppercase tracking-widest rounded-lg transition-all cursor-pointer ${
+                    aria-pressed={diceType === d}
+                    className={`px-2.5 py-1 font-label text-[10px] uppercase tracking-widest rounded-lg transition-colors cursor-pointer ${
                       diceType === d
                         ? 'bg-primary text-black font-bold shadow-[0_0_10px_rgba(0,240,255,0.4)]'
                         : 'bg-surface-container-high text-tertiary hover:text-white hover:bg-surface-container-highest border border-white/5'
@@ -212,27 +215,35 @@ export function SettingsPanel({ isOpen, onClose, initialTab = 'tools' }: Setting
               <div className="flex items-center gap-2">
                 <div className="flex items-center gap-1">
                   <button
+                    type="button"
                     onClick={() => setDiceCount((c) => Math.max(1, c - 1))}
-                    className="w-7 h-7 bg-surface-container-high text-tertiary hover:text-primary font-label text-sm rounded-md transition-all flex items-center justify-center cursor-pointer"
+                    aria-label={locale === 'it' ? 'Riduci numero dadi' : 'Decrease dice count'}
+                    className="w-7 h-7 bg-surface-container-high text-tertiary hover:text-primary font-label text-sm rounded-md transition-colors flex items-center justify-center cursor-pointer"
                   >−</button>
                   <span className="font-label text-sm text-on-surface w-6 text-center">{diceCount}</span>
                   <button
+                    type="button"
                     onClick={() => setDiceCount((c) => Math.min(10, c + 1))}
-                    className="w-7 h-7 bg-surface-container-high text-tertiary hover:text-primary font-label text-sm rounded-md transition-all flex items-center justify-center cursor-pointer"
+                    aria-label={locale === 'it' ? 'Aumenta numero dadi' : 'Increase dice count'}
+                    className="w-7 h-7 bg-surface-container-high text-tertiary hover:text-primary font-label text-sm rounded-md transition-colors flex items-center justify-center cursor-pointer"
                   >+</button>
                 </div>
                 <span className="font-label text-xs text-tertiary">d{diceType}</span>
                 <div className="flex items-center gap-1 ml-auto">
                   <button
+                    type="button"
                     onClick={() => setModifier((m) => m - 1)}
-                    className="w-7 h-7 bg-surface-container-high text-tertiary hover:text-primary font-label text-sm rounded-md transition-all flex items-center justify-center cursor-pointer"
+                    aria-label={locale === 'it' ? 'Riduci modificatore' : 'Decrease modifier'}
+                    className="w-7 h-7 bg-surface-container-high text-tertiary hover:text-primary font-label text-sm rounded-md transition-colors flex items-center justify-center cursor-pointer"
                   >−</button>
                   <span className="font-label text-sm text-on-surface w-10 text-center">
                     {modifier >= 0 ? `+${modifier}` : modifier}
                   </span>
                   <button
+                    type="button"
                     onClick={() => setModifier((m) => m + 1)}
-                    className="w-7 h-7 bg-surface-container-high text-tertiary hover:text-primary font-label text-sm rounded-md transition-all flex items-center justify-center cursor-pointer"
+                    aria-label={locale === 'it' ? 'Aumenta modificatore' : 'Increase modifier'}
+                    className="w-7 h-7 bg-surface-container-high text-tertiary hover:text-primary font-label text-sm rounded-md transition-colors flex items-center justify-center cursor-pointer"
                   >+</button>
                 </div>
               </div>
@@ -246,6 +257,7 @@ export function SettingsPanel({ isOpen, onClose, initialTab = 'tools' }: Setting
                   className="flex-1 bg-surface-container-high px-3 py-2 font-label text-xs text-on-surface placeholder:text-tertiary/50 rounded-xl border border-white/10 focus:border-primary/50 focus:outline-none transition-colors"
                 />
                 <button
+                  type="button"
                   onClick={() => openRoll({
                     diceType,
                     count: diceCount,

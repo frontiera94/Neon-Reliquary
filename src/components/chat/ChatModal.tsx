@@ -107,7 +107,7 @@ export function ChatModal() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[60] flex flex-col md:items-center md:justify-center p-0 md:p-6"
+          className="fixed inset-0 z-[100] flex flex-col md:items-center md:justify-center p-0 md:p-6"
           style={{ backdropFilter: 'blur(16px)', background: 'rgba(10,10,18,0.85)' }}
           onClick={closeChat}
         >

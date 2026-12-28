@@ -112,12 +112,13 @@ const [settingsOpen, setSettingsOpen] = useState(false)
             <span className="text-secondary">&gt;</span>
             <span>reliquary:ready</span>
           </div>
-          <span
-            className="text-base sm:text-xl md:text-2xl font-black tracking-tight text-primary uppercase font-headline cursor-pointer neon-glow-cyan-soft hover:opacity-90 transition-opacity whitespace-nowrap"
+          <button
+            type="button"
+            className="text-base sm:text-xl md:text-2xl font-black tracking-tight text-primary uppercase font-headline cursor-pointer neon-glow-cyan-soft hover:opacity-90 transition-opacity whitespace-nowrap bg-transparent border-0 p-0 text-left"
             onClick={() => navigate('/')}
           >
             NEON RELIQUARY
-          </span>
+          </button>
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">

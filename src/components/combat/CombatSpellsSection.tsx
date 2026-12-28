@@ -401,7 +401,7 @@ export function CombatSpellsSection({
                     <span>{lvl === 0 ? (isIt ? 'Trucchetti' : 'Cantrips') : (isIt ? `Liv ${lvl}` : `Lvl ${lvl}`)}</span>
                     {lvl > 0 && max > 0 && (
                       <span
-                        className={`px-1.5 py-0.2 rounded font-mono text-[10px] font-bold ${
+                        className={`px-1.5 py-0.5 rounded font-mono text-[10px] font-bold ${
                           remaining === 0
                             ? 'bg-error/20 text-error'
                             : 'bg-primary/20 text-primary'

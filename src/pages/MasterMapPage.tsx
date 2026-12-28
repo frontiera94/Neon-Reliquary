@@ -928,9 +928,11 @@ export function MasterMapPage() {
               <button
                 type="submit"
                 data-testid="create-map-btn"
-                className="px-3 py-1.5 rounded-xl bg-primary/20 border border-primary/40 text-primary font-label text-xs font-bold uppercase cursor-pointer hover:bg-primary/30"
+                aria-label={t('battlemap.newMap')}
+                title={t('battlemap.newMap')}
+                className="px-2.5 py-1.5 rounded-xl bg-primary/20 border border-primary/40 text-primary font-label text-xs font-bold uppercase cursor-pointer hover:bg-primary/30 transition-colors flex items-center justify-center"
               >
-                +
+                <span aria-hidden="true" className="material-symbols-outlined text-base">add</span>
               </button>
             </form>
 
@@ -1001,10 +1003,11 @@ export function MasterMapPage() {
                           type="button"
                           data-testid={`delete-map-${item.id}`}
                           onClick={() => setConfirmDeleteMapId(item.id)}
+                          aria-label={`${t('battlemap.deleteMap')}: ${item.name}`}
                           title={t('battlemap.deleteMap')}
-                          className="text-tertiary hover:text-error px-1 cursor-pointer"
+                          className="text-tertiary hover:text-error p-0.5 rounded transition-colors cursor-pointer flex items-center justify-center"
                         >
-                          ✕
+                          <span aria-hidden="true" className="material-symbols-outlined text-sm">close</span>
                         </button>
                       )}
                     </div>
@@ -1521,20 +1524,22 @@ export function MasterMapPage() {
                                 type="button"
                                 data-testid={`duplicate-token-${tok.id}`}
                                 onClick={() => handleDuplicateEnemy(tok)}
+                                aria-label={`${t('battlemap.duplicateEnemy')}: ${tok.name}`}
                                 title={t('battlemap.duplicateEnemy')}
-                                className="text-tertiary hover:text-primary px-1 cursor-pointer"
+                                className="text-tertiary hover:text-primary p-0.5 rounded transition-colors cursor-pointer flex items-center justify-center"
                               >
-                                ⧉
+                                <span aria-hidden="true" className="material-symbols-outlined text-sm">content_copy</span>
                               </button>
                             )}
                             <button
                               type="button"
                               data-testid={`remove-token-${tok.id}`}
                               onClick={() => handleRemoveToken(tok.id)}
+                              aria-label={`${t('battlemap.removeToken')}: ${tok.name}`}
                               title={t('battlemap.removeToken')}
-                              className="text-tertiary hover:text-error cursor-pointer"
+                              className="text-tertiary hover:text-error p-0.5 rounded transition-colors cursor-pointer flex items-center justify-center"
                             >
-                              ✕
+                              <span aria-hidden="true" className="material-symbols-outlined text-sm">close</span>
                             </button>
                           </div>
                         </div>
@@ -1673,9 +1678,10 @@ export function MasterMapPage() {
                           activeTurnTokenId: selectedToken.id,
                         })
                       }
-                      className="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[10px] font-bold uppercase cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[10px] font-bold uppercase cursor-pointer"
                     >
-                      ★ {t('battlemap.activeTurnBadge')}
+                      <span aria-hidden="true" className="material-symbols-outlined text-xs">star</span>
+                      <span>{t('battlemap.activeTurnBadge')}</span>
                     </button>
                   </div>
 
@@ -1900,10 +1906,11 @@ export function MasterMapPage() {
                           onClick={() =>
                             void updateMasterMap(masterMap.id, { activeTurnTokenId: null })
                           }
+                          aria-label={t('battlemap.clearTurn')}
                           title={t('battlemap.clearTurn')}
-                          className="px-1.5 py-1 rounded-lg bg-white/5 border border-white/10 text-tertiary hover:text-white text-[10px] cursor-pointer"
+                          className="p-1 rounded-lg bg-white/5 border border-white/10 text-tertiary hover:text-white transition-colors cursor-pointer flex items-center justify-center"
                         >
-                          ✕
+                          <span aria-hidden="true" className="material-symbols-outlined text-xs">close</span>
                         </button>
                       )}
                     </div>
@@ -1925,9 +1932,11 @@ export function MasterMapPage() {
                               : 'bg-black/25 border-white/5 text-tertiary hover:text-on-surface'
                           }`}
                         >
-                          <span className="truncate">
-                            {isTurn ? '★ ' : ''}
-                            {tok.name}
+                          <span className="truncate inline-flex items-center gap-1">
+                            {isTurn && (
+                              <span aria-hidden="true" className="material-symbols-outlined text-xs shrink-0">star</span>
+                            )}
+                            <span className="truncate">{tok.name}</span>
                           </span>
                           <span className="font-mono text-[10px]">
                             {tok.initiative !== undefined ? tok.initiative : '—'}

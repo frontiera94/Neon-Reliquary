@@ -162,7 +162,7 @@ describe('InventoryPage', () => {
 
     expect(screen.getByText(/Aggiungi Loot \/ Oggetto|Add Loot \/ Item/i)).toBeInTheDocument()
 
-    const nameInput = screen.getByPlaceholderText(/es\. pozione di cura/i)
+    const nameInput = screen.getByPlaceholderText(/es\. pozione di cura|e\.g\. potion of cure/i)
     fireEvent.change(nameInput, { target: { value: 'Antitoxin' } })
 
     const saveBtn = screen.getByRole('button', { name: /salva loot|save loot/i })

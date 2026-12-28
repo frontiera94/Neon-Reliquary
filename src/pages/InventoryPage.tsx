@@ -30,9 +30,8 @@ const CATEGORY_LABELS_IT: Record<ItemCategory, string> = {
 export function InventoryPage() {
   const char = useCharacterStore((s) => s.activeCharacter())
   const { locale, t } = useTranslation()
-  const language = locale
-  const categoryLabels = locale === 'it' ? CATEGORY_LABELS_IT : CATEGORY_LABELS_EN
-  const CATEGORY_LABELS = categoryLabels
+  const isIt = locale === 'it'
+  const categoryLabels = isIt ? CATEGORY_LABELS_IT : CATEGORY_LABELS_EN
 const {
     getSession,
     initSession,
@@ -61,6 +60,15 @@ const {
       initSession(char.id, char.maxHp, char.startingCoins, defaultEquipped)
     }
   }, [char, initSession])
+
+  useEffect(() => {
+    if (!showAddModal) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowAddModal(false)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [showAddModal])
 
   const session = char ? getSession(char.id) : null
   const coins: CoinPurse = session?.coins ?? char?.startingCoins ?? { gp: 0, sp: 0, cp: 0 }
@@ -257,7 +265,7 @@ const {
                     : 'bg-surface-container border border-white/10 text-tertiary hover:text-white'
                 }`}
               >
-                {CATEGORY_LABELS[cat]} ({count})
+                {categoryLabels[cat]} ({count})
               </button>
             )
           })}
@@ -369,13 +377,13 @@ const {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+            className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
             onClick={() => setShowAddModal(false)}
           >
             <motion.div
               role="dialog"
               aria-modal="true"
-              aria-label={locale === 'it' ? 'Aggiungi Loot / Oggetto' : 'Add Loot / Item'}
+              aria-labelledby="add-loot-modal-title"
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
@@ -383,8 +391,11 @@ const {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                <h3 className="font-headline text-lg font-bold text-white uppercase tracking-wider">
-                  {locale === 'it' ? 'Aggiungi Loot / Oggetto' : 'Add Loot / Item'}
+                <h3
+                  id="add-loot-modal-title"
+                  className="font-headline text-lg font-bold text-white uppercase tracking-wider"
+                >
+                  {isIt ? 'Aggiungi Loot / Oggetto' : 'Add Loot / Item'}
                 </h3>
                 <button
                   type="button"
@@ -398,41 +409,57 @@ const {
 
               <form onSubmit={handleCreateLoot} className="space-y-4">
                 <div>
-                  <label className="block font-label text-[11px] uppercase tracking-wider text-tertiary mb-1">
-                    Nome Oggetto *
+                  <label
+                    htmlFor="loot-item-name"
+                    className="block font-label text-[11px] uppercase tracking-wider text-tertiary mb-1"
+                  >
+                    {isIt ? 'Nome Oggetto *' : 'Item Name *'}
                   </label>
                   <input
+                    id="loot-item-name"
                     type="text"
                     required
                     value={newItemName}
                     onChange={(e) => setNewItemName(e.target.value)}
-                    placeholder="es. Pozione di Cura Ferite Leggere (1d8+1)"
+                    placeholder={
+                      isIt
+                        ? 'es. Pozione di Cura Ferite Leggere (1d8+1)'
+                        : 'e.g. Potion of Cure Light Wounds (1d8+1)'
+                    }
                     className="w-full rounded-xl bg-surface-container-high border border-white/10 px-3.5 py-2 font-label text-xs text-white placeholder:text-tertiary/50 focus:border-primary focus:outline-none"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block font-label text-[11px] uppercase tracking-wider text-tertiary mb-1">
-                      Categoria
+                    <label
+                      htmlFor="loot-item-category"
+                      className="block font-label text-[11px] uppercase tracking-wider text-tertiary mb-1"
+                    >
+                      {isIt ? 'Categoria' : 'Category'}
                     </label>
                     <select
+                      id="loot-item-category"
                       value={newItemCategory}
                       onChange={(e) => setNewItemCategory(e.target.value as ItemCategory)}
                       className="w-full rounded-xl bg-surface-container-high border border-white/10 px-3 py-2 font-label text-xs text-white focus:border-primary focus:outline-none"
                     >
                       {CATEGORY_ORDER.map((c) => (
                         <option key={c} value={c}>
-                          {CATEGORY_LABELS[c]}
+                          {categoryLabels[c]}
                         </option>
                       ))}
                     </select>
                   </div>
                   <div>
-                    <label className="block font-label text-[11px] uppercase tracking-wider text-tertiary mb-1">
-                      Quantità
+                    <label
+                      htmlFor="loot-item-qty"
+                      className="block font-label text-[11px] uppercase tracking-wider text-tertiary mb-1"
+                    >
+                      {isIt ? 'Quantità' : 'Quantity'}
                     </label>
                     <input
+                      id="loot-item-qty"
                       type="number"
                       min={1}
                       value={newItemQty}
@@ -443,10 +470,14 @@ const {
                 </div>
 
                 <div>
-                  <label className="block font-label text-[11px] uppercase tracking-wider text-tertiary mb-1">
-                    Peso (lbs)
+                  <label
+                    htmlFor="loot-item-weight"
+                    className="block font-label text-[11px] uppercase tracking-wider text-tertiary mb-1"
+                  >
+                    {isIt ? 'Peso (lbs)' : 'Weight (lbs)'}
                   </label>
                   <input
+                    id="loot-item-weight"
                     type="number"
                     step="0.1"
                     min={0}
@@ -458,14 +489,22 @@ const {
                 </div>
 
                 <div>
-                  <label className="block font-label text-[11px] uppercase tracking-wider text-tertiary mb-1">
-                    Descrizione / Formula
+                  <label
+                    htmlFor="loot-item-desc"
+                    className="block font-label text-[11px] uppercase tracking-wider text-tertiary mb-1"
+                  >
+                    {isIt ? 'Descrizione / Formula' : 'Description / Formula'}
                   </label>
                   <textarea
+                    id="loot-item-desc"
                     rows={2}
                     value={newItemDesc}
                     onChange={(e) => setNewItemDesc(e.target.value)}
-                    placeholder="es. Cura 1d8+1 danni. Azione standard per bere."
+                    placeholder={
+                      isIt
+                        ? 'es. Cura 1d8+1 danni. Azione standard per bere.'
+                        : 'e.g. Heals 1d8+1 damage. Standard action to drink.'
+                    }
                     className="w-full rounded-xl bg-surface-container-high border border-white/10 px-3.5 py-2 font-label text-xs text-white placeholder:text-tertiary/50 focus:border-primary focus:outline-none resize-none"
                   />
                 </div>
@@ -474,13 +513,13 @@ const {
                   <button
                     type="button"
                     onClick={() => setShowAddModal(false)}
-                    className="px-4 py-2 rounded-xl border border-white/10 text-tertiary hover:text-white font-label text-xs uppercase tracking-wider cursor-pointer"
+                    className="px-4 py-2 rounded-xl border border-white/10 text-tertiary hover:text-white font-label text-xs uppercase tracking-wider transition-colors cursor-pointer"
                   >
-                    {language === 'it' ? 'Annulla' : 'Cancel'}
+                    {t('common.cancel')}
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-primary text-black font-label text-xs font-bold uppercase tracking-wider hover:brightness-110 shadow-[0_0_15px_rgba(0,240,255,0.4)] cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-primary text-on-primary font-label text-xs font-bold uppercase tracking-wider hover:brightness-110 shadow-[0_0_15px_rgba(0,240,255,0.4)] transition-all cursor-pointer"
                   >
                     {t('inventory.saveLoot')}
                   </button>

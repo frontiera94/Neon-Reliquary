@@ -334,8 +334,10 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
 
                           {buff.isCustom && (
                             <button
+                              type="button"
                               onClick={() => removeCustomBuff(char.id, buff.id)}
                               className="p-1.5 text-slate-400 hover:text-error rounded-lg hover:bg-error/10 transition-colors cursor-pointer"
+                              aria-label={isIt ? `Elimina buff ${buff.name}` : `Delete custom buff ${buff.name}`}
                               title={isIt ? 'Elimina buff personalizzato' : 'Delete custom buff'}
                             >
                               <span aria-hidden="true" className="material-symbols-outlined text-lg">delete</span>
@@ -521,7 +523,8 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
                     </label>
                     <input
                       type="text"
-                      placeholder="es. 1d6 o 2d6"
+                      aria-label={isIt ? 'Dadi Danno Extra' : 'Extra Damage Dice'}
+                      placeholder={isIt ? 'es. 1d6 o 2d6' : 'e.g. 1d6 or 2d6'}
                       value={extraDice}
                       onChange={(e) => setExtraDice(e.target.value)}
                       className="w-full bg-surface-container-highest/60 border border-white/10 rounded-xl px-3 py-2 font-label text-sm text-white placeholder:text-slate-500 focus:border-primary outline-none"
@@ -542,16 +545,26 @@ export function BuffManagerModal({ isOpen, onClose, initialTab = 'presets' }: Bu
 
                 <div className="flex items-center gap-3 pt-2">
                   <span className="font-label text-xs text-slate-300 uppercase font-semibold">{isIt ? 'Colore:' : 'Accent:'}</span>
-                  {(['primary', 'secondary', 'error'] as const).map((c) => (
-                    <button
-                      type="button"
-                      key={c}
-                      onClick={() => setColor(c)}
-                      className={`w-7 h-7 rounded-lg border transition-all cursor-pointer ${
-                        c === 'primary' ? 'bg-primary' : c === 'secondary' ? 'bg-secondary' : 'bg-error'
-                      } ${color === c ? 'ring-2 ring-white scale-110' : 'opacity-50 hover:opacity-80'}`}
-                    />
-                  ))}
+                  {(['primary', 'secondary', 'error'] as const).map((c) => {
+                    const colorLabel =
+                      c === 'primary'
+                        ? isIt ? 'Colore ciano' : 'Cyan accent'
+                        : c === 'secondary'
+                          ? isIt ? 'Colore magenta' : 'Magenta accent'
+                          : isIt ? 'Colore rosso' : 'Red accent'
+                    return (
+                      <button
+                        type="button"
+                        key={c}
+                        onClick={() => setColor(c)}
+                        aria-label={colorLabel}
+                        aria-pressed={color === c}
+                        className={`w-8 h-8 rounded-lg border transition-transform cursor-pointer ${
+                          c === 'primary' ? 'bg-primary' : c === 'secondary' ? 'bg-secondary' : 'bg-error'
+                        } ${color === c ? 'ring-2 ring-white scale-110' : 'opacity-50 hover:opacity-80'}`}
+                      />
+                    )
+                  })}
                 </div>
 
                 <button
