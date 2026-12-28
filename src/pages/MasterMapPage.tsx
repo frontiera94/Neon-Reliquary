@@ -237,6 +237,67 @@ export function MasterMapPage() {
     })
   }
 
+  const findFreeSpawnCell = (
+    preferredCol: number,
+    preferredRow: number,
+    occupied: ReadonlySet<string>
+  ): { col: number; row: number } => {
+    const cols = masterMap?.grid.cols ?? 10
+    const rows = masterMap?.grid.rows ?? 10
+    const startCol = Math.max(0, Math.min(cols - 1, preferredCol))
+    const startRow = Math.max(0, Math.min(rows - 1, preferredRow))
+    if (!occupied.has(`${startCol},${startRow}`)) {
+      return { col: startCol, row: startRow }
+    }
+    const maxRadius = Math.max(cols, rows)
+    for (let r = 1; r <= maxRadius; r++) {
+      for (let dy = -r; dy <= r; dy++) {
+        for (let dx = -r; dx <= r; dx++) {
+          if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue
+          const c = startCol + dx
+          const row = startRow + dy
+          if (c < 0 || row < 0 || c >= cols || row >= rows) continue
+          if (!occupied.has(`${c},${row}`)) return { col: c, row }
+        }
+      }
+    }
+    return { col: startCol, row: startRow }
+  }
+
+  const handleDeployCharacter = async (charId: string) => {
+    if (!masterMap) return
+    const char = characters.find((c) => c.id === charId)
+    if (!char) return
+    if (masterMap.tokens.some((tok) => tok.type === 'pc' && tok.characterId === charId)) return
+
+    const occupied = new Set(masterMap.tokens.map((tok) => `${tok.col},${tok.row}`))
+    const preset = findPresetByMapName(masterMap.name)
+    const center = viewportCenterRef.current
+    const preferredCol = center ? center.col : preset ? Math.max(0, preset.partySpawn.col - 1) : 1
+    const preferredRow = center ? center.row : preset ? Math.max(0, preset.partySpawn.row - 1) : 1
+    const { col, row } = findFreeSpawnCell(preferredCol, preferredRow, occupied)
+    const lore = getCharacterLore(char.id)
+
+    const pcToken: MapToken = {
+      id: `pc_${char.id}`,
+      type: 'pc',
+      characterId: char.id,
+      name: char.name,
+      label: char.name.slice(0, 2).toUpperCase(),
+      color: lore.accentColor,
+      col,
+      row,
+      size: 1,
+      facingDeg: 270,
+      speedFeet: char.speed,
+    }
+
+    await updateMasterMap(masterMap.id, {
+      tokens: [...masterMap.tokens, pcToken],
+    })
+    setSelectedTokenId(pcToken.id)
+  }
+
   const handleDeployParty = async () => {
     if (!masterMap) return
     const existingPcIds = new Set(
@@ -858,6 +919,8 @@ export function MasterMapPage() {
           onImportHvBook={(bookId) => void handleImportHvBook(bookId)}
           onLoadHvPreset={(preset) => void handleLoadHvPreset(preset)}
           onDeployParty={() => void handleDeployParty()}
+          onDeployCharacter={(charId) => void handleDeployCharacter(charId)}
+          onRemoveToken={handleRemoveToken}
           onDeployCompanion={(ownerCharId, compId, name, maxHp) =>
             void handleDeployCompanion(ownerCharId, compId, name, maxHp)
           }
