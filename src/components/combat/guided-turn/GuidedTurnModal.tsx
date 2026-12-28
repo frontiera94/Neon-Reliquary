@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { FullCharacter } from '../../../store/useCharacterStore'
 import type { SessionState } from '../../../types/session'
@@ -7,6 +7,7 @@ import type { EffectiveAbilities } from '../../../lib/stat-calc'
 import { useSessionStore } from '../../../store/useSessionStore'
 import { resolveGuidedArchetype, type GuidedArchetype } from '../../../lib/guided-turn'
 import { useTranslation } from '../../../i18n'
+import { useFocusTrap } from '../../../hooks/useFocusTrap'
 import { MagusGuidedFlow } from './MagusGuidedFlow'
 import {
   MonkGuidedFlow,
@@ -113,6 +114,9 @@ export function GuidedTurnModal({
     setFlowKey((k) => k + 1)
   }
 
+  const dialogRef = useRef<HTMLDivElement>(null)
+  useFocusTrap(dialogRef, isOpen)
+
   const handleEndTurn = () => {
     advanceCharacterTurn(char.id, char)
     setFlowKey((k) => k + 1)
@@ -141,6 +145,7 @@ export function GuidedTurnModal({
           onClick={onClose}
         >
           <motion.div
+            ref={dialogRef}
             initial={{ y: 24, opacity: 0, scale: 0.98 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 24, opacity: 0, scale: 0.98 }}
@@ -219,7 +224,7 @@ export function GuidedTurnModal({
                 <button
                   type="button"
                   onClick={handleEndTurn}
-                  className="flex items-center gap-1.5 rounded-xl border border-primary/50 bg-primary/20 hover:bg-primary/30 px-4 py-2 font-label text-xs font-black uppercase tracking-wider text-primary shadow-[0_0_15px_rgba(0,240,255,0.2)] transition-all active:scale-95 cursor-pointer"
+                  className="flex items-center gap-1.5 rounded-xl border border-primary/50 bg-primary/20 hover:bg-primary/30 px-4 py-2 font-label text-xs font-black uppercase tracking-wider text-primary shadow-[0_0_15px_rgba(0,240,255,0.2)] transition active:scale-95 cursor-pointer"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-sm">skip_next</span>
                   {t('guidedTurn.endTurn', { nextRound: currentRound + 1 })}

@@ -141,7 +141,7 @@ export function SheetUploadForm({ onSuccess }: SheetUploadFormProps) {
             setFileError(null)
           }}
           aria-label={t('sheets.selectCharacter')}
-          className="w-full bg-surface-container-high/80 px-3.5 py-2.5 font-label text-xs text-on-surface rounded-xl border border-white/10 focus:border-primary/50 focus:outline-none focus:shadow-[0_0_12px_rgba(0,240,255,0.2)] transition-all cursor-pointer"
+          className="w-full bg-surface-container-high/80 px-3.5 py-2.5 font-label text-xs text-on-surface rounded-xl border border-white/10 focus:border-primary/50 focus:outline-none focus:shadow-[0_0_12px_rgba(0,240,255,0.2)] transition cursor-pointer"
         >
           <option value="" disabled className="bg-surface-container text-tertiary">
             {t('sheets.selectCharacter')}
@@ -171,7 +171,7 @@ export function SheetUploadForm({ onSuccess }: SheetUploadFormProps) {
             required
             maxLength={100}
             autoFocus
-            className="w-full bg-surface-container-high/60 px-3.5 py-2.5 font-label text-xs text-on-surface placeholder:text-tertiary/40 rounded-xl border border-white/10 focus:border-primary/50 focus:outline-none focus:shadow-[0_0_12px_rgba(0,240,255,0.2)] transition-all"
+            className="w-full bg-surface-container-high/60 px-3.5 py-2.5 font-label text-xs text-on-surface placeholder:text-tertiary/40 rounded-xl border border-white/10 focus:border-primary/50 focus:outline-none focus:shadow-[0_0_12px_rgba(0,240,255,0.2)] transition"
           />
         </div>
       )}
@@ -201,7 +201,7 @@ export function SheetUploadForm({ onSuccess }: SheetUploadFormProps) {
             const droppedFile = e.dataTransfer?.files?.[0] ?? null
             handleFileChange(droppedFile)
           }}
-          className={`flex flex-col items-center justify-center p-4 rounded-xl border border-dashed transition-all cursor-pointer ${
+          className={`flex flex-col items-center justify-center p-4 rounded-xl border border-dashed transition cursor-pointer ${
             selectedFile
               ? 'bg-primary/5 border-primary/40 shadow-[0_0_15px_rgba(0,240,255,0.1)]'
               : 'bg-surface-container-high/40 border-white/15 hover:border-primary/40 hover:bg-surface-container-high/70'
@@ -247,7 +247,7 @@ export function SheetUploadForm({ onSuccess }: SheetUploadFormProps) {
           placeholder={t('sheets.notesPlaceholder')}
           rows={2}
           maxLength={500}
-          className="w-full bg-surface-container-high/60 px-3.5 py-2 font-label text-xs text-on-surface placeholder:text-tertiary/40 rounded-xl border border-white/10 focus:border-primary/50 focus:outline-none focus:shadow-[0_0_12px_rgba(0,240,255,0.2)] transition-all resize-none"
+          className="w-full bg-surface-container-high/60 px-3.5 py-2 font-label text-xs text-on-surface placeholder:text-tertiary/40 rounded-xl border border-white/10 focus:border-primary/50 focus:outline-none focus:shadow-[0_0_12px_rgba(0,240,255,0.2)] transition resize-none"
         />
       </div>
 
@@ -263,7 +263,7 @@ export function SheetUploadForm({ onSuccess }: SheetUploadFormProps) {
           placeholder={t('sheets.passphrasePlaceholder')}
           required
           autoComplete="off"
-          className="w-full bg-surface-container-high/60 px-3.5 py-2.5 font-label text-xs text-on-surface placeholder:text-tertiary/40 rounded-xl border border-white/10 focus:border-primary/50 focus:outline-none focus:shadow-[0_0_12px_rgba(0,240,255,0.2)] transition-all"
+          className="w-full bg-surface-container-high/60 px-3.5 py-2.5 font-label text-xs text-on-surface placeholder:text-tertiary/40 rounded-xl border border-white/10 focus:border-primary/50 focus:outline-none focus:shadow-[0_0_12px_rgba(0,240,255,0.2)] transition"
         />
         <span className="font-label text-[10px] text-tertiary/60 mt-1 block">
           {language === 'it' ? 'Richiesta ad ogni invio per sicurezza del gruppo' : 'Required on every submission for group security'}
@@ -274,7 +274,7 @@ export function SheetUploadForm({ onSuccess }: SheetUploadFormProps) {
       <button
         type="submit"
         disabled={isUploading}
-        className="w-full py-3 px-4 bg-primary text-black font-label font-bold text-xs uppercase tracking-wider rounded-xl hover:shadow-[0_0_20px_rgba(0,240,255,0.4)] transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2 cursor-pointer"
+        className="w-full py-3 px-4 bg-primary text-black font-label font-bold text-xs uppercase tracking-wider rounded-xl hover:shadow-[0_0_20px_rgba(0,240,255,0.4)] transition active:scale-95 disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2 cursor-pointer"
       >
         {isUploading ? (
           <>

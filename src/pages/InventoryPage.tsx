@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useCharacterStore } from '../store/useCharacterStore'
 import { useSessionStore } from '../store/useSessionStore'
@@ -9,6 +9,7 @@ import { InventoryItemCard } from '../components/inventory/InventoryItemCard'
 import { CoinPurseWidget } from '../components/inventory/CoinPurseWidget'
 import { EquipmentSlotGrid } from '../components/inventory/EquipmentSlotGrid'
 import { useTranslation } from '../i18n'
+import { useFocusTrap } from '../hooks/useFocusTrap'
 import { STAGGER_CONTAINER, STAGGER_ITEM } from '../lib/motion-presets'
 
 const CATEGORY_ORDER: ItemCategory[] = ['weapon', 'armor', 'consumable', 'gear', 'magic']
@@ -46,6 +47,8 @@ const {
   const [search, setSearch] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [showAddModal, setShowAddModal] = useState(false)
+  const addModalRef = useRef<HTMLDivElement>(null)
+  useFocusTrap(addModalRef, showAddModal)
 
   // New Item form state
   const [newItemName, setNewItemName] = useState('')
@@ -207,7 +210,7 @@ const {
             type="button"
             aria-label={locale === 'it' ? '+ Aggiungi Loot' : '+ Add Loot'}
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-primary/20 to-secondary/20 hover:from-primary/30 hover:to-secondary/30 border border-primary/40 text-white font-label text-xs font-bold uppercase tracking-wider shadow-[0_0_15px_rgba(0,240,255,0.2)] transition-all active:scale-95 cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-primary/20 to-secondary/20 hover:from-primary/30 hover:to-secondary/30 border border-primary/40 text-white font-label text-xs font-bold uppercase tracking-wider shadow-[0_0_15px_rgba(0,240,255,0.2)] transition active:scale-95 cursor-pointer"
           >
             <span aria-hidden="true" className="material-symbols-outlined text-sm text-primary">add</span>
             <span>{locale === 'it' ? '+ Aggiungi Loot' : '+ Add Loot'}</span>
@@ -244,7 +247,7 @@ const {
           <button
             type="button"
             onClick={() => setSelectedCategory('all')}
-            className={`px-3 py-1.5 rounded-xl font-label text-[11px] uppercase tracking-wider font-semibold transition-all cursor-pointer whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-xl font-label text-[11px] uppercase tracking-wider font-semibold transition cursor-pointer whitespace-nowrap ${
               selectedCategory === 'all'
                 ? 'bg-primary text-black shadow-[0_0_12px_rgba(0,240,255,0.4)]'
                 : 'bg-surface-container border border-white/10 text-tertiary hover:text-white'
@@ -259,7 +262,7 @@ const {
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 rounded-xl font-label text-[11px] uppercase tracking-wider font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                className={`px-3 py-1.5 rounded-xl font-label text-[11px] uppercase tracking-wider font-semibold transition cursor-pointer whitespace-nowrap ${
                   selectedCategory === cat
                     ? 'bg-primary text-black shadow-[0_0_12px_rgba(0,240,255,0.4)]'
                     : 'bg-surface-container border border-white/10 text-tertiary hover:text-white'
@@ -273,7 +276,7 @@ const {
             <button
               type="button"
               onClick={() => setSelectedCategory('custom')}
-              className={`px-3 py-1.5 rounded-xl font-label text-[11px] uppercase tracking-wider font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              className={`px-3 py-1.5 rounded-xl font-label text-[11px] uppercase tracking-wider font-semibold transition cursor-pointer whitespace-nowrap ${
                 selectedCategory === 'custom'
                   ? 'bg-secondary text-white shadow-[0_0_12px_rgba(217,70,239,0.4)]'
                   : 'bg-surface-container border border-white/10 text-tertiary hover:text-white'
@@ -381,6 +384,7 @@ const {
             onClick={() => setShowAddModal(false)}
           >
             <motion.div
+              ref={addModalRef}
               role="dialog"
               aria-modal="true"
               aria-labelledby="add-loot-modal-title"
@@ -519,7 +523,7 @@ const {
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-primary text-on-primary font-label text-xs font-bold uppercase tracking-wider hover:brightness-110 shadow-[0_0_15px_rgba(0,240,255,0.4)] transition-all cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-primary text-on-primary font-label text-xs font-bold uppercase tracking-wider hover:brightness-110 shadow-[0_0_15px_rgba(0,240,255,0.4)] transition cursor-pointer"
                   >
                     {t('inventory.saveLoot')}
                   </button>

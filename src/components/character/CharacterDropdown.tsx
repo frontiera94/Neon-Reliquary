@@ -102,7 +102,7 @@ export function CharacterDropdown({
           aria-expanded={isOpen}
           aria-label={t('hud.characterSwitcher')}
           data-testid="character-dropdown-trigger"
-          className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1.5 bg-surface-container/85 backdrop-blur-sm border border-white/15 text-white font-label text-xs rounded-xl hover:border-primary/50 hover:bg-primary/10 hover:text-primary hover:shadow-[0_0_20px_rgba(0,240,255,0.25)] transition-all duration-300 cursor-pointer"
+          className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1.5 bg-surface-container/85 backdrop-blur-sm border border-white/15 text-white font-label text-xs rounded-xl hover:border-primary/50 hover:bg-primary/10 hover:text-primary hover:shadow-[0_0_20px_rgba(0,240,255,0.25)] transition duration-300 cursor-pointer"
         >
           {/* Active character cyber emblem symbol */}
           <div className="w-5 h-5 rounded-md overflow-hidden flex-shrink-0">
@@ -131,7 +131,7 @@ export function CharacterDropdown({
           aria-expanded={isOpen}
           aria-label={t('hud.characterSwitcher')}
           data-testid="character-dropdown-trigger-sidebar"
-          className="w-full flex items-center justify-between gap-3 p-2 rounded-2xl bg-white/[0.02] border border-white/[0.06] hover:border-primary/40 hover:bg-white/[0.04] transition-all cursor-pointer group text-left"
+          className="w-full flex items-center justify-between gap-3 p-2 rounded-2xl bg-white/[0.02] border border-white/[0.06] hover:border-primary/40 hover:bg-white/[0.04] transition-colors cursor-pointer group text-left"
         >
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-12 h-12 bg-surface-container-highest border border-primary/30 overflow-hidden flex-shrink-0 rounded-xl relative">
@@ -203,7 +203,7 @@ export function CharacterDropdown({
                   aria-selected={isSelected}
                   data-testid={`character-dropdown-option-${c.id}`}
                   onClick={() => handleSelect(c)}
-                  className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-left transition-all cursor-pointer group ${
+                  className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-left transition cursor-pointer group ${
                     isSelected
                       ? 'bg-primary/15 border border-primary/40 text-primary shadow-[0_0_12px_rgba(0,240,255,0.2)]'
                       : 'hover:bg-white/[0.06] border border-transparent text-on-surface hover:text-white'

@@ -1,18 +1,8 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import type {
-  AoEShape,
-  AoETemplate,
-  EnemyHealthStatus,
-  FacingDirectionDeg,
-  MapToken,
-  MapWallSegment,
-  TacticalMapState,
-  TokenAccentColor,
-} from '../../types/map'
+import type { MapToken } from '../../types/map'
 import {
   cellKey,
   computeAoECells,
-  computeEnemyHealthStatus,
   computePF1eDistanceFeet,
   computePartyVisibility,
   computeReachableCellsPF1e,
@@ -21,7 +11,6 @@ import {
   hasLineOfSight,
   isCellInBounds,
   isEnemyVisibleToParty,
-  isWallVisibleToParty,
   parseCellKey,
   rotateFacingStep,
   snapGridCoordinate,
@@ -29,135 +18,28 @@ import {
 } from '../../lib/battlemap-engine'
 import { useCharacterStore } from '../../store/useCharacterStore'
 import { useSessionStore } from '../../store/useSessionStore'
-import { getCharacterLore } from '../../lib/character-lore'
-import { CharacterEmblem } from '../character/CharacterEmblem'
-import { useTranslation, getConditionInfo } from '../../i18n'
+import {
+  ACCENT_HEX,
+  CLIENT_PING_TTL_MS,
+  DRAG_THRESHOLD_PX,
+  MIN_ZOOM,
+  clampInt,
+  clampZoom,
+  tryCapturePointer,
+  tryReleasePointer,
+  type BattlemapViewportProps,
+  type CalibrateRect,
+  type FogBrushSize,
+  type MasterMapTool,
+  type PanCandidateState,
+  type PlayerMapTool,
+  type TokenDragState,
+} from './viewport/types'
+import { ViewportControlsOverlay } from './viewport/ViewportControlsOverlay'
+import { BattlemapSvgOverlay } from './viewport/BattlemapSvgOverlay'
+import { BattlemapTokenLayer } from './viewport/BattlemapTokenLayer'
 
-export type MasterMapTool =
-  | 'select'
-  | 'wall'
-  | 'door'
-  | 'eraseWall'
-  | 'fogReveal'
-  | 'fogHide'
-  | 'ping'
-  | 'ruler'
-  | 'aoe'
-  | 'calibrate'
-
-export type PlayerMapTool = 'move' | 'ping' | 'ruler'
-
-export type FogBrushSize = 1 | 3 | 5
-
-const ACCENT_HEX: Record<TokenAccentColor, string> = {
-  cyan: '#00f0ff',
-  magenta: '#d946ef',
-  crimson: '#ff4b60',
-  violet: '#a855f7',
-  amber: '#fbbf24',
-  emerald: '#10b981',
-}
-
-const ENEMY_STATUS_STYLE: Record<
-  EnemyHealthStatus,
-  { color: string; labelKey: string }
-> = {
-  healthy: { color: '#10b981', labelKey: 'battlemap.enemyHealthy' },
-  wounded: { color: '#fbbf24', labelKey: 'battlemap.enemyWounded' },
-  critical: { color: '#ff4b60', labelKey: 'battlemap.enemyCritical' },
-  defeated: { color: '#64748b', labelKey: 'battlemap.enemyDefeated' },
-}
-
-const MIN_ZOOM = 0.35
-const MAX_ZOOM = 2.75
-const DRAG_THRESHOLD_PX = 5
-const CLIENT_PING_TTL_MS = 8500
-
-function clampZoom(z: number): number {
-  return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Number(z.toFixed(2))))
-}
-
-function clampInt(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, Math.round(val)))
-}
-
-function tryCapturePointer(el: HTMLElement | null, pointerId: number) {
-  try {
-    el?.setPointerCapture?.(pointerId)
-  } catch {
-    // Ignore in environments where pointer capture is unavailable (e.g. JSDOM)
-  }
-}
-
-function tryReleasePointer(el: HTMLElement | null, pointerId: number) {
-  try {
-    if (el?.hasPointerCapture?.(pointerId)) {
-      el.releasePointerCapture(pointerId)
-    }
-  } catch {
-    // Ignore
-  }
-}
-
-export interface BattlemapViewportProps {
-  map: TacticalMapState
-  imageUrl: string
-  role: 'player' | 'master'
-  selectedTokenId: string | null
-  onSelectToken: (tokenId: string | null) => void
-  onMoveToken: (tokenId: string, col: number, row: number) => void
-  onCellPing: (col: number, row: number) => void
-  pingMode?: boolean
-  playerTool?: PlayerMapTool
-  masterTool?: MasterMapTool
-  snapWallsToGrid?: boolean
-  fogBrushSize?: FogBrushSize
-  serverClockOffsetMs?: number
-  onRotateSelectedToken?: (deg: FacingDirectionDeg) => void
-  onUndo?: () => void
-  highlightedWallId?: string | null
-  aoeConfig?: { shape: AoEShape; radiusFeet: number; color: TokenAccentColor }
-  onPlaceAoE?: (template: Omit<AoETemplate, 'id' | 'createdAt'>) => void
-  onCalibrateGrid?: (patch: {
-    cellSizePx: number
-    offsetX: number
-    offsetY: number
-    cols: number
-    rows: number
-  }) => void
-  onViewportCenterChange?: (cell: { col: number; row: number }) => void
-  onAddWall?: (segment: Omit<MapWallSegment, 'id'>) => void
-  onDeleteWall?: (wallId: string) => void
-  onToggleDoor?: (wallId: string) => void
-  onFogPaintCells?: (cells: string[], mode: 'reveal' | 'hide') => void
-}
-
-interface TokenDragState {
-  tokenId: string
-  startX: number
-  startY: number
-  col: number
-  row: number
-  size: 1 | 2 | 3
-  color: TokenAccentColor
-  active: boolean
-}
-
-interface PanCandidateState {
-  pointerId: number
-  startX: number
-  startY: number
-  panX: number
-  panY: number
-  active: boolean
-}
-
-interface CalibrateRect {
-  x1: number
-  y1: number
-  x2: number
-  y2: number
-}
+export type { BattlemapViewportProps, FogBrushSize, MasterMapTool, PlayerMapTool }
 
 export function BattlemapViewport({
   map,
@@ -185,7 +67,6 @@ export function BattlemapViewport({
   onToggleDoor,
   onFogPaintCells,
 }: BattlemapViewportProps) {
-  const { t, locale } = useTranslation()
   const characters = useCharacterStore((s) => s.characters)
   const sessions = useSessionStore((s) => s.sessions)
   const gridPatternId = useId().replace(/:/g, '_')
@@ -1391,145 +1272,26 @@ export function BattlemapViewport({
           : 'w-full h-[68vh] min-h-[440px] rounded-2xl'
       } ${isPanning ? 'cursor-grabbing' : ''}`}
     >
-      {/* Floating Zoom, Camera & Fullscreen Controls */}
-      <div className="absolute top-3 right-3 z-30 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-surface-container/90 backdrop-blur-md border border-white/10 shadow-lg">
-        <button
-          type="button"
-          onClick={() => setZoom((z) => clampZoom(z - 0.15))}
-          aria-label={t('battlemap.zoomOut')}
-          title={t('battlemap.zoomOut')}
-          className="px-2 py-1 rounded-lg text-xs font-mono text-tertiary hover:text-primary hover:bg-white/5 cursor-pointer"
-        >
-          −
-        </button>
-        <span className="font-mono text-[11px] text-on-surface min-w-[42px] text-center">
-          {Math.round(zoom * 100)}%
-        </span>
-        <button
-          type="button"
-          onClick={() => setZoom((z) => clampZoom(z + 0.15))}
-          aria-label={t('battlemap.zoomIn')}
-          title={t('battlemap.zoomIn')}
-          className="px-2 py-1 rounded-lg text-xs font-mono text-tertiary hover:text-primary hover:bg-white/5 cursor-pointer"
-        >
-          +
-        </button>
-        <div className="w-px h-4 bg-white/10 mx-0.5" />
-        <button
-          type="button"
-          data-testid="viewport-fit-btn"
-          onClick={fitToScreen}
-          aria-label={t('battlemap.fitToScreen')}
-          title={t('battlemap.fitToScreen')}
-          className="px-2 py-1 rounded-lg text-[10px] font-label uppercase tracking-wider text-tertiary hover:text-primary hover:bg-white/5 cursor-pointer"
-        >
-          FIT
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setZoom(1)
-            setPan({ x: 16, y: 16 })
-          }}
-          aria-label={t('battlemap.resetZoom')}
-          title={t('battlemap.resetZoom')}
-          className="px-2 py-1 rounded-lg text-[10px] font-label uppercase tracking-wider text-tertiary hover:text-primary hover:bg-white/5 cursor-pointer"
-        >
-          1:1
-        </button>
-        <button
-          type="button"
-          onClick={() => centerOnToken(selectedToken)}
-          aria-label={t('battlemap.centerOnActive')}
-          title={t('battlemap.centerOnActive')}
-          className="px-2 py-1 rounded-lg text-[10px] font-label uppercase tracking-wider text-primary bg-primary/10 border border-primary/30 hover:bg-primary/20 cursor-pointer"
-        >
-          ⌖
-        </button>
-        <button
-          type="button"
-          data-testid="viewport-fullscreen-btn"
-          onClick={toggleFullscreen}
-          aria-label={isFullscreen ? t('battlemap.exitFullscreen') : t('battlemap.fullscreen')}
-          title={isFullscreen ? t('battlemap.exitFullscreen') : t('battlemap.fullscreen')}
-          className="px-2 py-1 rounded-lg text-xs text-tertiary hover:text-primary hover:bg-white/5 cursor-pointer"
-        >
-          <span aria-hidden="true" className="material-symbols-outlined text-sm leading-none align-middle">
-            {isFullscreen ? 'fullscreen_exit' : 'fullscreen'}
-          </span>
-        </button>
-      </div>
-
-      {/* Polyline hint when drawing walls */}
-      {isWallDrawingMode && masterTool === 'wall' && (
-        <div className="absolute top-3 left-3 z-30 px-3 py-1.5 rounded-xl bg-black/75 border border-primary/30 text-[10px] text-primary/90 pointer-events-none">
-          {t('battlemap.polylineHint')}
-        </div>
-      )}
-
-      {/* Calibration floating Apply/Cancel bar */}
-      {isCalibrateMode && (
-        <div className="absolute top-3 left-3 z-30 flex items-center gap-2 px-3 py-2 rounded-xl bg-surface-container/95 border border-primary/40 shadow-lg text-xs">
-          <span className="text-[11px] text-on-surface max-w-[260px]">
-            {t('battlemap.calibrateHint')}
-          </span>
-          {calBox && calBox.w >= 18 && calBox.h >= 18 && (
-            <>
-              <button
-                type="button"
-                data-testid="calibrate-apply-btn"
-                onClick={handleApplyCalibration}
-                className="px-2.5 py-1 rounded-lg bg-primary/20 border border-primary/50 text-primary font-bold uppercase text-[10px] cursor-pointer"
-              >
-                {t('battlemap.calibrateApply')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setCalibrateRect(null)}
-                className="px-2 py-1 rounded-lg bg-white/5 border border-white/10 text-tertiary text-[10px] uppercase cursor-pointer"
-              >
-                {t('battlemap.calibrateCancel')}
-              </button>
-            </>
-          )}
-        </div>
-      )}
-
-      {/* Pan Bar (arrow pan nudges for touch/trackpad convenience) */}
-      <div className="absolute bottom-3 right-3 z-30 flex items-center gap-1 px-2 py-1 rounded-xl bg-surface-container/85 backdrop-blur-md border border-white/10 text-xs text-tertiary">
-        <button
-          type="button"
-          onClick={() => setPan((p) => ({ ...p, x: p.x + 96 }))}
-          className="px-1.5 py-0.5 hover:text-primary cursor-pointer"
-          aria-label={t('battlemap.panLeft')}
-        >
-          ◀
-        </button>
-        <button
-          type="button"
-          onClick={() => setPan((p) => ({ ...p, y: p.y + 96 }))}
-          className="px-1.5 py-0.5 hover:text-primary cursor-pointer"
-          aria-label={t('battlemap.panUp')}
-        >
-          ▲
-        </button>
-        <button
-          type="button"
-          onClick={() => setPan((p) => ({ ...p, y: p.y - 96 }))}
-          className="px-1.5 py-0.5 hover:text-primary cursor-pointer"
-          aria-label={t('battlemap.panDown')}
-        >
-          ▼
-        </button>
-        <button
-          type="button"
-          onClick={() => setPan((p) => ({ ...p, x: p.x - 96 }))}
-          className="px-1.5 py-0.5 hover:text-primary cursor-pointer"
-          aria-label={t('battlemap.panRight')}
-        >
-          ▶
-        </button>
-      </div>
+      <ViewportControlsOverlay
+        zoom={zoom}
+        isFullscreen={isFullscreen}
+        isWallDrawingMode={isWallDrawingMode}
+        masterTool={masterTool}
+        isCalibrateMode={isCalibrateMode}
+        calBox={calBox}
+        onZoomOut={() => setZoom((z) => clampZoom(z - 0.15))}
+        onZoomIn={() => setZoom((z) => clampZoom(z + 0.15))}
+        onFitToScreen={fitToScreen}
+        onResetZoom={() => {
+          setZoom(1)
+          setPan({ x: 16, y: 16 })
+        }}
+        onCenterSelected={() => centerOnToken(selectedToken)}
+        onToggleFullscreen={toggleFullscreen}
+        onApplyCalibration={handleApplyCalibration}
+        onCancelCalibration={() => setCalibrateRect(null)}
+        onPanDelta={(dx, dy) => setPan((p) => ({ x: p.x + dx, y: p.y + dy }))}
+      />
 
       {/* Transformed Stage */}
       <div
@@ -1556,718 +1318,79 @@ export function BattlemapViewport({
         ) : (
           <div
             style={{ width: `${stageWidth}px`, height: `${stageHeight}px` }}
-            className="absolute inset-0 bg-gradient-to-br from-[#0c1020] via-[#090b14] to-[#120b1c] pointer-events-none"
+            className="absolute inset-0 bg-gradient-to-br from-surface-container-low via-surface to-surface-container pointer-events-none"
           />
         )}
 
         {/* 2. Main Tactical SVG Overlay */}
-        <svg
-          width={stageWidth}
-          height={stageHeight}
-          viewBox={`0 0 ${stageWidth} ${stageHeight}`}
-          className="absolute top-0 left-0 overflow-visible"
-        >
-          <defs>
-            <pattern
-              id={gridPatternId}
-              width={cellPx}
-              height={cellPx}
-              patternUnits="userSpaceOnUse"
-            >
-              <path
-                d={`M ${cellPx} 0 L 0 0 0 ${cellPx}`}
-                fill="none"
-                stroke={`rgba(255, 255, 255, ${grid.gridOpacity})`}
-                strokeWidth={1}
-              />
-            </pattern>
-          </defs>
-
-          <g transform={`translate(${grid.offsetX}, ${grid.offsetY})`}>
-            {/* 2A. Pattern-based Grid + Single Interactive Grid Surface */}
-            <rect
-              x={0}
-              y={0}
-              width={gridWidthPx}
-              height={gridHeightPx}
-              fill={`url(#${gridPatternId})`}
-              stroke={`rgba(255, 255, 255, ${grid.gridOpacity})`}
-              strokeWidth={1}
-              pointerEvents="none"
-            />
-
-            {/* PF1e Reachable Movement Highlight (Single Path) */}
-            {reachablePath && (
-              <path
-                data-testid="reachable-cells-layer"
-                d={reachablePath}
-                fill="rgba(0, 240, 255, 0.14)"
-                stroke="rgba(0, 240, 255, 0.5)"
-                strokeWidth={1.2}
-                pointerEvents="none"
-              />
-            )}
-
-            {/* Shared AoE Templates */}
-            {renderedTemplates.map(({ tpl, path, hex }) => (
-              <g key={tpl.id} data-testid={`aoe-template-${tpl.id}`} pointerEvents="none">
-                <path
-                  d={path}
-                  fill={hex}
-                  fillOpacity={0.22}
-                  stroke={hex}
-                  strokeOpacity={0.7}
-                  strokeWidth={1.5}
-                />
-                {tpl.label && (
-                  <text
-                    x={(tpl.originCol + 0.5) * cellPx}
-                    y={(tpl.originRow + 0.5) * cellPx}
-                    textAnchor="middle"
-                    fill="#fff"
-                    fontSize={10}
-                    fontWeight="bold"
-                  >
-                    {tpl.label}
-                  </text>
-                )}
-              </g>
-            ))}
-
-            {/* Live AoE Placement Preview */}
-            {aoePreview && aoePreview.path && (
-              <path
-                data-testid="aoe-preview-layer"
-                d={aoePreview.path}
-                fill={aoePreview.hex}
-                fillOpacity={0.18}
-                stroke={aoePreview.hex}
-                strokeWidth={2}
-                strokeDasharray="5 3"
-                pointerEvents="none"
-              />
-            )}
-
-            {/* Hover Cell Highlight */}
-            {hoverCell && !isWallDrawingMode && !isCalibrateMode && (
-              <rect
-                x={hoverCell.col * cellPx}
-                y={hoverCell.row * cellPx}
-                width={cellPx}
-                height={cellPx}
-                fill="rgba(255, 255, 255, 0.06)"
-                stroke="rgba(0, 240, 255, 0.4)"
-                strokeWidth={1}
-                pointerEvents="none"
-              />
-            )}
-
-            {/* Single Grid Interaction Surface */}
-            <rect
-              data-testid="grid-interaction-surface"
-              x={0}
-              y={0}
-              width={gridWidthPx}
-              height={gridHeightPx}
-              fill="transparent"
-              onClick={handleGridSurfaceClick}
-              onPointerDown={handleGridSurfacePointerDown}
-              className={
-                isFogPaintingMode || isRulerMode || isAoEMode || isCalibrateMode
-                  ? 'cursor-crosshair'
-                  : isPanning
-                    ? 'cursor-grabbing'
-                    : 'cursor-pointer'
-              }
-            />
-
-            {/* 2B. Smooth Vision Cone Glow Polygons */}
-            {alliedCones.map(({ token, points }) => {
-              const polyStr = points
-                .map((p) => `${(p.x * cellPx).toFixed(1)},${(p.y * cellPx).toFixed(1)}`)
-                .join(' ')
-              const accent = ACCENT_HEX[token.color] ?? '#00f0ff'
-              return (
-                <polygon
-                  key={`cone-${token.id}`}
-                  data-testid={`vision-cone-${token.id}`}
-                  points={polyStr}
-                  fill={accent}
-                  fillOpacity={token.id === selectedTokenId ? 0.16 : 0.08}
-                  stroke={accent}
-                  strokeOpacity={token.id === selectedTokenId ? 0.55 : 0.25}
-                  strokeWidth={1.5}
-                  pointerEvents="none"
-                />
-              )
-            })}
-
-            {/* 2C. Fog of War Composite Paths (Explored Shroud + Unexplored Darkness) */}
-            {exploredFogPath && (
-              <path
-                data-testid="fog-layer-explored"
-                d={exploredFogPath}
-                fill="#05050b"
-                fillOpacity={role === 'master' ? 0.22 : 0.68}
-                pointerEvents="none"
-              />
-            )}
-            {unexploredFogPath && (
-              <path
-                data-testid="fog-layer-unexplored"
-                d={unexploredFogPath}
-                fill="#05050b"
-                fillOpacity={role === 'master' ? 0.44 : 0.97}
-                pointerEvents="none"
-              />
-            )}
-            {fogPreviewPath && (
-              <path
-                data-testid="fog-brush-preview"
-                d={fogPreviewPath}
-                fill={
-                  masterTool === 'fogReveal' ? 'rgba(16, 185, 129, 0.32)' : 'rgba(255, 75, 96, 0.32)'
-                }
-                stroke={masterTool === 'fogReveal' ? '#10b981' : '#ff4b60'}
-                strokeWidth={1.5}
-                pointerEvents="none"
-              />
-            )}
-
-            {/* Path Preview & Distance Badge */}
-            {movePreview && (
-              <g data-testid="move-path-preview" pointerEvents="none">
-                <polyline
-                  points={movePreview.points}
-                  fill="none"
-                  stroke={movePreview.color}
-                  strokeWidth={2.5}
-                  strokeDasharray={movePreview.ok ? '7 5' : '4 4'}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <rect
-                  x={movePreview.labelX - 24}
-                  y={movePreview.labelY - 10}
-                  width={48}
-                  height={20}
-                  rx={6}
-                  fill="rgba(6, 6, 13, 0.9)"
-                  stroke={movePreview.color}
-                  strokeWidth={1.2}
-                />
-                <text
-                  x={movePreview.labelX}
-                  y={movePreview.labelY + 4}
-                  textAnchor="middle"
-                  fill={movePreview.color}
-                  fontSize={10}
-                  fontWeight="bold"
-                >
-                  {movePreview.ok ? `${movePreview.distanceFeet} ft` : '✕'}
-                </text>
-              </g>
-            )}
-
-            {/* Token Drag Ghost Preview */}
-            {dragState?.active && (
-              <rect
-                data-testid="token-drag-ghost"
-                x={dragState.col * cellPx + 2}
-                y={dragState.row * cellPx + 2}
-                width={dragState.size * cellPx - 4}
-                height={dragState.size * cellPx - 4}
-                rx={dragState.size * cellPx * 0.5}
-                fill={ACCENT_HEX[dragState.color] ?? '#00f0ff'}
-                fillOpacity={0.18}
-                stroke={ACCENT_HEX[dragState.color] ?? '#00f0ff'}
-                strokeWidth={2.5}
-                strokeDasharray="6 4"
-                pointerEvents="none"
-              />
-            )}
-
-            {/* 2D. Walls & Doors Layer */}
-            {walls.map((seg) => {
-              const isDoor = seg.kind === 'door'
-              const isOpen = Boolean(seg.open)
-              const isHighlighted = seg.id === highlightedWallId
-
-              if (role === 'player' && !isWallVisibleToParty(seg, visibility.exploredSet)) {
-                return null
-              }
-
-              const x1 = seg.x1 * cellPx
-              const y1 = seg.y1 * cellPx
-              const x2 = seg.x2 * cellPx
-              const y2 = seg.y2 * cellPx
-
-              const strokeColor = isDoor
-                ? isOpen
-                  ? '#10b981'
-                  : '#fbbf24'
-                : '#d946ef'
-
-              const canMasterInteract =
-                role === 'master' &&
-                (masterTool === 'eraseWall' || (masterTool === 'select' && isDoor))
-              const canPlayerInteract =
-                role === 'player' &&
-                Boolean(map.grid.allowPlayerDoors) &&
-                isDoor &&
-                !effectivePingMode &&
-                playerTool === 'move'
-
-              return (
-                <g key={seg.id}>
-                  {isHighlighted && (
-                    <line
-                      x1={x1}
-                      y1={y1}
-                      x2={x2}
-                      y2={y2}
-                      stroke="#00f0ff"
-                      strokeWidth={14}
-                      strokeOpacity={0.45}
-                      strokeLinecap="round"
-                      pointerEvents="none"
-                    />
-                  )}
-                  <line
-                    x1={x1}
-                    y1={y1}
-                    x2={x2}
-                    y2={y2}
-                    stroke={strokeColor}
-                    strokeWidth={isDoor ? 6 : 4}
-                    strokeDasharray={isDoor && isOpen ? '8 6' : undefined}
-                    strokeLinecap="round"
-                    pointerEvents="none"
-                  />
-                  {(canMasterInteract || canPlayerInteract) && (
-                    <line
-                      data-testid={`wall-seg-${seg.id}`}
-                      x1={x1}
-                      y1={y1}
-                      x2={x2}
-                      y2={y2}
-                      stroke="transparent"
-                      strokeWidth={18}
-                      strokeLinecap="round"
-                      className="cursor-pointer"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        if (role === 'master' && masterTool === 'eraseWall') {
-                          onDeleteWall?.(seg.id)
-                        } else if (isDoor) {
-                          onToggleDoor?.(seg.id)
-                        }
-                      }}
-                    >
-                      <title>
-                        {role === 'master' && masterTool === 'eraseWall'
-                          ? t('battlemap.toolEraseWall')
-                          : isOpen
-                            ? t('battlemap.doorOpen')
-                            : t('battlemap.doorClosed')}
-                      </title>
-                    </line>
-                  )}
-                </g>
-              )
-            })}
-
-            {/* 2E. Active Wall/Door Drawing Surface & Preview */}
-            {isWallDrawingMode && (
-              <>
-                {wallAnchor && wallPreview && (
-                  <line
-                    x1={wallAnchor.x * cellPx}
-                    y1={wallAnchor.y * cellPx}
-                    x2={wallPreview.x * cellPx}
-                    y2={wallPreview.y * cellPx}
-                    stroke={masterTool === 'door' ? '#fbbf24' : '#00f0ff'}
-                    strokeWidth={4}
-                    strokeDasharray="6 4"
-                    pointerEvents="none"
-                  />
-                )}
-                <rect
-                  data-testid="wall-drawing-surface"
-                  x={0}
-                  y={0}
-                  width={gridWidthPx}
-                  height={gridHeightPx}
-                  fill="transparent"
-                  className="cursor-crosshair"
-                  onClick={handleWallLayerClick}
-                  onMouseMove={handleWallLayerMove}
-                  onDoubleClick={(e) => {
-                    e.stopPropagation()
-                    finishWallChain()
-                  }}
-                  onContextMenu={(e) => {
-                    if (wallAnchor) {
-                      e.preventDefault()
-                      finishWallChain()
-                    }
-                  }}
-                />
-              </>
-            )}
-
-            {/* 2F. PF1e Ruler Overlay */}
-            {rulerStats && (
-              <g data-testid="ruler-overlay" pointerEvents="none">
-                <line
-                  x1={rulerStats.x1}
-                  y1={rulerStats.y1}
-                  x2={rulerStats.x2}
-                  y2={rulerStats.y2}
-                  stroke={rulerStats.los ? '#10b981' : '#ff4b60'}
-                  strokeWidth={2.5}
-                  strokeDasharray="6 4"
-                />
-                <circle cx={rulerStats.x1} cy={rulerStats.y1} r={4} fill="#00f0ff" />
-                <circle
-                  cx={rulerStats.x2}
-                  cy={rulerStats.y2}
-                  r={4}
-                  fill={rulerStats.los ? '#10b981' : '#ff4b60'}
-                />
-                <rect
-                  x={rulerStats.mx - 48}
-                  y={rulerStats.my - 12}
-                  width={96}
-                  height={22}
-                  rx={6}
-                  fill="rgba(6, 6, 13, 0.92)"
-                  stroke={rulerStats.los ? '#10b981' : '#ff4b60'}
-                  strokeWidth={1.2}
-                />
-                <text
-                  x={rulerStats.mx}
-                  y={rulerStats.my + 3}
-                  textAnchor="middle"
-                  fill="#fff"
-                  fontSize={10}
-                  fontWeight="bold"
-                >
-                  {t('battlemap.rulerDistance', { feet: rulerStats.feet })} ·{' '}
-                  {rulerStats.los ? '✓' : '✕'}
-                </text>
-              </g>
-            )}
-
-            {/* 2G. Shared Radar Pings with Animated Ripple */}
-            {activePings.map((p) => {
-              const cx = (p.col + 0.5) * cellPx
-              const cy = (p.row + 0.5) * cellPx
-              const pingHex =
-                p.color === 'magenta' ? '#d946ef' : p.color === 'amber' ? '#fbbf24' : '#00f0ff'
-              return (
-                <g key={p.id} data-testid={`map-ping-${p.col}-${p.row}`} pointerEvents="none">
-                  <circle cx={cx} cy={cy} r={cellPx * 0.2} fill="none" stroke={pingHex} strokeWidth={2.5}>
-                    <animate
-                      attributeName="r"
-                      from={cellPx * 0.15}
-                      to={cellPx * 0.95}
-                      dur="1.4s"
-                      repeatCount="indefinite"
-                    />
-                    <animate
-                      attributeName="opacity"
-                      from="0.95"
-                      to="0"
-                      dur="1.4s"
-                      repeatCount="indefinite"
-                    />
-                  </circle>
-                  <circle
-                    cx={cx}
-                    cy={cy}
-                    r={cellPx * 0.42}
-                    fill="none"
-                    stroke={pingHex}
-                    strokeWidth={3}
-                  />
-                  <circle cx={cx} cy={cy} r={5} fill={pingHex} />
-                  <text
-                    x={cx}
-                    y={cy - cellPx * 0.52}
-                    textAnchor="middle"
-                    fill={pingHex}
-                    fontSize={11}
-                    fontWeight="bold"
-                  >
-                    {p.senderName}
-                  </text>
-                </g>
-              )
-            })}
-          </g>
-
-          {/* 2H. Visual 3x3 Grid Calibration Overlay (stage pixels) */}
-          {isCalibrateMode && calBox && (
-            <g data-testid="calibrate-overlay" pointerEvents="none">
-              <rect
-                x={calBox.x}
-                y={calBox.y}
-                width={calBox.w}
-                height={calBox.h}
-                fill="rgba(0, 240, 255, 0.12)"
-                stroke="#00f0ff"
-                strokeWidth={2}
-              />
-              {[1, 2].map((i) => (
-                <g key={i}>
-                  <line
-                    x1={calBox.x + (calBox.w * i) / 3}
-                    y1={calBox.y}
-                    x2={calBox.x + (calBox.w * i) / 3}
-                    y2={calBox.y + calBox.h}
-                    stroke="#00f0ff"
-                    strokeDasharray="4 4"
-                    strokeWidth={1.5}
-                  />
-                  <line
-                    x1={calBox.x}
-                    y1={calBox.y + (calBox.h * i) / 3}
-                    x2={calBox.x + calBox.w}
-                    y2={calBox.y + (calBox.h * i) / 3}
-                    stroke="#00f0ff"
-                    strokeDasharray="4 4"
-                    strokeWidth={1.5}
-                  />
-                </g>
-              ))}
-            </g>
-          )}
-        </svg>
+        <BattlemapSvgOverlay
+          stageWidth={stageWidth}
+          stageHeight={stageHeight}
+          gridPatternId={gridPatternId}
+          grid={grid}
+          cellPx={cellPx}
+          gridWidthPx={gridWidthPx}
+          gridHeightPx={gridHeightPx}
+          role={role}
+          masterTool={masterTool}
+          playerTool={playerTool}
+          effectivePingMode={effectivePingMode}
+          isFogPaintingMode={isFogPaintingMode}
+          isRulerMode={isRulerMode}
+          isAoEMode={isAoEMode}
+          isCalibrateMode={isCalibrateMode}
+          isWallDrawingMode={isWallDrawingMode}
+          isPanning={isPanning}
+          selectedTokenId={selectedTokenId}
+          highlightedWallId={highlightedWallId}
+          reachablePath={reachablePath}
+          renderedTemplates={renderedTemplates}
+          aoePreview={aoePreview}
+          hoverCell={hoverCell}
+          alliedCones={alliedCones}
+          exploredFogPath={exploredFogPath}
+          unexploredFogPath={unexploredFogPath}
+          fogPreviewPath={fogPreviewPath}
+          movePreview={movePreview}
+          dragState={dragState}
+          walls={walls}
+          exploredSet={visibility.exploredSet}
+          wallAnchor={wallAnchor}
+          wallPreview={wallPreview}
+          rulerStats={rulerStats}
+          activePings={activePings}
+          calBox={calBox}
+          onGridSurfaceClick={handleGridSurfaceClick}
+          onGridSurfacePointerDown={handleGridSurfacePointerDown}
+          onDeleteWall={onDeleteWall}
+          onToggleDoor={onToggleDoor}
+          onWallLayerClick={handleWallLayerClick}
+          onWallLayerMove={handleWallLayerMove}
+          onFinishWallChain={finishWallChain}
+        />
 
         {/* 3. Interactive Token Pogs Layer */}
-        {renderedTokens.map((tok) => {
-          const isSelected = tok.id === selectedTokenId
-          const isActiveTurn = map.activeTurnTokenId === tok.id
-          const isDraggingThis = dragState?.active && dragState.tokenId === tok.id
-          const sizePx = tok.size * cellPx
-          const leftPx = grid.offsetX + tok.col * cellPx
-          const topPx = grid.offsetY + tok.row * cellPx
-          const accentHex = ACCENT_HEX[tok.color] ?? '#00f0ff'
-
-          const linkedChar = tok.characterId
-            ? characters.find((c) => c.id === tok.characterId)
-            : undefined
-          const linkedSession = tok.characterId ? sessions[tok.characterId] : undefined
-
-          let hpRatio = 1
-          let hpTitle = ''
-          let conditionLabels: string[] = []
-
-          if (tok.type === 'pc') {
-            const maxHp = linkedChar?.maxHp ?? 10
-            const curHp = linkedSession?.currentHp ?? maxHp
-            hpRatio = Math.max(0, Math.min(1, curHp / Math.max(1, maxHp)))
-            hpTitle = `${curHp}/${maxHp} HP`
-            conditionLabels = (linkedSession?.conditions ?? []).map(
-              (c) => getConditionInfo(c, locale).name
-            )
-          } else if (tok.type === 'companion' && tok.companionId) {
-            const comp = linkedChar?.companions?.find((c) => c.id === tok.companionId)
-            const compMax = comp?.maxHp ?? tok.maxHp ?? 15
-            const compCur = linkedSession?.companionHp?.[tok.companionId] ?? compMax
-            hpRatio = Math.max(0, Math.min(1, compCur / Math.max(1, compMax)))
-            hpTitle = `${compCur}/${compMax} HP`
-            conditionLabels = (linkedSession?.companionConditions?.[tok.companionId] ?? []).map(
-              (c) => getConditionInfo(c, locale).name
-            )
-          } else if (tok.type === 'enemy') {
-            conditionLabels = (tok.conditions ?? []).map((c) => getConditionInfo(c, locale).name)
-            if (role === 'master') {
-              const maxHp = tok.maxHp ?? 15
-              const curHp = tok.currentHp ?? maxHp
-              hpRatio = Math.max(0, Math.min(1, curHp / Math.max(1, maxHp)))
-              hpTitle = `${curHp}/${maxHp} HP`
-            } else {
-              const st = tok.healthStatus ?? computeEnemyHealthStatus(tok.currentHp, tok.maxHp)
-              hpRatio =
-                st === 'healthy' ? 1 : st === 'wounded' ? 0.5 : st === 'critical' ? 0.2 : 0
-              hpTitle = t(ENEMY_STATUS_STYLE[st].labelKey)
-            }
-          }
-
-          const enemyStatus: EnemyHealthStatus =
-            tok.healthStatus ?? computeEnemyHealthStatus(tok.currentHp, tok.maxHp)
-          const ringColor =
-            tok.type === 'enemy'
-              ? ENEMY_STATUS_STYLE[enemyStatus].color
-              : hpRatio <= 0.25
-                ? '#ff4b60'
-                : hpRatio <= 0.5
-                  ? '#fbbf24'
-                  : accentHex
-
-          const radius = 44
-          const circumference = 2 * Math.PI * radius
-          const strokeDashoffset = circumference * (1 - hpRatio)
-
-          const canInteract =
-            !isWallDrawingMode &&
-            !isFogPaintingMode &&
-            !isRulerMode &&
-            !isAoEMode &&
-            !isCalibrateMode &&
-            (role === 'master' ? masterTool === 'select' : !effectivePingMode)
-
-          return (
-            <button
-              key={tok.id}
-              type="button"
-              data-testid={`map-token-${tok.id}`}
-              aria-label={`${tok.name}${hpTitle ? ` (${hpTitle})` : ''}`}
-              title={`${tok.name}${hpTitle ? ` · ${hpTitle}` : ''}${
-                conditionLabels.length > 0 ? ` · ${conditionLabels.join(', ')}` : ''
-              }`}
-              style={{
-                left: `${leftPx}px`,
-                top: `${topPx}px`,
-                width: `${sizePx}px`,
-                height: `${sizePx}px`,
-                opacity: isDraggingThis ? 0.5 : tok.type === 'enemy' && tok.isHidden ? 0.55 : 1,
-                pointerEvents: canInteract ? 'auto' : 'none',
-              }}
-              onPointerDown={(e) => {
-                if (e.button === 1 || (e.button === 0 && e.altKey)) return
-                e.stopPropagation()
-                if (role === 'player' && tok.type === 'enemy') return
-                onSelectToken(tok.id)
-                updateDragState({
-                  tokenId: tok.id,
-                  startX: e.clientX,
-                  startY: e.clientY,
-                  col: tok.col,
-                  row: tok.row,
-                  size: tok.size,
-                  color: tok.color,
-                  active: false,
-                })
-                tryCapturePointer(containerRef.current, e.pointerId)
-              }}
-              onClick={(e) => {
-                e.stopPropagation()
-                if (role === 'player' && tok.type === 'enemy') return
-                onSelectToken(tok.id)
-              }}
-              className={`absolute z-20 p-1 rounded-full flex items-center justify-center transition-shadow cursor-pointer ${
-                isActiveTurn
-                  ? 'ring-2 ring-amber-400 animate-pulse shadow-[0_0_22px_rgba(251,191,36,0.75)]'
-                  : isSelected
-                    ? 'ring-2 ring-primary shadow-[0_0_20px_rgba(0,240,255,0.65)]'
-                    : 'hover:brightness-110'
-              }`}
-            >
-              {/* Token Circular Pog + HP Ring + Facing Indicator */}
-              <div className="relative w-full h-full rounded-full bg-surface-container-low/95 border border-white/15 flex items-center justify-center overflow-visible">
-                {/* Circular HP Progress Arc */}
-                <svg
-                  viewBox="0 0 100 100"
-                  className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none"
-                >
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r={radius}
-                    fill="none"
-                    stroke="rgba(255,255,255,0.1)"
-                    strokeWidth="6"
-                  />
-                  <circle
-                    data-testid={`token-hp-ring-${tok.id}`}
-                    cx="50"
-                    cy="50"
-                    r={radius}
-                    fill="none"
-                    stroke={ringColor}
-                    strokeWidth="6"
-                    strokeDasharray={circumference}
-                    strokeDashoffset={strokeDashoffset}
-                    strokeLinecap="round"
-                  />
-                </svg>
-
-                {/* Directional Facing Notch (for PC & Companion tokens) */}
-                {(tok.type === 'pc' || tok.type === 'companion') && (
-                  <div
-                    style={{ transform: `rotate(${tok.facingDeg}deg)` }}
-                    className="absolute inset-0 pointer-events-none flex items-center justify-end"
-                  >
-                    <span
-                      style={{ backgroundColor: accentHex }}
-                      className="w-2.5 h-2.5 -mr-1 rounded-full shadow-[0_0_8px_currentColor]"
-                    />
-                  </div>
-                )}
-
-                {/* Emblem or Label */}
-                {tok.type === 'pc' && tok.characterId ? (
-                  <div className="w-[74%] h-[74%] rounded-full overflow-hidden">
-                    <CharacterEmblem
-                      characterId={tok.characterId}
-                      variant="avatar"
-                      lore={getCharacterLore(tok.characterId)}
-                    />
-                  </div>
-                ) : (
-                  <span
-                    style={{ color: accentHex }}
-                    className="font-headline font-black text-xs tracking-tight uppercase"
-                  >
-                    {tok.label}
-                  </span>
-                )}
-
-                {/* Condition Badge */}
-                {conditionLabels.length > 0 && (
-                  <span
-                    data-testid={`token-conditions-${tok.id}`}
-                    className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-error text-[10px] font-bold text-white leading-none shadow"
-                  >
-                    !{conditionLabels.length}
-                  </span>
-                )}
-
-                {/* Active Turn Badge */}
-                {isActiveTurn && (
-                  <span
-                    data-testid={`token-turn-badge-${tok.id}`}
-                    className="absolute -top-3 left-1/2 -translate-x-1/2 px-1 py-0.5 rounded bg-amber-400 text-[10px] font-black uppercase text-black leading-none shadow"
-                  >
-                    ★
-                  </span>
-                )}
-
-                {/* Enemy Stealth Badge (Master only) */}
-                {role === 'master' && tok.type === 'enemy' && tok.isHidden && (
-                  <span
-                    data-testid={`token-hidden-badge-${tok.id}`}
-                    className="absolute -top-1 -left-1 px-1 py-0.5 rounded bg-purple-600 text-[10px] font-bold uppercase text-white leading-none"
-                  >
-                    INV
-                  </span>
-                )}
-
-                {/* Bottom Nameplate / Enemy Status */}
-                <span className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap px-1.5 py-0.5 rounded bg-black/85 border border-white/10 text-[10px] font-label text-on-surface leading-none pointer-events-none">
-                  {tok.name}
-                  {tok.type === 'enemy' &&
-                    (role === 'master'
-                      ? ` (${tok.currentHp ?? 0}/${tok.maxHp ?? 0})`
-                      : ` · ${t(ENEMY_STATUS_STYLE[enemyStatus].labelKey)}`)}
-                </span>
-              </div>
-            </button>
-          )
-        })}
+        <BattlemapTokenLayer
+          renderedTokens={renderedTokens}
+          selectedTokenId={selectedTokenId}
+          activeTurnTokenId={map.activeTurnTokenId}
+          dragState={dragState}
+          cellPx={cellPx}
+          grid={grid}
+          characters={characters}
+          sessions={sessions}
+          role={role}
+          masterTool={masterTool}
+          effectivePingMode={effectivePingMode}
+          isWallDrawingMode={isWallDrawingMode}
+          isFogPaintingMode={isFogPaintingMode}
+          isRulerMode={isRulerMode}
+          isAoEMode={isAoEMode}
+          isCalibrateMode={isCalibrateMode}
+          containerRef={containerRef}
+          onSelectToken={onSelectToken}
+          onStartTokenDrag={updateDragState}
+        />
       </div>
     </div>
   )

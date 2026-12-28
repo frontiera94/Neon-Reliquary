@@ -362,7 +362,7 @@ export function ContextualCombatFeatures({
                   key={mode}
                   type="button"
                   onClick={() => setDebInjuryMode(mode)}
-                  className={`rounded px-2 py-0.5 font-label text-[10px] font-bold uppercase transition-all cursor-pointer ${
+                  className={`rounded px-2 py-0.5 font-label text-[10px] font-bold uppercase transition-colors cursor-pointer ${
                     debInjuryMode === mode
                       ? 'border border-amber-500 bg-amber-500 text-black'
                       : 'border border-white/10 bg-surface-container-high text-tertiary hover:text-white'
@@ -475,7 +475,7 @@ export function DefensiveBadges({
                 tags: [isIt ? 'Difensiva' : 'Defensive', badge.stat],
               })
             }
-            className={`min-h-[44px] px-2.5 py-1 rounded-lg border font-label text-[10px] uppercase tracking-wider font-bold cursor-pointer transition-all hover:brightness-125 ${
+            className={`min-h-[44px] px-2.5 py-1 rounded-lg border font-label text-[10px] uppercase tracking-wider font-bold cursor-pointer transition hover:brightness-125 ${
               tone === 'primary'
                 ? 'border-primary/40 bg-primary/10 text-primary'
                 : 'border-secondary/40 bg-secondary/10 text-secondary'

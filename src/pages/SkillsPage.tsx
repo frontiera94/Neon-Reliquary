@@ -115,7 +115,7 @@ export function SkillsPage() {
             {/* Filter */}
             <button
               onClick={() => setTrainedOnly((v) => !v)}
-              className={`px-4 py-2.5 rounded-xl font-label text-xs uppercase tracking-widest border transition-all cursor-pointer ${
+              className={`px-4 py-2.5 rounded-xl font-label text-xs uppercase tracking-widest border transition cursor-pointer ${
                 trainedOnly
                   ? 'border-primary text-black bg-primary font-bold shadow-[0_0_15px_rgba(0,240,255,0.4)]'
                   : 'border-white/10 text-tertiary hover:border-white/30 hover:text-white bg-surface-container'
@@ -219,7 +219,7 @@ function SkillRow({
         }
       }}
       aria-label={t('skills.rollSkill', { name: displayName })}
-      className="w-full bg-surface-container/90 backdrop-blur-sm flex items-center justify-between p-4 gap-3 sm:gap-4 rounded-xl border border-white/10 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:border-primary/40 hover:shadow-[0_0_30px_rgba(0,240,255,0.2)] hover:bg-surface-container-high transition-all active:scale-[0.99] text-left cursor-pointer group"
+      className="w-full bg-surface-container/90 backdrop-blur-sm flex items-center justify-between p-4 gap-3 sm:gap-4 rounded-xl border border-white/10 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:border-primary/40 hover:shadow-[0_0_30px_rgba(0,240,255,0.2)] hover:bg-surface-container-high transition active:scale-[0.99] text-left cursor-pointer group"
     >
       {/* Left: name + meta */}
       <div className="flex items-center gap-3.5 flex-1 min-w-0">
@@ -249,7 +249,7 @@ function SkillRow({
       </div>
 
       {/* Bonus Box */}
-      <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex-shrink-0 flex flex-col items-center justify-center bg-gradient-to-r from-primary to-primary-container text-black font-black shadow-[0_0_15px_rgba(0,240,255,0.3)] group-hover:shadow-[0_0_25px_rgba(0,240,255,0.5)] transition-all">
+      <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex-shrink-0 flex flex-col items-center justify-center bg-gradient-to-r from-primary to-primary-container text-black font-black shadow-[0_0_15px_rgba(0,240,255,0.3)] group-hover:shadow-[0_0_25px_rgba(0,240,255,0.5)] transition">
         <span className="font-label text-xl sm:text-2xl font-black leading-none">
           {total >= 0 ? `+${total}` : total}
         </span>

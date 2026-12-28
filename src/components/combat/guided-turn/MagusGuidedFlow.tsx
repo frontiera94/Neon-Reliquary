@@ -300,7 +300,7 @@ export function MagusGuidedFlow({
                 setSwiftDone(true)
               }
             }}
-            className={`rounded-xl border px-3 py-1.5 font-label text-xs font-bold transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+            className={`rounded-xl border px-3 py-1.5 font-label text-xs font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
               arcaneWeaponActive
                 ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
                 : 'border-primary/40 bg-primary/15 text-primary hover:bg-primary/25'
@@ -384,7 +384,7 @@ export function MagusGuidedFlow({
                   setSelectedSpellId(sp.id)
                   setSpellCommitted(false)
                 }}
-                className={`rounded-xl border px-2.5 py-1.5 font-label text-xs font-bold transition-all cursor-pointer ${
+                className={`rounded-xl border px-2.5 py-1.5 font-label text-xs font-bold transition cursor-pointer ${
                   isSel
                     ? 'border-secondary bg-secondary/20 text-white shadow-[0_0_12px_rgba(217,70,239,0.25)]'
                     : 'border-white/10 bg-surface-container text-tertiary hover:text-white'
@@ -457,7 +457,7 @@ export function MagusGuidedFlow({
               key={pts}
               type="button"
               onClick={() => setSpellCombat(char.id, true, pts)}
-              className={`rounded-lg px-2 py-1 font-label text-[10px] font-bold transition-all cursor-pointer ${
+              className={`rounded-lg px-2 py-1 font-label text-[10px] font-bold transition-colors cursor-pointer ${
                 defensiveSacrifice === pts && isSpellCombatActive
                   ? 'border border-secondary bg-secondary text-black'
                   : 'border border-white/10 bg-surface-container text-tertiary hover:text-white'
@@ -474,7 +474,7 @@ export function MagusGuidedFlow({
             type="button"
             disabled={spellCommitted}
             onClick={() => handleArmAndCommitSpell(true)}
-            className="rounded-xl border border-primary/50 bg-primary/20 px-3.5 py-2 font-label text-xs font-bold uppercase tracking-wider text-primary hover:bg-primary/30 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-default"
+            className="rounded-xl border border-primary/50 bg-primary/20 px-3.5 py-2 font-label text-xs font-bold uppercase tracking-wider text-primary hover:bg-primary/30 transition cursor-pointer disabled:opacity-60 disabled:cursor-default"
           >
             {spellCommitted
               ? isIt

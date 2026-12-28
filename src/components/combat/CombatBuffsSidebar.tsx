@@ -184,7 +184,7 @@ export function CombatBuffsSidebar({
                 onClick={() => onToggleBuff(buff.id)}
                 aria-pressed={isActive}
                 title={isActive ? `${isIt ? 'Disattiva' : 'Disable'} ${buff.name}` : `${isIt ? 'Attiva' : 'Enable'} ${buff.name}`}
-                className="flex w-full items-center gap-2.5 rounded-xl border bg-surface-container/80 px-2.5 py-2 text-left backdrop-blur-sm transition-all hover:bg-surface-container-high active:scale-[0.99] cursor-pointer"
+                className="flex w-full items-center gap-2.5 rounded-xl border bg-surface-container/80 px-2.5 py-2 text-left backdrop-blur-sm transition hover:bg-surface-container-high active:scale-[0.99] cursor-pointer"
                 style={
                   isActive
                     ? {
@@ -196,7 +196,7 @@ export function CombatBuffsSidebar({
                 }
               >
                 <span
-                  className="h-1.5 w-1.5 flex-shrink-0 rounded-full transition-all"
+                  className="h-1.5 w-1.5 flex-shrink-0 rounded-full transition-colors"
                   style={
                     isActive
                       ? { backgroundColor: hex, boxShadow: `0 0 8px ${hex}` }
@@ -308,7 +308,7 @@ export function CombatBuffsSidebar({
                         key={pts}
                         type="button"
                         onClick={() => setSpellCombat(char.id, true, pts)}
-                        className={`flex-1 rounded py-0.5 text-[10px] font-bold transition-all cursor-pointer ${
+                        className={`flex-1 rounded py-0.5 text-[10px] font-bold transition-colors cursor-pointer ${
                           magusSacrifice === pts
                             ? 'border border-secondary bg-secondary text-black'
                             : 'border border-white/10 bg-surface-container-high text-tertiary hover:text-white'

@@ -371,7 +371,7 @@ export function CombatSpellsSection({
           <div className="flex flex-wrap items-center gap-2 pt-2">
             <button
               onClick={() => setActiveLevelFilter('all')}
-              className={`px-3 py-1.5 rounded-xl border text-xs font-label uppercase tracking-wider transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl border text-xs font-label uppercase tracking-wider transition cursor-pointer ${
                 activeLevelFilter === 'all'
                   ? 'bg-secondary text-black font-bold border-secondary shadow-[0_0_12px_rgba(217,70,239,0.4)]'
                   : 'bg-surface-container border-white/10 text-tertiary hover:text-white'
@@ -392,7 +392,7 @@ export function CombatSpellsSection({
                 <div key={lvl} className="flex items-center">
                   <button
                     onClick={() => setActiveLevelFilter(lvl)}
-                    className={`px-3 py-1.5 rounded-xl border text-xs font-label uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-xl border text-xs font-label uppercase tracking-wider transition flex items-center gap-2 cursor-pointer ${
                       isSelected
                         ? 'bg-secondary/20 border-secondary text-secondary shadow-[0_0_12px_rgba(217,70,239,0.3)]'
                         : 'bg-surface-container border-white/10 text-tertiary hover:text-white'
@@ -419,7 +419,7 @@ export function CombatSpellsSection({
                         e.stopPropagation()
                         onRecoverSlot(lvl)
                       }}
-                      className="ml-1 px-2 py-1 rounded-lg bg-surface-container border border-white/10 hover:border-primary/50 text-primary text-[10px] font-label font-bold uppercase transition-all hover:shadow-[0_0_8px_rgba(0,240,255,0.3)] flex items-center gap-0.5 cursor-pointer active:scale-95"
+                      className="ml-1 px-2 py-1 rounded-lg bg-surface-container border border-white/10 hover:border-primary/50 text-primary text-[10px] font-label font-bold uppercase transition hover:shadow-[0_0_8px_rgba(0,240,255,0.3)] flex items-center gap-0.5 cursor-pointer active:scale-95"
                       title={isIt ? `Ripristina 1 slot di livello ${lvl}` : `Restore 1 level ${lvl} slot`}
                       aria-label={`Ripristina slot livello ${lvl} dalla barra`}
                     >
@@ -435,7 +435,7 @@ export function CombatSpellsSection({
             <div className="flex items-center gap-2 ml-auto flex-wrap">
               <button
                 onClick={() => handleConcentrationCheck(false)}
-                className="px-3 py-1.5 rounded-xl border border-secondary/30 bg-secondary/10 hover:bg-secondary/20 text-secondary text-xs font-label uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer shadow-[0_0_10px_rgba(217,70,239,0.15)] hover:shadow-[0_0_14px_rgba(217,70,239,0.3)] active:scale-95"
+                className="px-3 py-1.5 rounded-xl border border-secondary/30 bg-secondary/10 hover:bg-secondary/20 text-secondary text-xs font-label uppercase tracking-wider transition flex items-center gap-1.5 cursor-pointer shadow-[0_0_10px_rgba(217,70,239,0.15)] hover:shadow-[0_0_14px_rgba(217,70,239,0.3)] active:scale-95"
                 title={isIt ? `Tira Prova di Concentrazione (LI ${cl} + ${castAbil.toUpperCase()} ${castingMod >= 0 ? `+${castingMod}` : castingMod})` : `Roll Concentration Check (CL ${cl} + ${castAbil.toUpperCase()} ${castingMod >= 0 ? `+${castingMod}` : castingMod})`}
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-sm">electric_bolt</span>
@@ -445,7 +445,7 @@ export function CombatSpellsSection({
               {hasCombatCasting && (
                 <button
                   onClick={() => handleConcentrationCheck(true)}
-                  className="px-3 py-1.5 rounded-xl border border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-label uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer shadow-[0_0_10px_rgba(0,240,255,0.15)] hover:shadow-[0_0_14px_rgba(0,240,255,0.3)] active:scale-95"
+                  className="px-3 py-1.5 rounded-xl border border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-label uppercase tracking-wider transition flex items-center gap-1.5 cursor-pointer shadow-[0_0_10px_rgba(0,240,255,0.15)] hover:shadow-[0_0_14px_rgba(0,240,255,0.3)] active:scale-95"
                   title={isIt ? 'Tira Concentrazione Difensiva (+4 Incantare in Combattimento)' : 'Roll Defensive Concentration (+4 Combat Casting)'}
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-sm">shield</span>
@@ -467,7 +467,7 @@ export function CombatSpellsSection({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={isIt ? 'Cerca incantesimi (nome, scuola, danno)...' : 'Search combat spells (name, school, damage)...'}
-                className="w-full bg-surface-container border border-white/10 hover:border-secondary/40 focus:border-secondary rounded-xl pl-9 pr-8 py-1.5 text-xs text-white placeholder:text-tertiary font-label outline-none transition-all shadow-inner"
+                className="w-full bg-surface-container border border-white/10 hover:border-secondary/40 focus:border-secondary rounded-xl pl-9 pr-8 py-1.5 text-xs text-white placeholder:text-tertiary font-label outline-none transition shadow-inner"
               />
               {searchQuery && (
                 <button
@@ -489,7 +489,7 @@ export function CombatSpellsSection({
               <button
                 type="button"
                 onClick={() => setSortBy('level')}
-                className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer font-semibold ${
+                className={`px-2.5 py-1 rounded-lg transition cursor-pointer font-semibold ${
                   sortBy === 'level'
                     ? 'bg-secondary text-black font-bold shadow-[0_0_8px_rgba(217,70,239,0.4)]'
                     : 'text-tertiary hover:text-white hover:bg-white/5'
@@ -500,7 +500,7 @@ export function CombatSpellsSection({
               <button
                 type="button"
                 onClick={() => setSortBy('offensive')}
-                className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer font-semibold ${
+                className={`px-2.5 py-1 rounded-lg transition cursor-pointer font-semibold ${
                   sortBy === 'offensive'
                     ? 'bg-secondary text-black font-bold shadow-[0_0_8px_rgba(217,70,239,0.4)]'
                     : 'text-tertiary hover:text-white hover:bg-white/5'
@@ -512,7 +512,7 @@ export function CombatSpellsSection({
               <button
                 type="button"
                 onClick={() => setSortBy('name')}
-                className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer font-semibold ${
+                className={`px-2.5 py-1 rounded-lg transition cursor-pointer font-semibold ${
                   sortBy === 'name'
                     ? 'bg-secondary text-black font-bold shadow-[0_0_8px_rgba(217,70,239,0.4)]'
                     : 'text-tertiary hover:text-white hover:bg-white/5'
@@ -555,7 +555,7 @@ export function CombatSpellsSection({
                 return (
                   <div
                     key={spell.id}
-                    className={`p-4 rounded-xl border transition-all flex flex-col justify-between gap-3 ${
+                    className={`p-4 rounded-xl border transition flex flex-col justify-between gap-3 ${
                       isPinned
                         ? 'bg-surface-container-high/90 border-amber-400/40 shadow-[0_0_15px_rgba(251,191,36,0.12)]'
                         : hasSlots
@@ -610,7 +610,7 @@ export function CombatSpellsSection({
                               e.stopPropagation()
                               togglePin(spell.id)
                             }}
-                            className={`p-1 rounded-lg transition-all cursor-pointer ${
+                            className={`p-1 rounded-lg transition-colors cursor-pointer ${
                               isPinned
                                 ? 'text-amber-400 hover:text-amber-300'
                                 : 'text-tertiary/40 hover:text-tertiary hover:bg-white/5'
@@ -671,7 +671,7 @@ export function CombatSpellsSection({
                         {uses.spent > 0 && onRecoverPreparedSpell && (
                           <button
                             onClick={() => onRecoverPreparedSpell(spell.id)}
-                            className="px-2 py-0.5 rounded-md bg-primary/10 border border-primary/30 hover:bg-primary/20 hover:border-primary text-primary text-[10px] font-label font-bold uppercase tracking-wider transition-all flex items-center gap-1 cursor-pointer hover:shadow-[0_0_8px_rgba(0,240,255,0.25)] active:scale-95"
+                            className="px-2 py-0.5 rounded-md bg-primary/10 border border-primary/30 hover:bg-primary/20 hover:border-primary text-primary text-[10px] font-label font-bold uppercase tracking-wider transition flex items-center gap-1 cursor-pointer hover:shadow-[0_0_8px_rgba(0,240,255,0.25)] active:scale-95"
                             title={`Ripristina 1 uso preparato per ${spell.name} (Restore 1 prepared use for ${spell.name})`}
                             aria-label={`Ripristina uso per ${spell.name}`}
                           >
@@ -691,7 +691,7 @@ export function CombatSpellsSection({
                         {spent > 0 && (
                           <button
                             onClick={() => onRecoverSlot(spell.level)}
-                            className="px-2 py-0.5 rounded-md bg-primary/10 border border-primary/30 hover:bg-primary/20 hover:border-primary text-primary text-[10px] font-label font-bold uppercase tracking-wider transition-all flex items-center gap-1 cursor-pointer hover:shadow-[0_0_8px_rgba(0,240,255,0.25)] active:scale-95"
+                            className="px-2 py-0.5 rounded-md bg-primary/10 border border-primary/30 hover:bg-primary/20 hover:border-primary text-primary text-[10px] font-label font-bold uppercase tracking-wider transition flex items-center gap-1 cursor-pointer hover:shadow-[0_0_8px_rgba(0,240,255,0.25)] active:scale-95"
                             title={`Ripristina 1 slot di livello ${spell.level} (Restore 1 level ${spell.level} slot)`}
                             aria-label={`Ripristina slot per ${spell.name}`}
                           >
@@ -723,7 +723,7 @@ export function CombatSpellsSection({
                         <button
                           onClick={() => handleAttackRoll(spell)}
                           disabled={!hasSlots}
-                          className={`px-2.5 py-1 rounded-lg bg-surface-container border border-primary/30 text-primary font-label text-[11px] font-bold uppercase tracking-wider transition-all active:scale-95 flex items-center gap-1 ${
+                          className={`px-2.5 py-1 rounded-lg bg-surface-container border border-primary/30 text-primary font-label text-[11px] font-bold uppercase tracking-wider transition active:scale-95 flex items-center gap-1 ${
                             hasSlots ? 'hover:border-primary cursor-pointer hover:shadow-[0_0_8px_rgba(0,240,255,0.25)]' : 'opacity-40 cursor-not-allowed'
                           }`}
                           title={unavailableReason ?? `Roll ${spell.attackType === 'meleeTouch' ? 'Melee Touch' : spell.attackType === 'rangedTouch' ? 'Ranged Touch' : 'Ray'} Attack`}
@@ -741,7 +741,7 @@ export function CombatSpellsSection({
                         <button
                           onClick={() => handleDamageRoll(spell)}
                           disabled={!hasSlots}
-                          className={`px-2.5 py-1 rounded-lg bg-surface-container border border-secondary/30 text-secondary font-label text-[11px] font-bold uppercase tracking-wider transition-all active:scale-95 flex items-center gap-1 ${
+                          className={`px-2.5 py-1 rounded-lg bg-surface-container border border-secondary/30 text-secondary font-label text-[11px] font-bold uppercase tracking-wider transition active:scale-95 flex items-center gap-1 ${
                             hasSlots ? 'hover:border-secondary cursor-pointer hover:shadow-[0_0_8px_rgba(217,70,239,0.25)]' : 'opacity-40 cursor-not-allowed'
                           }`}
                           title={unavailableReason ?? `Roll Damage (${spell.damageDice})`}
@@ -763,7 +763,7 @@ export function CombatSpellsSection({
                             }
                           }}
                           disabled={!isBuffActive && !hasSlots}
-                          className={`px-2.5 py-1 rounded-lg border font-label text-[11px] font-bold uppercase tracking-wider transition-all flex items-center gap-1 active:scale-95 ${
+                          className={`px-2.5 py-1 rounded-lg border font-label text-[11px] font-bold uppercase tracking-wider transition flex items-center gap-1 active:scale-95 ${
                             isBuffActive
                               ? 'bg-secondary/20 border-secondary/60 text-secondary hover:bg-secondary/30 cursor-pointer'
                               : hasSlots
@@ -781,7 +781,7 @@ export function CombatSpellsSection({
                       <button
                         onClick={() => handleCast(spell)}
                         disabled={!hasSlots}
-                        className={`px-3.5 py-1 rounded-lg font-label text-[11px] font-bold uppercase tracking-wider transition-all flex items-center gap-1 active:scale-95 ${
+                        className={`px-3.5 py-1 rounded-lg font-label text-[11px] font-bold uppercase tracking-wider transition flex items-center gap-1 active:scale-95 ${
                           hasSlots
                             ? 'bg-secondary text-black hover:bg-secondary/90 hover:shadow-[0_0_12px_rgba(217,70,239,0.4)] cursor-pointer'
                             : 'bg-surface-container-highest text-tertiary border border-white/5 cursor-not-allowed opacity-60'

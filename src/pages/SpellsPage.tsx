@@ -206,7 +206,7 @@ export function SpellsPage() {
             <button
               type="button"
               onClick={() => clearPreparedSpells(char.id)}
-              className="px-3.5 py-1.5 rounded-xl border border-white/10 text-tertiary hover:text-error hover:border-error/40 hover:bg-error/10 font-label text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 self-start sm:self-center"
+              className="px-3.5 py-1.5 rounded-xl border border-white/10 text-tertiary hover:text-error hover:border-error/40 hover:bg-error/10 font-label text-xs uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1.5 self-start sm:self-center"
               title={isIt ? 'Rimuovi tutti gli incantesimi preparati e riparti da zero' : 'Clear all prepared spells and reset preparation from scratch'}
             >
               <span aria-hidden="true" className="material-symbols-outlined text-sm">restart_alt</span>
@@ -228,7 +228,7 @@ export function SpellsPage() {
         <div className="mt-4 flex items-center gap-2 flex-wrap">
           <button
             onClick={() => openRoll({ diceType: 20, count: 1, modifier: concMod, label: isIt ? 'Concentrazione' : 'Concentration' })}
-            className="px-4 py-2 bg-surface-container/90 border border-white/10 rounded-xl text-tertiary font-label text-xs uppercase tracking-widest hover:text-primary hover:border-primary/50 hover:shadow-[0_0_12px_rgba(0,240,255,0.25)] transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
+            className="px-4 py-2 bg-surface-container/90 border border-white/10 rounded-xl text-tertiary font-label text-xs uppercase tracking-widest hover:text-primary hover:border-primary/50 hover:shadow-[0_0_12px_rgba(0,240,255,0.25)] transition active:scale-95 flex items-center gap-2 cursor-pointer"
           >
             <span aria-hidden="true" className="material-symbols-outlined" style={{ fontSize: '14px' }}>electric_bolt</span>
             {isIt ? 'Concentrazione' : 'Concentration'} ({concMod >= 0 ? `+${concMod}` : concMod})
@@ -236,7 +236,7 @@ export function SpellsPage() {
           {hasCombatCasting && (
             <button
               onClick={() => openRoll({ diceType: 20, count: 1, modifier: concMod + 4, label: isIt ? 'Concentrazione (Difensiva)' : 'Concentration (Defensive)' })}
-              className="px-4 py-2 bg-surface-container/90 border border-white/10 rounded-xl text-tertiary font-label text-xs uppercase tracking-widest hover:text-secondary hover:border-secondary/50 hover:shadow-[0_0_12px_rgba(217,70,239,0.3)] transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2 bg-surface-container/90 border border-white/10 rounded-xl text-tertiary font-label text-xs uppercase tracking-widest hover:text-secondary hover:border-secondary/50 hover:shadow-[0_0_12px_rgba(217,70,239,0.3)] transition active:scale-95 flex items-center gap-2 cursor-pointer"
             >
               <span aria-hidden="true" className="material-symbols-outlined" style={{ fontSize: '14px' }}>electric_bolt</span>
               {isIt ? 'Difensiva' : 'Defensive'} ({defensiveConcMod >= 0 ? `+${defensiveConcMod}` : defensiveConcMod})
@@ -279,7 +279,7 @@ export function SpellsPage() {
               {availability.activeSpellUses.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-xl border border-white/10 bg-surface-container-high/40 px-3.5 py-2 hover:border-primary/30 transition-all"
+                  className="rounded-xl border border-white/10 bg-surface-container-high/40 px-3.5 py-2 hover:border-primary/30 transition-colors"
                 >
                   <SpellUsePips
                     label={item.name}
@@ -322,7 +322,7 @@ export function SpellsPage() {
               .map((slot) => (
                 <div
                   key={slot.level}
-                  className="rounded-xl border border-white/10 bg-surface-container-high/40 px-3.5 py-2 hover:border-primary/30 transition-all"
+                  className="rounded-xl border border-white/10 bg-surface-container-high/40 px-3.5 py-2 hover:border-primary/30 transition-colors"
                 >
                   <SpellUsePips
                     label={`${t('common.level')} ${slot.level}`}
@@ -347,7 +347,7 @@ export function SpellsPage() {
             {availability.activeSpellUses.map((item) => (
               <div
                 key={item.id}
-                className="rounded-xl border border-white/10 bg-surface-container-high/40 px-3.5 py-2 hover:border-primary/30 transition-all"
+                className="rounded-xl border border-white/10 bg-surface-container-high/40 px-3.5 py-2 hover:border-primary/30 transition-colors"
               >
                 <SpellUsePips
                   label={item.name}
@@ -396,7 +396,7 @@ export function SpellsPage() {
         <div className="flex gap-2 flex-wrap">
           <button
             onClick={() => setLevelFilter('all')}
-            className={`px-3 py-2 font-label text-xs uppercase tracking-widest rounded-xl transition-all cursor-pointer ${levelFilter === 'all' ? 'bg-primary text-black font-bold shadow-[0_0_12px_rgba(0,240,255,0.4)]' : 'bg-surface-container text-tertiary hover:text-white border border-white/5'}`}
+            className={`px-3 py-2 font-label text-xs uppercase tracking-widest rounded-xl transition cursor-pointer ${levelFilter === 'all' ? 'bg-primary text-black font-bold shadow-[0_0_12px_rgba(0,240,255,0.4)]' : 'bg-surface-container text-tertiary hover:text-white border border-white/5'}`}
           >
             {t('common.all')}
           </button>
@@ -404,7 +404,7 @@ export function SpellsPage() {
             <button
               key={lvl}
               onClick={() => setLevelFilter(lvl)}
-              className={`px-3 py-2 font-label text-xs uppercase tracking-widest rounded-xl transition-all cursor-pointer ${levelFilter === lvl ? 'bg-primary text-black font-bold shadow-[0_0_12px_rgba(0,240,255,0.4)]' : 'bg-surface-container text-tertiary hover:text-white border border-white/5'}`}
+              className={`px-3 py-2 font-label text-xs uppercase tracking-widest rounded-xl transition cursor-pointer ${levelFilter === lvl ? 'bg-primary text-black font-bold shadow-[0_0_12px_rgba(0,240,255,0.4)]' : 'bg-surface-container text-tertiary hover:text-white border border-white/5'}`}
             >
               {t('common.lvl')} {lvl}
             </button>
@@ -606,8 +606,8 @@ function SpellRow({
   const isIt = locale === 'it'
   const preparationLocked = isSpontaneous || isAlwaysPrepared || isSla || isAtWill || spell.level === 0
   return (
-    <details className={`w-full group rounded-xl overflow-hidden border transition-all ${isPrepared ? 'border-primary/50 shadow-[0_0_12px_rgba(0,240,255,0.15)]' : 'border-white/[0.08]'}`}>
-      <summary className={`transition-all flex items-center gap-4 p-4 cursor-pointer list-none ${isPrepared ? 'bg-primary/10 hover:bg-primary/15' : 'bg-surface-container/90 hover:bg-surface-container-high'}`}>
+    <details className={`w-full group rounded-xl overflow-hidden border transition ${isPrepared ? 'border-primary/50 shadow-[0_0_12px_rgba(0,240,255,0.15)]' : 'border-white/[0.08]'}`}>
+      <summary className={`transition flex items-center gap-4 p-4 cursor-pointer list-none ${isPrepared ? 'bg-primary/10 hover:bg-primary/15' : 'bg-surface-container/90 hover:bg-surface-container-high'}`}>
         {/* Preparation state */}
         {isSpontaneous ? (
           <span className="font-label text-[10px] text-primary bg-primary/15 border border-primary/40 px-2 py-0.5 rounded-md uppercase font-bold flex-shrink-0">
@@ -633,7 +633,7 @@ function SpellRow({
           <button
             onClick={(e) => { e.preventDefault(); onTogglePrepare() }}
             disabled={!isPrepared && !canPrepareMore}
-            className={`w-5 h-5 rounded-md flex-shrink-0 border transition-all flex items-center justify-center ${
+            className={`w-5 h-5 rounded-md flex-shrink-0 border transition flex items-center justify-center ${
               isPrepared
                 ? 'bg-primary border-primary shadow-[0_0_8px_rgba(0,240,255,0.5)] cursor-pointer'
                 : !canPrepareMore
@@ -785,7 +785,7 @@ function SpellRow({
               onClick={onAttack}
               disabled={!isCastable}
               title={unavailableReason ?? undefined}
-              className={`px-5 py-2.5 bg-gradient-to-r from-primary to-primary-container text-black font-bold font-label text-xs uppercase tracking-widest rounded-xl transition-all active:scale-95 ${
+              className={`px-5 py-2.5 bg-gradient-to-r from-primary to-primary-container text-black font-bold font-label text-xs uppercase tracking-widest rounded-xl transition active:scale-95 ${
                 isCastable ? 'hover:shadow-[0_0_20px_rgba(0,240,255,0.4)] cursor-pointer' : 'opacity-40 cursor-not-allowed'
               }`}
             >
@@ -797,7 +797,7 @@ function SpellRow({
               onClick={onDamage}
               disabled={!isCastable}
               title={unavailableReason ?? undefined}
-              className={`px-5 py-2.5 bg-surface-container-highest border border-error/40 text-error font-label text-xs uppercase tracking-widest rounded-xl transition-all active:scale-95 ${
+              className={`px-5 py-2.5 bg-surface-container-highest border border-error/40 text-error font-label text-xs uppercase tracking-widest rounded-xl transition active:scale-95 ${
                 isCastable ? 'hover:shadow-[0_0_15px_rgba(255,75,96,0.3)] hover:bg-error/10 cursor-pointer' : 'opacity-40 cursor-not-allowed'
               }`}
             >
@@ -810,7 +810,7 @@ function SpellRow({
               onClick={onCast}
               disabled={!isCastable}
               title={unavailableReason ?? undefined}
-              className={`px-5 py-2.5 border font-label text-xs uppercase tracking-widest rounded-xl transition-all active:scale-95 ${
+              className={`px-5 py-2.5 border font-label text-xs uppercase tracking-widest rounded-xl transition active:scale-95 ${
                 isCastable
                   ? 'bg-primary/15 border-primary/40 text-primary hover:bg-primary/25 cursor-pointer'
                   : 'bg-white/5 border-white/10 text-tertiary opacity-40 cursor-not-allowed'
@@ -825,7 +825,7 @@ function SpellRow({
               onClick={onActivateBuff}
               disabled={!isBuffActive && !isCastable}
               title={!isBuffActive ? unavailableReason ?? undefined : undefined}
-              className={`px-5 py-2.5 border font-label text-xs uppercase tracking-widest rounded-xl transition-all active:scale-95 ${
+              className={`px-5 py-2.5 border font-label text-xs uppercase tracking-widest rounded-xl transition active:scale-95 ${
                 isBuffActive
                   ? 'bg-secondary/20 border-secondary/60 text-secondary hover:bg-secondary/30 cursor-pointer'
                   : isCastable
@@ -842,7 +842,7 @@ function SpellRow({
             <button
               type="button"
               onClick={onInspect}
-              className="px-5 py-2.5 bg-white/5 border border-white/10 text-tertiary font-label text-xs uppercase tracking-widest rounded-xl hover:text-primary hover:border-primary/40 transition-all cursor-pointer"
+              className="px-5 py-2.5 bg-white/5 border border-white/10 text-tertiary font-label text-xs uppercase tracking-widest rounded-xl hover:text-primary hover:border-primary/40 transition-colors cursor-pointer"
             >
               {isIt ? 'Ispeziona' : 'Inspect'}
             </button>

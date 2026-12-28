@@ -347,7 +347,7 @@ export function CombatPage({ embedded = false }: { embedded?: boolean } = {}) {
           type="button"
           data-testid="open-guided-turn-btn"
           onClick={() => setShowGuidedTurn(true)}
-          className="flex flex-shrink-0 items-center gap-1.5 rounded-xl border border-primary/50 bg-primary/20 hover:bg-primary/30 px-3.5 py-2 font-label text-xs font-black uppercase tracking-wider text-primary shadow-[0_0_14px_rgba(0,240,255,0.2)] transition-all active:scale-95 cursor-pointer"
+          className="flex flex-shrink-0 items-center gap-1.5 rounded-xl border border-primary/50 bg-primary/20 hover:bg-primary/30 px-3.5 py-2 font-label text-xs font-black uppercase tracking-wider text-primary shadow-[0_0_14px_rgba(0,240,255,0.2)] transition active:scale-95 cursor-pointer"
         >
           <span aria-hidden="true" className="material-symbols-outlined text-base">play_arrow</span>
           <span>{t('guidedTurn.button')}</span>
@@ -830,7 +830,7 @@ export function CombatPage({ embedded = false }: { embedded?: boolean } = {}) {
                       <span className="font-label text-[10px] text-tertiary"> / {companion.maxHp}</span>
                       <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-surface-container-lowest">
                         <div
-                          className="h-full rounded-full bg-primary transition-all duration-200"
+                          className="h-full rounded-full bg-primary transition-[width] duration-200"
                           style={{ width: `${companionHpPct}%` }}
                         />
                       </div>

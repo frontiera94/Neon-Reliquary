@@ -35,7 +35,7 @@ export function SummonSection({
             <button
               key={s.id}
               onClick={() => setActiveTab(s.id)}
-              className="px-3 py-1 font-label text-[10px] uppercase tracking-widest transition-all cursor-pointer"
+              className="px-3 py-1 font-label text-[10px] uppercase tracking-widest transition-colors cursor-pointer"
               style={activeTab === s.id
                 ? { backgroundColor: 'rgba(0,218,243,0.15)', color: '#00daf3', border: '1px solid rgba(0,218,243,0.5)' }
                 : { color: 'rgba(255,255,255,0.4)', border: '1px solid rgba(255,255,255,0.1)' }}
@@ -53,7 +53,7 @@ export function SummonSection({
             <button
               key={opt.id}
               onClick={() => onSelect(currentSpell.id, opt)}
-              className="p-3 text-left transition-all hover:bg-surface-container-high cursor-pointer"
+              className="p-3 text-left transition-colors hover:bg-surface-container-high cursor-pointer"
               style={isActive
                 ? { backgroundColor: 'rgba(0,218,243,0.12)', border: '1px solid rgba(0,218,243,0.5)', boxShadow: '0 0 16px rgba(0,218,243,0.2)' }
                 : { border: '1px solid rgba(255,255,255,0.08)' }}

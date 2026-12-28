@@ -47,7 +47,7 @@ export function Sidebar({ forceHidden = false }: { forceHidden?: boolean }) {
               key={to}
               to={to}
               className={({ isActive }) =>
-                `relative flex items-center gap-3 px-3 py-2.5 rounded-xl font-label text-xs uppercase tracking-wider transition-all duration-200 ` +
+                `relative flex items-center gap-3 px-3 py-2.5 rounded-xl font-label text-xs uppercase tracking-wider transition duration-200 ` +
                 (isActive
                   ? 'text-primary font-bold shadow-[0_0_15px_rgba(0,240,255,0.15)]'
                   : 'text-tertiary hover:text-white hover:bg-white/5')

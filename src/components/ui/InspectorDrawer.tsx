@@ -2,6 +2,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useInspectorStore } from '../../store/useInspectorStore'
 import { useTranslation } from '../../i18n'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 
 const DESKTOP_QUERY = '(min-width: 1024px)'
 
@@ -49,7 +50,9 @@ export function InspectorDrawer() {
   const closeInspector = useInspectorStore((s) => s.closeInspector)
   const isDesktop = useIsDesktop()
   const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const drawerRef = useRef<HTMLElement>(null)
   const { locale, t } = useTranslation()
+  useFocusTrap(drawerRef, isOpen && Boolean(item))
   const typeLabels = locale === 'it' ? TYPE_LABELS_IT : TYPE_LABELS_EN
 
   useEffect(() => {
@@ -86,6 +89,7 @@ export function InspectorDrawer() {
           />
 
           <motion.aside
+            ref={drawerRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="inspector-title"
@@ -201,7 +205,7 @@ export function InspectorDrawer() {
                     key={action.label}
                     type="button"
                     onClick={action.onClick}
-                    className={`min-h-[44px] flex-1 px-3 rounded-xl font-label text-xs uppercase tracking-wider font-bold border transition-all cursor-pointer active:scale-95 ${
+                    className={`min-h-[44px] flex-1 px-3 rounded-xl font-label text-xs uppercase tracking-wider font-bold border transition cursor-pointer active:scale-95 ${
                       action.variant === 'danger'
                         ? 'bg-error/15 border-error/40 text-error hover:bg-error/25'
                         : action.variant === 'secondary'

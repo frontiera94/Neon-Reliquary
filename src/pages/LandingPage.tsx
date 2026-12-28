@@ -241,7 +241,7 @@ export function LandingPage() {
           <button
             onClick={() => navigate('/characters')}
             aria-label={t('landing.enterAria')}
-            className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-primary to-primary-container text-black font-label font-bold text-sm uppercase tracking-widest rounded-xl hover:shadow-[0_0_35px_rgba(0,240,255,0.45)] transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2 group"
+            className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-primary to-primary-container text-black font-label font-bold text-sm uppercase tracking-widest rounded-xl hover:shadow-[0_0_35px_rgba(0,240,255,0.45)] transition active:scale-95 cursor-pointer flex items-center justify-center gap-2 group"
           >
             <span>{t('landing.enterBtn')}</span>
             <span aria-hidden="true" className="material-symbols-outlined text-lg group-hover:translate-x-1 transition-transform">
@@ -254,7 +254,7 @@ export function LandingPage() {
             <button
               onClick={handleResume}
               aria-label={t('landing.resumeAria', { name: activeChar.name })}
-              className="w-full sm:w-auto px-6 py-3.5 bg-surface-container/90 border border-white/15 hover:border-secondary/60 text-white font-label text-xs uppercase tracking-wider rounded-xl hover:bg-secondary/10 hover:shadow-[0_0_25px_rgba(217,70,239,0.25)] transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-6 py-3.5 bg-surface-container/90 border border-white/15 hover:border-secondary/60 text-white font-label text-xs uppercase tracking-wider rounded-xl hover:bg-secondary/10 hover:shadow-[0_0_25px_rgba(217,70,239,0.25)] transition active:scale-95 cursor-pointer flex items-center justify-center gap-2"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-secondary text-sm">play_arrow</span>
               <div className="flex flex-col items-start text-left leading-tight">

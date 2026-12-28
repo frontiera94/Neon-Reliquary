@@ -204,7 +204,7 @@ export function TacticalHpPopover({
                 key={dmg}
                 onClick={() => applyDamage(characterId, dmg, conScore)}
                 aria-label={`${t('hud.damage')} ${dmg}`}
-                className="py-1.5 px-2 rounded-xl bg-error/15 border border-error/30 text-error hover:bg-error/30 hover:border-error/60 active:scale-95 transition-all font-label text-xs font-bold cursor-pointer text-center"
+                className="py-1.5 px-2 rounded-xl bg-error/15 border border-error/30 text-error hover:bg-error/30 hover:border-error/60 active:scale-95 transition font-label text-xs font-bold cursor-pointer text-center"
               >
                 -{dmg}
               </button>
@@ -223,7 +223,7 @@ export function TacticalHpPopover({
                 key={hl}
                 onClick={() => applyHealing(characterId, hl, maxHp)}
                 aria-label={`${t('hud.heal')} ${hl}`}
-                className="py-1.5 px-2 rounded-xl bg-primary/15 border border-primary/30 text-primary hover:bg-primary/30 hover:border-primary/60 active:scale-95 transition-all font-label text-xs font-bold cursor-pointer text-center"
+                className="py-1.5 px-2 rounded-xl bg-primary/15 border border-primary/30 text-primary hover:bg-primary/30 hover:border-primary/60 active:scale-95 transition font-label text-xs font-bold cursor-pointer text-center"
               >
                 +{hl}
               </button>
@@ -249,14 +249,14 @@ export function TacticalHpPopover({
         <button
           onClick={handleCustomDamage}
           aria-label="Damage custom amount"
-          className="flex-1 py-1.5 px-3 rounded-xl bg-error/20 border border-error/40 text-error hover:bg-error/30 active:scale-95 transition-all font-label text-xs font-bold cursor-pointer"
+          className="flex-1 py-1.5 px-3 rounded-xl bg-error/20 border border-error/40 text-error hover:bg-error/30 active:scale-95 transition font-label text-xs font-bold cursor-pointer"
         >
           {t('hud.damage')}
         </button>
         <button
           onClick={handleCustomHeal}
           aria-label="Heal custom amount"
-          className="flex-1 py-1.5 px-3 rounded-xl bg-primary/20 border border-primary/40 text-primary hover:bg-primary/30 active:scale-95 transition-all font-label text-xs font-bold cursor-pointer"
+          className="flex-1 py-1.5 px-3 rounded-xl bg-primary/20 border border-primary/40 text-primary hover:bg-primary/30 active:scale-95 transition font-label text-xs font-bold cursor-pointer"
         >
           {t('hud.heal')}
         </button>
@@ -269,19 +269,19 @@ export function TacticalHpPopover({
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => handleAddTemp(5)}
-              className="px-2 py-0.5 rounded-lg bg-surface-container-high border border-white/10 hover:border-cyan-400 text-cyan-300 transition-all cursor-pointer"
+              className="px-2 py-0.5 rounded-lg bg-surface-container-high border border-white/10 hover:border-cyan-400 text-cyan-300 transition-colors cursor-pointer"
             >
               +5 {t('hud.temp')}
             </button>
             <button
               onClick={() => handleAddTemp(10)}
-              className="px-2 py-0.5 rounded-lg bg-surface-container-high border border-white/10 hover:border-cyan-400 text-cyan-300 transition-all cursor-pointer"
+              className="px-2 py-0.5 rounded-lg bg-surface-container-high border border-white/10 hover:border-cyan-400 text-cyan-300 transition-colors cursor-pointer"
             >
               +10 {t('hud.temp')}
             </button>
             <button
               onClick={handleClearTemp}
-              className="px-2 py-0.5 rounded-lg bg-surface-container-high border border-white/10 hover:border-error/40 text-tertiary hover:text-error transition-all cursor-pointer"
+              className="px-2 py-0.5 rounded-lg bg-surface-container-high border border-white/10 hover:border-error/40 text-tertiary hover:text-error transition-colors cursor-pointer"
             >
               {t('common.clear')}
             </button>
@@ -293,19 +293,19 @@ export function TacticalHpPopover({
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => handleAddNonlethal(5)}
-              className="px-2 py-0.5 rounded-lg bg-surface-container-high border border-white/10 hover:border-warning-soft text-warning-soft transition-all cursor-pointer"
+              className="px-2 py-0.5 rounded-lg bg-surface-container-high border border-white/10 hover:border-warning-soft text-warning-soft transition-colors cursor-pointer"
             >
               +5 NL
             </button>
             <button
               onClick={() => handleAddNonlethal(10)}
-              className="px-2 py-0.5 rounded-lg bg-surface-container-high border border-white/10 hover:border-warning-soft text-warning-soft transition-all cursor-pointer"
+              className="px-2 py-0.5 rounded-lg bg-surface-container-high border border-white/10 hover:border-warning-soft text-warning-soft transition-colors cursor-pointer"
             >
               +10 NL
             </button>
             <button
               onClick={handleClearNonlethal}
-              className="px-2 py-0.5 rounded-lg bg-surface-container-high border border-white/10 hover:border-error/40 text-tertiary hover:text-error transition-all cursor-pointer"
+              className="px-2 py-0.5 rounded-lg bg-surface-container-high border border-white/10 hover:border-error/40 text-tertiary hover:text-error transition-colors cursor-pointer"
             >
               {t('common.clear')}
             </button>

@@ -96,7 +96,7 @@ const { locale, t } = useTranslation()
   const critText = `${weapon.critRange < 20 ? `${weapon.critRange}-20` : '20'} / x${weapon.critMultiplier}`
 
   const actionClass =
-    'group/action flex min-h-[52px] flex-col items-center justify-center rounded-xl border px-3 py-2 transition-all active:scale-95 cursor-pointer'
+    'group/action flex min-h-[52px] flex-col items-center justify-center rounded-xl border px-3 py-2 transition active:scale-95 cursor-pointer'
   const attackClass = `${actionClass} border-primary/35 bg-primary/10 text-white hover:border-primary/70 hover:bg-primary/20`
   const damageClass = `${actionClass} border-secondary/35 bg-secondary/10 text-white hover:border-secondary/70 hover:bg-secondary/20`
 
@@ -153,7 +153,7 @@ const { locale, t } = useTranslation()
                         key={i}
                         type="button"
                         onClick={() => onAmmoChange(i < (ammo ?? 0) ? (ammo ?? 0) - 1 : (ammo ?? 0) + 1)}
-                        className={`h-4 w-1.5 rounded-full transition-all cursor-pointer ${
+                        className={`h-4 w-1.5 rounded-full transition cursor-pointer ${
                           i < (ammo ?? 0)
                             ? 'bg-secondary shadow-[0_0_6px_#d946ef]'
                             : 'bg-surface-container-highest hover:bg-secondary/40'
@@ -434,7 +434,7 @@ const { locale, t } = useTranslation()
                         ? 'Punti Ki esauriti'
                         : 'Spendi 1 Ki per un attacco extra nella raffica (Azione Veloce)'
                     }
-                    className={`flex items-center gap-1 rounded px-2 py-0.5 font-label text-[10px] font-bold cursor-pointer transition-all ${
+                    className={`flex items-center gap-1 rounded px-2 py-0.5 font-label text-[10px] font-bold cursor-pointer transition ${
                       kiFlurryRider.active
                         ? 'border border-secondary bg-secondary text-black shadow-[0_0_8px_rgba(217,70,239,0.5)]'
                         : 'border border-secondary/30 bg-secondary/10 text-secondary hover:bg-secondary/20 disabled:opacity-40 disabled:cursor-not-allowed'

@@ -105,21 +105,21 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             <button
               type="button"
               onClick={this.handleRetry}
-              className="px-4 py-2 rounded-xl bg-primary text-black font-label text-xs font-bold uppercase tracking-wider hover:shadow-[0_0_16px_rgba(0,240,255,0.4)] transition-all cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-primary text-black font-label text-xs font-bold uppercase tracking-wider hover:shadow-[0_0_16px_rgba(0,240,255,0.4)] transition cursor-pointer"
             >
               {isIt ? 'Riprova' : 'Try Again'}
             </button>
             <button
               type="button"
               onClick={this.handleReload}
-              className="px-4 py-2 rounded-xl bg-surface-container-high border border-white/15 text-on-surface font-label text-xs font-bold uppercase tracking-wider hover:border-primary/40 transition-all cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-surface-container-high border border-white/15 text-on-surface font-label text-xs font-bold uppercase tracking-wider hover:border-primary/40 transition-colors cursor-pointer"
             >
               {isIt ? 'Ricarica Pagina' : 'Reload Page'}
             </button>
             <button
               type="button"
               onClick={this.handleResetCache}
-              className="px-4 py-2 rounded-xl bg-error/15 border border-error/40 text-error font-label text-xs font-bold uppercase tracking-wider hover:bg-error/25 transition-all cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-error/15 border border-error/40 text-error font-label text-xs font-bold uppercase tracking-wider hover:bg-error/25 transition-colors cursor-pointer"
             >
               {isIt ? 'Ripristina Cache Locale' : 'Reset Local Cache'}
             </button>

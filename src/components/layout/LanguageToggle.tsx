@@ -15,7 +15,7 @@ export function LanguageToggle({ className = '', variant = 'compact' }: Language
         <button
           type="button"
           onClick={() => setLanguage('en')}
-          className={`flex-1 py-1.5 px-3 rounded-lg font-label text-xs uppercase tracking-wider font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`flex-1 py-1.5 px-3 rounded-lg font-label text-xs uppercase tracking-wider font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
             language === 'en'
               ? 'bg-primary/20 text-primary border border-primary/40 shadow-[0_0_12px_rgba(0,240,255,0.2)]'
               : 'text-tertiary hover:text-white bg-surface-container-high/40 border border-white/5'
@@ -29,7 +29,7 @@ export function LanguageToggle({ className = '', variant = 'compact' }: Language
         <button
           type="button"
           onClick={() => setLanguage('it')}
-          className={`flex-1 py-1.5 px-3 rounded-lg font-label text-xs uppercase tracking-wider font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`flex-1 py-1.5 px-3 rounded-lg font-label text-xs uppercase tracking-wider font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
             language === 'it'
               ? 'bg-primary/20 text-primary border border-primary/40 shadow-[0_0_12px_rgba(0,240,255,0.2)]'
               : 'text-tertiary hover:text-white bg-surface-container-high/40 border border-white/5'
@@ -53,7 +53,7 @@ export function LanguageToggle({ className = '', variant = 'compact' }: Language
       <button
         type="button"
         onClick={() => setLanguage('en')}
-        className={`px-1.5 py-0.5 rounded transition-all cursor-pointer ${
+        className={`px-1.5 py-0.5 rounded transition cursor-pointer ${
           language === 'en'
             ? 'bg-primary text-black font-black shadow-[0_0_8px_rgba(0,240,255,0.4)]'
             : 'text-tertiary hover:text-white'
@@ -66,7 +66,7 @@ export function LanguageToggle({ className = '', variant = 'compact' }: Language
       <button
         type="button"
         onClick={() => setLanguage('it')}
-        className={`px-1.5 py-0.5 rounded transition-all cursor-pointer ${
+        className={`px-1.5 py-0.5 rounded transition cursor-pointer ${
           language === 'it'
             ? 'bg-primary text-black font-black shadow-[0_0_8px_rgba(0,240,255,0.4)]'
             : 'text-tertiary hover:text-white'

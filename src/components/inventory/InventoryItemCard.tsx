@@ -42,7 +42,7 @@ export function InventoryItemCard({
     <div
       className={`bg-surface-container/70 backdrop-blur-md p-5 rounded-2xl border border-white/5 border-l-4 ${
         isEquipped ? 'border-l-secondary shadow-[0_0_15px_rgba(217,70,239,0.15)]' : 'border-l-primary'
-      } transition-all duration-300 hover:border-primary/40 hover:shadow-[0_0_25px_rgba(0,240,255,0.15)] flex flex-col gap-3 group ${qty === 0 ? 'opacity-50' : ''}`}
+      } transition duration-300 hover:border-primary/40 hover:shadow-[0_0_25px_rgba(0,240,255,0.15)] flex flex-col gap-3 group ${qty === 0 ? 'opacity-50' : ''}`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex flex-col gap-1 min-w-0">
@@ -57,7 +57,7 @@ export function InventoryItemCard({
           {item.category === 'consumable' && qty > 0 && onUse && (
             <button
               onClick={onUse}
-              className="flex items-center gap-1 px-2.5 py-1 bg-error/15 border border-error/40 hover:bg-error/30 text-white font-label text-xs uppercase tracking-wider font-bold rounded-xl transition-all active:scale-95 cursor-pointer shadow-[0_0_10px_rgba(255,75,96,0.2)]"
+              className="flex items-center gap-1 px-2.5 py-1 bg-error/15 border border-error/40 hover:bg-error/30 text-white font-label text-xs uppercase tracking-wider font-bold rounded-xl transition active:scale-95 cursor-pointer shadow-[0_0_10px_rgba(255,75,96,0.2)]"
               title={`Usa ${item.name}`}
             >
               <span aria-hidden="true" className="material-symbols-outlined text-xs text-error">science</span>
@@ -69,7 +69,7 @@ export function InventoryItemCard({
             <button
               onClick={() => onAdjust(-1)}
               disabled={qty <= 0}
-              className="w-8 h-8 rounded-xl flex items-center justify-center text-tertiary hover:text-white hover:bg-white/10 active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
+              className="w-8 h-8 rounded-xl flex items-center justify-center text-tertiary hover:text-white hover:bg-white/10 active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
               aria-label={`Decrease ${item.name} quantity`}
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base">remove</span>
@@ -77,7 +77,7 @@ export function InventoryItemCard({
             <span className="font-label text-sm sm:text-base text-white w-8 text-center font-bold">×{qty}</span>
             <button
               onClick={() => onAdjust(1)}
-              className="w-8 h-8 rounded-xl flex items-center justify-center text-tertiary hover:text-primary hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+              className="w-8 h-8 rounded-xl flex items-center justify-center text-tertiary hover:text-primary hover:bg-white/10 active:scale-95 transition cursor-pointer"
               aria-label={`Increase ${item.name} quantity`}
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base">add</span>
@@ -123,7 +123,7 @@ export function InventoryItemCard({
             {onToggleEquip && isEquippable && (
               <button
                 onClick={onToggleEquip}
-                className={`px-3 py-1 rounded-xl text-xs font-label uppercase tracking-wider font-semibold transition-all cursor-pointer flex items-center gap-1.5 flex-shrink-0 ${
+                className={`px-3 py-1 rounded-xl text-xs font-label uppercase tracking-wider font-semibold transition-colors cursor-pointer flex items-center gap-1.5 flex-shrink-0 ${
                   isEquipped
                     ? 'bg-secondary/20 text-secondary border border-secondary/40 hover:bg-secondary/30'
                     : 'bg-white/5 text-tertiary border border-white/10 hover:text-white hover:bg-white/10'

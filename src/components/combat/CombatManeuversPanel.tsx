@@ -44,7 +44,7 @@ export function CombatManeuversPanel({ maneuversCalc, openRoll }: CombatManeuver
   }, [maneuverList, activeFilter, searchQuery, locale])
 
   return (
-    <div className="bg-surface-container/90 backdrop-blur-md rounded-2xl border border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.35)] overflow-hidden transition-all duration-300">
+    <div className="bg-surface-container/90 backdrop-blur-md rounded-2xl border border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.35)] overflow-hidden transition duration-300">
       {/* Collapsible Header */}
       <div
         role="button"
@@ -61,7 +61,7 @@ export function CombatManeuversPanel({ maneuversCalc, openRoll }: CombatManeuver
         aria-label={t('combat.maneuversTactics')}
       >
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-secondary/15 border border-secondary/30 flex items-center justify-center text-secondary shadow-[0_0_12px_rgba(217,70,239,0.2)] group-hover:border-secondary/50 group-hover:shadow-[0_0_16px_rgba(217,70,239,0.35)] transition-all">
+          <div className="w-9 h-9 rounded-xl bg-secondary/15 border border-secondary/30 flex items-center justify-center text-secondary shadow-[0_0_12px_rgba(217,70,239,0.2)] group-hover:border-secondary/50 group-hover:shadow-[0_0_16px_rgba(217,70,239,0.35)] transition">
             <span aria-hidden="true" className="material-symbols-outlined text-lg">sports_kabaddi</span>
           </div>
           <div>
@@ -110,7 +110,7 @@ export function CombatManeuversPanel({ maneuversCalc, openRoll }: CombatManeuver
             <button
               type="button"
               onClick={() => setSelectedBreakdown(selectedBreakdown === 'cmb' ? null : 'cmb')}
-              className={`px-3.5 py-1.5 rounded-xl border text-xs font-label uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-xl border text-xs font-label uppercase tracking-wider transition flex items-center gap-2 cursor-pointer ${
                 selectedBreakdown === 'cmb'
                   ? 'bg-secondary/20 border-secondary text-secondary shadow-[0_0_12px_rgba(217,70,239,0.35)]'
                   : 'bg-surface-container border-white/10 text-tertiary hover:text-white hover:border-secondary/40'
@@ -127,7 +127,7 @@ export function CombatManeuversPanel({ maneuversCalc, openRoll }: CombatManeuver
             <button
               type="button"
               onClick={() => setSelectedBreakdown(selectedBreakdown === 'cmd' ? null : 'cmd')}
-              className={`px-3.5 py-1.5 rounded-xl border text-xs font-label uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-xl border text-xs font-label uppercase tracking-wider transition flex items-center gap-2 cursor-pointer ${
                 selectedBreakdown === 'cmd'
                   ? 'bg-primary/20 border-primary text-primary shadow-[0_0_12px_rgba(0,240,255,0.35)]'
                   : 'bg-surface-container border-white/10 text-tertiary hover:text-white hover:border-primary/40'
@@ -249,7 +249,7 @@ export function CombatManeuversPanel({ maneuversCalc, openRoll }: CombatManeuver
               <button
                 type="button"
                 onClick={() => setActiveFilter('all')}
-                className={`px-3 py-1.5 rounded-xl border text-xs font-label uppercase tracking-wider transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl border text-xs font-label uppercase tracking-wider transition cursor-pointer ${
                   activeFilter === 'all'
                     ? 'bg-primary/20 border-primary text-primary font-bold shadow-[0_0_10px_rgba(0,240,255,0.25)]'
                     : 'bg-surface-container border-white/10 text-tertiary hover:text-white'
@@ -260,7 +260,7 @@ export function CombatManeuversPanel({ maneuversCalc, openRoll }: CombatManeuver
               <button
                 type="button"
                 onClick={() => setActiveFilter('noAoO')}
-                className={`px-3 py-1.5 rounded-xl border text-xs font-label uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-xl border text-xs font-label uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5 ${
                   activeFilter === 'noAoO'
                     ? 'bg-secondary/20 border-secondary text-secondary font-bold shadow-[0_0_10px_rgba(217,70,239,0.25)]'
                     : 'bg-surface-container border-white/10 text-tertiary hover:text-white'
@@ -272,7 +272,7 @@ export function CombatManeuversPanel({ maneuversCalc, openRoll }: CombatManeuver
               <button
                 type="button"
                 onClick={() => setActiveFilter('provokes')}
-                className={`px-3 py-1.5 rounded-xl border text-xs font-label uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-xl border text-xs font-label uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5 ${
                   activeFilter === 'provokes'
                     ? 'bg-white/15 border-white/30 text-white font-bold shadow-[0_0_10px_rgba(255,255,255,0.1)]'
                     : 'bg-surface-container border-white/10 text-tertiary hover:text-white'
@@ -315,7 +315,7 @@ export function CombatManeuversPanel({ maneuversCalc, openRoll }: CombatManeuver
               return (
                 <div
                   key={m.type}
-                  className="p-4 rounded-xl bg-surface-container-high/80 backdrop-blur-sm border border-white/10 hover:border-secondary/40 transition-all duration-200 flex flex-col justify-between gap-3 group shadow-sm hover:shadow-[0_0_16px_rgba(217,70,239,0.15)]"
+                  className="p-4 rounded-xl bg-surface-container-high/80 backdrop-blur-sm border border-white/10 hover:border-secondary/40 transition duration-200 flex flex-col justify-between gap-3 group shadow-sm hover:shadow-[0_0_16px_rgba(217,70,239,0.15)]"
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
@@ -417,7 +417,7 @@ export function CombatManeuversPanel({ maneuversCalc, openRoll }: CombatManeuver
                         breakdown: m.breakdown,
                       })
                     }
-                    className="w-full py-2.5 bg-gradient-to-r from-secondary/20 to-primary/20 hover:from-secondary/30 hover:to-primary/30 border border-secondary/40 hover:border-secondary/60 text-white font-label text-xs uppercase tracking-wider font-bold rounded-xl flex items-center justify-between px-3.5 hover:shadow-[0_0_15px_rgba(217,70,239,0.25)] transition-all cursor-pointer active:scale-95"
+                    className="w-full py-2.5 bg-gradient-to-r from-secondary/20 to-primary/20 hover:from-secondary/30 hover:to-primary/30 border border-secondary/40 hover:border-secondary/60 text-white font-label text-xs uppercase tracking-wider font-bold rounded-xl flex items-center justify-between px-3.5 hover:shadow-[0_0_15px_rgba(217,70,239,0.25)] transition cursor-pointer active:scale-95"
                     aria-label={`${isIt ? 'Tira Prova di ' + displayName : 'Roll ' + m.name + ' Check'} (${m.bonus >= 0 ? `+${m.bonus}` : m.bonus})`}
                   >
                     <span className="text-secondary flex items-center gap-1.5">
