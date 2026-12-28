@@ -113,8 +113,8 @@ describe('Mobile Layout, Navigation & Legibility Safeguards', () => {
     )
 
     expect(screen.getByRole('button', { name: 'Home' })).toBeInTheDocument()
-    const charHeading = screen.getByRole('heading', { name: mazikeen.name })
-    expect(charHeading.className).not.toContain('max-w-[85px]')
+    const charName = screen.getByText(mazikeen.name)
+    expect(charName.className).not.toContain('max-w-[85px]')
 
     const condStrip = screen.getByRole('group', { name: /active conditions|condizioni attive/i })
     expect(condStrip.className).toContain('overflow-x-auto')

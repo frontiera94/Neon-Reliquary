@@ -99,7 +99,7 @@ describe('Option A: Native Class Mechanics Integration', () => {
     // Bloodrage is now active: HP shifted (+8 for Lv 4 = 52)
     const activeSession = useSessionStore.getState().getSession('knam')
     expect(activeSession.currentHp).toBe(52)
-    expect(screen.getByText(/portata 3m \(aberrante\)/i)).toBeInTheDocument()
+    expect(screen.getByText(/portata 3m \(aberrante\)|10 ft reach \(aberrant\)/i)).toBeInTheDocument()
     expect(screen.getAllByText(/ring of rat fangs/i).length).toBeGreaterThanOrEqual(1)
 
     // Exit Bloodrage
@@ -109,10 +109,10 @@ describe('Option A: Native Class Mechanics Integration', () => {
     const exitedSession = useSessionStore.getState().getSession('knam')
     expect(exitedSession.currentHp).toBe(44)
     expect(exitedSession.conditions).toContain('fatigued')
-    expect(screen.getByText(/affaticato: impossibile rientrare in ira/i)).toBeInTheDocument()
+    expect(screen.getByText(/affaticato: impossibile rientrare in ira|fatigued: cannot re-enter bloodrage/i)).toBeInTheDocument()
 
     // 1-click remove fatigue
-    const clearFatigueBtn = screen.getByRole('button', { name: /rimuovi affaticato/i })
+    const clearFatigueBtn = screen.getByRole('button', { name: /rimuovi affaticato|clear fatigued/i })
     fireEvent.click(clearFatigueBtn)
     expect(useSessionStore.getState().getSession('knam').conditions).not.toContain('fatigued')
   })
@@ -207,7 +207,7 @@ describe('Option A: Native Class Mechanics Integration', () => {
     fireEvent.click(spellCombatBtn!)
 
     // Defensive sacrifice slider (-0 to -4) appears under Spell Combat
-    expect(screen.getByText(/sacrificio difensivo:/i)).toBeInTheDocument()
+    expect(screen.getByText(/sacrificio difensivo:|defensive sacrifice:/i)).toBeInTheDocument()
     const sac2Btn = screen.getByRole('button', { name: /^-2$/ })
     fireEvent.click(sac2Btn)
     expect(useSessionStore.getState().getSession('shotrix-blackburn').classMechanics?.magus?.defensiveCastingSacrifice).toBe(2)
@@ -223,19 +223,19 @@ describe('Option A: Native Class Mechanics Integration', () => {
     )
 
     // Wild Shape activator in Buffs & Effects
-    const activateBtn = screen.getByRole('button', { name: /attiva/i })
+    const activateBtn = screen.getByRole('button', { name: /attiva|activate/i })
     expect(activateBtn).toBeInTheDocument()
     fireEvent.click(activateBtn)
 
     // Form active chip in Buffs & Effects
     expect(screen.getByText(/wild shape: wolf \(medium\)/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /ritorna umanoide/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /ritorna umanoide|revert form/i })).toBeInTheDocument()
 
     // Attacks list now shows Wolf natural attack (Bite)
     expect(screen.getByText(/^bite$/i)).toBeInTheDocument()
 
     // Revert to humanoid form
-    fireEvent.click(screen.getByRole('button', { name: /ritorna umanoide/i }))
+    fireEvent.click(screen.getByRole('button', { name: /ritorna umanoide|revert form/i }))
     expect(screen.queryByText(/^bite$/i)).not.toBeInTheDocument()
   })
 

@@ -111,12 +111,22 @@ export function StatusPage() {
   const wisShort = translateAbilityShort('wis', locale)
 
   return (
-    <div className="p-4 md:p-8">
+    <div className="p-4 md:p-8 max-w-6xl mx-auto space-y-6">
+      <header>
+        <h1 className="font-headline text-2xl sm:text-3xl font-black text-white tracking-tight uppercase">
+          {t('nav.status')}
+        </h1>
+        <p className="font-label text-xs sm:text-sm text-tertiary tracking-wide">
+          {locale === 'it'
+            ? `${char.name} · Vitalità, difese, caratteristiche e condizioni`
+            : `${char.name} · Vitality, defenses, ability scores & conditions`}
+        </p>
+      </header>
       <motion.div
         variants={STAGGER_CONTAINER}
         initial="initial"
         animate="animate"
-        className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6"
+        className="grid grid-cols-1 lg:grid-cols-12 gap-6"
       >
         {/* Tactical Restrictions Banner */}
         {restrictions.length > 0 && (

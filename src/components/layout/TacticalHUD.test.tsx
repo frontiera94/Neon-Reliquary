@@ -755,7 +755,7 @@ describe('TacticalHUD Component', () => {
       expect(session.conditions).not.toContain('shaken')
     })
 
-    it('does not render pills for active buffs in the top bar TacticalHUD', () => {
+    it('renders compact toggleable pills for active buffs in TacticalHUD', () => {
       useSessionStore.setState({
         sessions: {
           'char-1': {
@@ -771,7 +771,11 @@ describe('TacticalHUD Component', () => {
         </MemoryRouter>
       )
 
-      expect(screen.queryByText('Shield Spell')).not.toBeInTheDocument()
+      expect(screen.getByTestId('hud-buff-pill-buff-shield')).toBeInTheDocument()
+      expect(screen.getByText('Shield Spell')).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: /Disable buff Shield Spell/i }))
+      expect(useSessionStore.getState().getSession('char-1').activeBuffIds).not.toContain('buff-shield')
     })
   })
 })
