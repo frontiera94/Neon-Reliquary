@@ -1,19 +1,11 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCharacterStore } from '../../store/useCharacterStore'
 import { useSessionStore } from '../../store/useSessionStore'
 import { useDiceStore } from '../../store/useDiceStore'
 import { useSheetQueueStore } from '../../store/useSheetQueueStore'
-import {
-  calcEffectiveAbilities,
-  calcEffectiveArmorClass,
-  calcEffectiveSaves,
-  calcDetailedAcBreakdowns,
-  calcEffectiveMaxHp,
-  checkBloodrageExitSafety,
-} from '../../lib/stat-calc'
-import { abilityMod } from '../../lib/dice-engine'
-import { getWildShapeView } from '../../lib/class-combat'
+import { checkBloodrageExitSafety } from '../../lib/stat-calc'
+import { useEffectiveCharacter } from '../../hooks/useEffectiveCharacter'
 import { StatBreakdownTooltip } from '../ui/StatBreakdownTooltip'
 import { TacticalHpPopover } from './TacticalHpPopover'
 import { SettingsPanel } from './SettingsPanel'
@@ -56,52 +48,11 @@ export function TacticalHUD() {
     initSession(next.id, next.maxHp, next.startingCoins, initialEquipped)
   }
 
-  // Active Buffs & Conditions aggregation
-  const conditions = useMemo(() => session?.conditions ?? [], [session?.conditions])
-  const activeBuffs = useMemo(() => {
-    if (!char || !session) return []
-    const allBuffs = [...char.buffs, ...(session.customBuffs ?? [])]
-    return allBuffs.filter((b) => session.activeBuffIds.includes(b.id))
-  }, [char, session])
-
-  const wildShapeView = useMemo(() => {
-    if (!char) return null
-    return getWildShapeView(char, session?.classMechanics)
-  }, [char, session?.classMechanics])
-
-  // Effective defensive stats calculations
-  const effectiveAbilities = useMemo(() => {
-    if (!char || !wildShapeView) return null
-    return calcEffectiveAbilities(wildShapeView.abilities, conditions, activeBuffs)
-  }, [char, wildShapeView, conditions, activeBuffs])
-
-  const baseDexMod = char ? abilityMod(char.abilities.dex) : 0
-  const effDexMod = effectiveAbilities ? effectiveAbilities.mods.dex : baseDexMod
-
-  const hasUncannyDodge = useMemo(() => {
-    if (!char) return false
-    return Boolean(
-      char.classAbilities?.some((a) => /uncanny dodge/i.test(a.name)) ||
-      char.feats?.some((f) => /uncanny dodge/i.test(f.name))
-    )
-  }, [char])
-
-  const acOptions = useMemo(() => ({ hasUncannyDodge }), [hasUncannyDodge])
-
-  const effectiveAc = useMemo(() => {
-    if (!char || !wildShapeView) return null
-    return calcEffectiveArmorClass(wildShapeView.armorClass, baseDexMod, effDexMod, conditions, activeBuffs, acOptions)
-  }, [char, wildShapeView, baseDexMod, effDexMod, conditions, activeBuffs, acOptions])
-
-  const detailedAc = useMemo(() => {
-    if (!char || !wildShapeView) return null
-    return calcDetailedAcBreakdowns(wildShapeView.armorClass, effDexMod, conditions, activeBuffs, acOptions)
-  }, [char, wildShapeView, effDexMod, conditions, activeBuffs, acOptions])
-
-  const effectiveSaves = useMemo(() => {
-    if (!char || !effectiveAbilities) return null
-    return calcEffectiveSaves(char.savingThrows, char.abilities, effectiveAbilities, conditions, activeBuffs)
-  }, [char, effectiveAbilities, conditions, activeBuffs])
+  const effective = useEffectiveCharacter(char, session)
+  const conditions = effective?.conditions ?? []
+  const effectiveAc = effective?.effectiveAc ?? null
+  const detailedAc = effective?.detailedAc ?? null
+  const effectiveSaves = effective?.effectiveSaves ?? null
 
   // If no character is active, render fallback TopBar
   if (!char) {
@@ -150,9 +101,7 @@ export function TacticalHUD() {
   // Multi-track HP math
   const hp = session?.currentHp ?? 0
   const conScore = char.abilities.con ?? 10
-  const baseConMod = abilityMod(char.abilities.con)
-  const effConMod = effectiveAbilities ? effectiveAbilities.mods.con : baseConMod
-  const effectiveMaxHp = calcEffectiveMaxHp(char.maxHp ?? 1, char.level ?? 1, baseConMod, effConMod)
+  const effectiveMaxHp = effective?.effectiveMaxHp ?? (char.maxHp ?? 1)
   const maxHp = effectiveMaxHp
   const tempHp = session?.tempHp ?? 0
   const nonlethalDamage = session?.nonlethalDamage ?? 0

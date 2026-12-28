@@ -9,7 +9,6 @@ import {
   type PlayerMapTool,
 } from '../components/map/BattlemapViewport'
 import { FacingCompassDial } from '../components/map/FacingCompassDial'
-import { LanguageFlagSwitcher } from '../components/layout/LanguageFlagButton'
 import { useTranslation } from '../i18n'
 import type { FacingDirectionDeg } from '../types/map'
 
@@ -177,7 +176,6 @@ export function PlayerMapPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <LanguageFlagSwitcher variant="pill" />
           <button
             type="button"
             data-testid="toggle-autofacing"

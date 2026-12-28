@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useSheetQueueStore, type SheetStatus, type UploadedSheet } from '../../store/useSheetQueueStore'
-import { useTranslation } from '../../lib/i18n'
+import { useTranslation } from '../../i18n'
 
 export function SheetQueueList() {
-  const { t, language } = useTranslation()
+  const { t, locale: language } = useTranslation()
   const {
     sheets,
     isLoading,

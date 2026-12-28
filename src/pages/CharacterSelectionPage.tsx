@@ -4,7 +4,6 @@ import { motion } from 'framer-motion'
 import { useCharacterStore } from '../store/useCharacterStore'
 import { useSessionStore } from '../store/useSessionStore'
 import { CloudSyncBadge } from '../components/sync/CloudSyncBadge'
-import { LanguageFlagSwitcher } from '../components/layout/LanguageFlagButton'
 import { CharacterEmblem } from '../components/character/CharacterEmblem'
 import { SettingsPanel } from '../components/layout/SettingsPanel'
 import { LanguageToggle } from '../components/layout/LanguageToggle'
@@ -122,9 +121,6 @@ const [settingsOpen, setSettingsOpen] = useState(false)
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
-          <div className="hidden xl:block">
-            <LanguageFlagSwitcher variant="pill" />
-          </div>
           <span className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 font-label text-[11px] text-tertiary uppercase tracking-widest">
             <span className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
             {t('characterSelection.rosterBadge')}

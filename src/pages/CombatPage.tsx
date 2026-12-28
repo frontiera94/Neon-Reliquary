@@ -5,11 +5,11 @@ import { useCharacterStore } from '../store/useCharacterStore'
 import { useSessionStore } from '../store/useSessionStore'
 import { useDiceStore } from '../store/useDiceStore'
 import {
-  calcEffectiveAbilities,
   calcEffectiveWeaponStats,
   calcCombatManeuvers,
   getActiveActionRestrictions,
 } from '../lib/stat-calc'
+import { computeEffectiveCharacter } from '../lib/effective-character'
 import { parseDiceFormula } from '../lib/dice-engine'
 import { getSpellAvailability } from '../lib/spell-availability'
 import { formatDamage } from '../lib/combat-calc'
@@ -26,11 +26,9 @@ import { GuidedTurnModal } from '../components/combat/guided-turn/GuidedTurnModa
 import { WILD_SHAPE_PRESETS, type WildShapeFormId } from '../data/wild-shape-presets'
 import { DiceRollLog } from '../components/dice/DiceRollLog'
 import {
-  getWildShapeView,
   getActiveWildShapePreset,
   buildWildShapeWeapons,
   calcHalflingDaggerCritConfirm,
-  calcSpellstrikeAttackBonus,
   calcFuriousFocusBonus,
   hasFeatNamed,
   isTwoHandedWeapon,
@@ -46,7 +44,7 @@ import { ContextualCombatFeatures, DefensiveBadges } from '../components/combat/
 import { DailyResourcePips } from '../components/combat/BuffResourceToggle'
 import { SpellUsePips } from '../components/spells/SpellUsePips'
 import { buffModifierTokens, modifierColor } from '../lib/buff-summary'
-import type { Weapon, BuffToggle } from '../types/combat'
+import type { Weapon } from '../types/combat'
 import type { DiceType } from '../types/dice'
 import { useTranslation, getConditionInfo } from '../i18n'
 import { STAGGER_CONTAINER, STAGGER_ITEM } from '../lib/motion-presets'
@@ -109,119 +107,14 @@ export function CombatPage({ embedded = false }: { embedded?: boolean } = {}) {
     return null
   }
 
-  const isDruid = char.id === 'noorie' || /druid/i.test(char.class)
-  const isMagus = char.id === 'shotrix-blackburn' || /magus/i.test(char.class)
-  const isWitch = char.id === 'mazikeen-noctis' || /witch/i.test(char.class)
-  const isMonk = char.id === 'agelmund' || /monk/i.test(char.class)
-
-  const virtualMechanicsBuffs: BuffToggle[] = []
+  const {
+    classFlags: { isDruid, isMagus, isWitch, isMonk, hasNaturalSpell },
+    allBuffs,
+    activeBuffIds,
+    wildShapeView,
+    effectiveAbilities,
+  } = computeEffectiveCharacter(char, session)
   const magusSacrifice = session.classMechanics?.magus?.defensiveCastingSacrifice ?? 0
-  if (session.classMechanics?.magus?.spellCombatActive && magusSacrifice > 0) {
-    virtualMechanicsBuffs.push({
-      id: 'magus-def-sacrifice',
-      name: 'Defensive Casting Sacrifice',
-      active: true,
-      attackMod: -magusSacrifice,
-      damageMod: 0,
-      acMod: 0,
-      meleeOnly: true,
-    })
-  }
-  const metalBonus = calcSpellstrikeAttackBonus(session.classMechanics?.magus?.heldSpellstrike)
-  if (metalBonus > 0) {
-    virtualMechanicsBuffs.push({
-      id: 'magus-metal-bonus',
-      name: 'Shocking Grasp (vs Metal)',
-      active: true,
-      attackMod: metalBonus,
-      damageMod: 0,
-      acMod: 0,
-      meleeOnly: true,
-    })
-  }
-
-  // Magus native Spell Combat & Arcane Pool fallback if not in sheet buffs
-  if (isMagus) {
-    if (!char.buffs.some((b) => b.id === 'spell-combat')) {
-      virtualMechanicsBuffs.push({
-        id: 'spell-combat',
-        name: 'Spell Combat (-2 TxC)',
-        active: Boolean(session.classMechanics?.magus?.spellCombatActive),
-        attackMod: -2,
-        damageMod: 0,
-        acMod: 0,
-        color: 'secondary',
-      })
-    }
-  }
-
-  // Monk native Ki toggles
-  if (isMonk) {
-    const monkMech = session.classMechanics?.monk
-    const kiExtraActive = Boolean(monkMech?.kiExtraAttackActive ?? monkMech?.kiExtraAttack)
-    const kiDefRounds = monkMech?.kiDefenseRounds ?? monkMech?.kiDefenseRoundsLeft ?? 0
-    const kiSpdRounds = monkMech?.kiSpeedRounds ?? monkMech?.kiSpeedRoundsLeft ?? 0
-    const monkFlurryWeapon = char.weapons?.find(
-      (w) => /unarmed|colpo senz'armi/i.test(w.name) || w.tags?.includes('Flurry of Blows')
-    )
-    const monkFlurryBonus = monkFlurryWeapon?.attackBonus?.[0] ?? 10
-    const monkFlurryLabel = `+${monkFlurryBonus}/+${monkFlurryBonus}/+${monkFlurryBonus}`
-
-    virtualMechanicsBuffs.push({
-      id: 'ki-extra-flurry',
-      name: `Ki Extra Flurry (${monkFlurryLabel})`,
-      active: kiExtraActive,
-      attackMod: 0,
-      damageMod: 0,
-      acMod: 0,
-      duration: '1 round',
-      color: 'secondary',
-    })
-    virtualMechanicsBuffs.push({
-      id: 'ki-defense',
-      name: 'Ki Defense (+4 CA Dodge)',
-      active: kiDefRounds > 0,
-      attackMod: 0,
-      damageMod: 0,
-      acMod: 4,
-      acType: 'dodge',
-      duration: '1 round',
-      color: 'primary',
-    })
-    virtualMechanicsBuffs.push({
-      id: 'ki-speed',
-      name: 'Ki Speed (+6m / +20 ft)',
-      active: kiSpdRounds > 0,
-      attackMod: 0,
-      damageMod: 0,
-      acMod: 0,
-      duration: '1 round',
-      color: 'primary',
-    })
-  }
-
-  const activeBuffIds = [
-    ...session.activeBuffIds,
-    ...virtualMechanicsBuffs.filter((b) => b.active).map((b) => b.id),
-  ]
-  const customBuffs = session.customBuffs ?? []
-  const combinedBuffs = [...char.buffs, ...customBuffs, ...virtualMechanicsBuffs]
-  const buffSeen = new Set<string>()
-  const allBuffs: BuffToggle[] = []
-  for (const b of combinedBuffs) {
-    if (!buffSeen.has(b.id)) {
-      buffSeen.add(b.id)
-      allBuffs.push(b)
-    }
-  }
-
-  const wildShapeView = getWildShapeView(char, session.classMechanics)
-
-  const effectiveAbilities = calcEffectiveAbilities(
-    wildShapeView.abilities,
-    session.conditions,
-    allBuffs.filter((b) => activeBuffIds.includes(b.id))
-  )
 
   // Bloodrager mechanics
   const bloodragerState = session.classMechanics?.bloodrager
@@ -360,10 +253,6 @@ export function CombatPage({ embedded = false }: { embedded?: boolean } = {}) {
     ? buildWildShapeWeapons(activeWildShapePreset, char.baseAttackBonus[0] ?? 3, effectiveAbilities.mods.str)
     : char.weapons.filter((w) => isBloodraging || !/ring of rat fangs/i.test(w.name))
 
-  const hasNaturalSpell = Boolean(
-    char.feats?.some((f) => /natural spell/i.test(f.name)) ||
-    char.classAbilities?.some((a) => /natural spell/i.test(a.name))
-  )
   const showWildShapeSpellWarning = isWildShapeActive && !hasNaturalSpell
 
   const biteWeapon = char.weapons.find((w) => /bite|morso/i.test(w.name))

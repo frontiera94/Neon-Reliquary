@@ -1,4 +1,4 @@
-import { useLanguageStore, type LanguageStore } from '../../store/useLanguageStore'
+import { useLocaleStore, type LocaleState } from '../../store/useLocaleStore'
 
 interface LanguageToggleProps {
   className?: string
@@ -6,8 +6,8 @@ interface LanguageToggleProps {
 }
 
 export function LanguageToggle({ className = '', variant = 'compact' }: LanguageToggleProps) {
-  const language = useLanguageStore((s: LanguageStore) => s.language)
-  const setLanguage = useLanguageStore((s: LanguageStore) => s.setLanguage)
+  const language = useLocaleStore((s: LocaleState) => s.locale)
+  const setLanguage = useLocaleStore((s: LocaleState) => s.setLocale)
 
   if (variant === 'full') {
     return (

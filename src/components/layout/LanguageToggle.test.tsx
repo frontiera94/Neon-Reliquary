@@ -2,11 +2,11 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { LanguageToggle } from './LanguageToggle'
-import { useLanguageStore } from '../../store/useLanguageStore'
+import { useLocaleStore } from '../../store/useLocaleStore'
 
 describe('LanguageToggle Component', () => {
   beforeEach(() => {
-    useLanguageStore.setState({ language: 'en' })
+    useLocaleStore.setState({ locale: 'en' })
   })
 
   it('renders compact toggle with EN active by default', () => {
@@ -25,7 +25,7 @@ describe('LanguageToggle Component', () => {
     const itBtn = screen.getByRole('button', { name: /Lingua italiana/i })
     fireEvent.click(itBtn)
 
-    expect(useLanguageStore.getState().language).toBe('it')
+    expect(useLocaleStore.getState().locale).toBe('it')
     expect(itBtn).toHaveAttribute('aria-pressed', 'true')
 
     const enBtn = screen.getByRole('button', { name: /English language/i })
@@ -42,7 +42,7 @@ describe('LanguageToggle Component', () => {
     expect(itBtn).toHaveAttribute('aria-pressed', 'false')
 
     fireEvent.click(itBtn)
-    expect(useLanguageStore.getState().language).toBe('it')
+    expect(useLocaleStore.getState().locale).toBe('it')
     expect(itBtn).toHaveAttribute('aria-pressed', 'true')
   })
 })

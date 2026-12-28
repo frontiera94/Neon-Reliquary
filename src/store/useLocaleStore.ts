@@ -1,6 +1,5 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { useLanguageStore } from './useLanguageStore'
 
 export type Locale = 'en' | 'it'
 
@@ -10,34 +9,29 @@ export interface LocaleState {
   toggleLocale: () => void
 }
 
+function readLegacyLanguage(): Locale {
+  try {
+    if (typeof localStorage === 'undefined') return 'en'
+    const raw = localStorage.getItem('neon-reliquary-language')
+    if (!raw) return 'en'
+    const parsed = JSON.parse(raw) as { state?: { language?: string } }
+    return parsed?.state?.language === 'it' ? 'it' : 'en'
+  } catch {
+    return 'en'
+  }
+}
+
 export const useLocaleStore = create<LocaleState>()(
   persist(
     (set): LocaleState => ({
-      locale: 'en',
+      locale: readLegacyLanguage(),
       setLocale: (locale: Locale) => {
         set({ locale })
-        try {
-          const lang = useLanguageStore.getState()
-          if (lang && lang.language !== locale) {
-            lang.setLanguage(locale)
-          }
-        } catch {
-          // ignore
-        }
       },
       toggleLocale: () => {
-        set((state) => {
-          const next: Locale = state.locale === 'en' ? 'it' : 'en'
-          try {
-            const lang = useLanguageStore.getState()
-            if (lang && lang.language !== next) {
-              lang.setLanguage(next)
-            }
-          } catch {
-            // ignore
-          }
-          return { locale: next }
-        })
+        set((state) => ({
+          locale: state.locale === 'en' ? 'it' : 'en',
+        }))
       },
     }),
     {

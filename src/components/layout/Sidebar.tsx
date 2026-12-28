@@ -5,18 +5,7 @@ import { useCharacterStore } from '../../store/useCharacterStore'
 import { CharacterDropdown } from '../character/CharacterDropdown'
 import { TACTICAL_SPRING } from '../../lib/motion-presets'
 import { useTranslation } from '../../i18n'
-
-const navItems = [
-  { to: '/status', icon: 'analytics', key: 'nav.status' },
-  { to: '/skills', icon: 'auto_fix_high', key: 'nav.skills' },
-  { to: '/combat', icon: 'swords', key: 'nav.combat' },
-  { to: '/spells', icon: 'auto_stories', key: 'nav.spells' },
-  { to: '/features', icon: 'auto_awesome', key: 'nav.features' },
-  { to: '/inventory', icon: 'inventory_2', key: 'nav.inventory' },
-  { to: '/companion', icon: 'pets', key: 'nav.companion' },
-  { to: '/notes', icon: 'edit_note', key: 'nav.notes' },
-  { to: '/map', icon: 'map', key: 'nav.map' },
-]
+import { NAV_ITEMS } from '../../lib/nav-items'
 
 export function Sidebar({ forceHidden = false }: { forceHidden?: boolean }) {
   const char = useCharacterStore((s) => s.activeCharacter())
@@ -51,7 +40,7 @@ export function Sidebar({ forceHidden = false }: { forceHidden?: boolean }) {
       </div>
 
       <nav aria-label="Main Navigation" className="flex-1 min-h-0 overflow-y-auto p-3 space-y-1">
-        {navItems.map(({ to, icon, key }) => {
+        {NAV_ITEMS.map(({ to, icon, key }) => {
           const label = t(key)
           return (
             <NavLink

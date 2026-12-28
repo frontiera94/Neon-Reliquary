@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react'
 import { useSheetQueueStore } from '../../store/useSheetQueueStore'
 import { useCharacterStore } from '../../store/useCharacterStore'
-import { useTranslation } from '../../lib/i18n'
+import { useTranslation } from '../../i18n'
 
 interface SheetUploadFormProps {
   onSuccess?: () => void
@@ -17,7 +17,7 @@ const DEFAULT_CHARACTERS = [
 ]
 
 export function SheetUploadForm({ onSuccess }: SheetUploadFormProps) {
-  const { t, language } = useTranslation()
+  const { t, locale: language } = useTranslation()
   const { uploadSheet, isUploading, error, uploadSuccessMessage, clearMessages } = useSheetQueueStore()
   const storeCharacters = useCharacterStore((s) => s.characters)
 

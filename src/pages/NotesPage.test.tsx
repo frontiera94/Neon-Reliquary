@@ -4,7 +4,7 @@ import { render, screen, fireEvent, within, act } from '@testing-library/react'
 import { NotesPage } from './NotesPage'
 import { useCharacterStore } from '../store/useCharacterStore'
 import { useSessionStore } from '../store/useSessionStore'
-import { useLanguageStore } from '../store/useLanguageStore'
+import { useLocaleStore } from '../store/useLocaleStore'
 import type { FullCharacter } from '../store/useCharacterStore'
 
 function makeCharacter(id: string, name: string): FullCharacter {
@@ -50,7 +50,7 @@ const charB = makeCharacter('char-b', 'Noorie')
 
 describe('NotesPage', () => {
   beforeEach(() => {
-    useLanguageStore.getState().setLanguage('en')
+    useLocaleStore.getState().setLocale('en')
     useCharacterStore.setState({
       characters: [charA, charB],
       activeCharacterId: charA.id,

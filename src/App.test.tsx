@@ -16,13 +16,14 @@ describe('App routing integration', () => {
     window.history.pushState({}, '', '/')
   })
 
-  it('renders LandingPage on / and CharacterSelectionPage on /characters', () => {
-    render(<App />)
+  it('renders LandingPage on / and CharacterSelectionPage on /characters', async () => {
+    const first = render(<App />)
     expect(screen.getAllByText(/Reliquary/i).length).toBeGreaterThanOrEqual(1)
+    first.unmount()
 
     window.history.pushState({}, '', '/characters')
     render(<App />)
-    expect(screen.getAllByText(agelmund.name).length).toBeGreaterThanOrEqual(1)
+    expect((await screen.findAllByText(agelmund.name, {}, { timeout: 5000 })).length).toBeGreaterThanOrEqual(1)
   })
 
   it('renders MainLayout routes (/status, /skills, /combat, /spells, /features, /inventory, /companion, /notes, /map) and standalone /master-map', () => {

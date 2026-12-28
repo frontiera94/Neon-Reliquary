@@ -19,6 +19,7 @@ import {
   isTargetImmuneToHex,
   FORTUNE_HEX_BUFF_ID,
 } from '../../lib/class-mechanics'
+import { getCharacterClassFlags } from '../../lib/class-flags'
 import { parseDiceFormula } from '../../lib/dice-engine'
 import type {
   HexType,
@@ -81,18 +82,15 @@ export function ClassMechanicsPanel({ char, effectiveAbilities }: ClassMechanics
 
   const mechanics = session.classMechanics
 
-  // Class Archetype checks
-  const isDruid = char.id === 'noorie' || /druid/i.test(char.class)
-  const isMagus = char.id === 'shotrix-blackburn' || /magus/i.test(char.class)
-  const isBloodrager = char.id === 'knam' || /bloodrager/i.test(char.class)
-  const isWitch = char.id === 'mazikeen-noctis' || /witch/i.test(char.class)
-  const isMonk = char.id === 'agelmund' || /monk/i.test(char.class)
-  const isRogue = char.id === 'mariano-cardamomo' || /rogue/i.test(char.class)
-
-  const hasNaturalSpell = Boolean(
-    char.feats?.some((f) => /natural spell/i.test(f.name)) ||
-    char.classAbilities?.some((a) => /natural spell/i.test(a.name))
-  )
+  const {
+    isDruid,
+    isMagus,
+    isBloodrager,
+    isWitch,
+    isMonk,
+    isRogue,
+    hasNaturalSpell,
+  } = getCharacterClassFlags(char)
 
   // Druid State
   const druidState = mechanics?.druid ?? mechanics?.wildShape

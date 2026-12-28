@@ -5,18 +5,12 @@ import { useCharacterStore } from '../store/useCharacterStore'
 import { useSessionStore } from '../store/useSessionStore'
 import { useDiceStore } from '../store/useDiceStore'
 import { useInspectorStore } from '../store/useInspectorStore'
-import { abilityMod } from '../lib/dice-engine'
 import { conditionInspectorItem } from '../lib/inspector-items'
 import {
-  calcEffectiveAbilities,
-  calcEffectiveArmorClass,
-  calcEffectiveSaves,
-  calcDetailedAcBreakdowns,
-  calcEffectiveMaxHp,
   getActiveActionRestrictions,
   evaluateVitalStatus,
 } from '../lib/stat-calc'
-import { getWildShapeView } from '../lib/class-combat'
+import { computeEffectiveCharacter } from '../lib/effective-character'
 import { ActionAlertBanner } from '../components/combat/ActionAlertBanner'
 import { BuffManagerModal } from '../components/combat/BuffManagerModal'
 import { DailyResourcePips } from '../components/combat/BuffResourceToggle'
@@ -74,38 +68,14 @@ export function StatusPage() {
     return null
   }
 
-  const allBuffs = [...char.buffs, ...(session.customBuffs ?? [])]
-  const activeBuffs = allBuffs.filter((b) => session.activeBuffIds.includes(b.id))
-
-  const wildShapeView = getWildShapeView(char, session.classMechanics)
-  const hasUncannyDodge = Boolean(
-    char.classAbilities?.some((a) => /uncanny dodge/i.test(a.name)) ||
-    char.feats?.some((f) => /uncanny dodge/i.test(f.name))
-  )
-  const acOptions = { hasUncannyDodge }
-
-  const effectiveAbilities = calcEffectiveAbilities(wildShapeView.abilities, session.conditions, activeBuffs)
-  const baseDexMod = abilityMod(char.abilities.dex)
-  const effDexMod = effectiveAbilities.mods.dex
-  const baseConMod = abilityMod(char.abilities.con)
-  const effConMod = effectiveAbilities.mods.con
-  const effectiveMaxHp = calcEffectiveMaxHp(char.maxHp ?? 1, char.level ?? 1, baseConMod, effConMod)
-
-  const effectiveSaves = calcEffectiveSaves(
-    char.savingThrows,
-    char.abilities,
+  const {
     effectiveAbilities,
-    session.conditions,
-    activeBuffs
-  )
-  const effectiveAc = calcEffectiveArmorClass(
-    wildShapeView.armorClass,
     baseDexMod,
-    effDexMod,
-    session.conditions,
-    activeBuffs,
-    acOptions
-  )
+    effectiveMaxHp,
+    effectiveSaves,
+    effectiveAc,
+    detailedAc,
+  } = computeEffectiveCharacter(char, session)
   const restrictions = getActiveActionRestrictions(session.conditions)
 
   const hp = session.currentHp
@@ -129,13 +99,6 @@ export function StatusPage() {
   }
 
   const effectiveInit = char.initiativeBonus + effectiveAbilities.deltas.dex
-  const detailedAc = calcDetailedAcBreakdowns(
-    wildShapeView.armorClass,
-    effDexMod,
-    session.conditions,
-    activeBuffs,
-    acOptions
-  )
   const initBreakdown = [
     { label: locale === 'it' ? 'Iniz Base' : 'Base Init', value: char.initiativeBonus },
     ...(effectiveAbilities.deltas.dex !== 0
@@ -363,7 +326,7 @@ export function StatusPage() {
             baseValue={char.initiativeBonus}
             breakdown={initBreakdown}
             sub={`${dexShort}: ${effectiveAbilities.mods.dex >= 0 ? `+${effectiveAbilities.mods.dex}` : effectiveAbilities.mods.dex} | ${locale === 'it' ? 'VARIE' : 'MISC'}: +${
-              char.initiativeBonus - abilityMod(char.abilities.dex)
+              char.initiativeBonus - baseDexMod
             }`}
             color="primary"
             onRoll={() =>

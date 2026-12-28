@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useCharacterStore, type FullCharacter } from '../../store/useCharacterStore'
 import { useSessionStore } from '../../store/useSessionStore'
+import { getCharacterClassFlags } from '../../lib/class-flags'
 import { useInspectorStore } from '../../store/useInspectorStore'
 import { useDiceStore } from '../../store/useDiceStore'
 import type { SessionState } from '../../types/session'
@@ -158,7 +159,7 @@ export function ContextualCombatFeatures({
 
   if (!character || !session || features.length === 0) return null
 
-  const isRogue = character ? (character.id === 'mariano-cardamomo' || /rogue/i.test(character.class)) : false
+  const isRogue = character ? getCharacterClassFlags(character).isRogue : false
   const rogueState = session?.classMechanics?.rogue
   const debilitatingInjury = rogueState?.debilitatingInjury
   const underhandedAvailable = rogueState?.underhandedAvailable ?? true
