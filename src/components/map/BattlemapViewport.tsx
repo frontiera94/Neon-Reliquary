@@ -75,6 +75,7 @@ export function BattlemapViewport({
   const [zoom, setZoom] = useState(1)
   const [pan, setPan] = useState({ x: 16, y: 16 })
   const [isFullscreen, setIsFullscreen] = useState(false)
+  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null)
   const cameraRef = useRef({ zoom: 1, pan: { x: 16, y: 16 } })
   const lastFittedMapIdRef = useRef<string | null>(null)
   const lastReportedCenterRef = useRef<string>('')
@@ -250,11 +251,11 @@ export function BattlemapViewport({
     [map.id]
   )
 
-  const fitToScreen = useCallback(() => {
+  const fitToScreen = useCallback((): boolean => {
     const container = containerRef.current
-    if (!container) return
+    if (!container) return false
     const rect = container.getBoundingClientRect()
-    if (!rect.width || !rect.height) return
+    if (!rect.width || !rect.height) return false
     const fitZoom = Math.max(
       MIN_ZOOM,
       Math.min(
@@ -269,13 +270,31 @@ export function BattlemapViewport({
       x: Math.round((rect.width - stageWidth * fitZoom) / 2),
       y: Math.round((rect.height - stageHeight * fitZoom) / 2),
     })
+    return true
   }, [stageWidth, stageHeight])
 
-  // Auto-fit strictly when switching to a DIFFERENT map (never reset camera during grid calibration)
+  // Auto-fit strictly when switching to a DIFFERENT map (never reset camera during grid calibration).
+  // Wait for non-zero container dimensions before marking the map as fitted.
   useEffect(() => {
     if (lastFittedMapIdRef.current === map.id) return
-    lastFittedMapIdRef.current = map.id
-    fitToScreen()
+    if (fitToScreen()) {
+      lastFittedMapIdRef.current = map.id
+      return
+    }
+    const container = containerRef.current
+    if (!container || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => {
+      if (lastFittedMapIdRef.current === map.id) {
+        observer.disconnect()
+        return
+      }
+      if (fitToScreen()) {
+        lastFittedMapIdRef.current = map.id
+        observer.disconnect()
+      }
+    })
+    observer.observe(container)
+    return () => observer.disconnect()
   }, [map.id, fitToScreen])
 
   // Report visible viewport center cell for smart enemy spawning
@@ -1304,11 +1323,12 @@ export function BattlemapViewport({
         className="relative"
       >
         {/* 1. Base Map Image or Blueprint Backdrop */}
-        {imageUrl ? (
+        {imageUrl && failedImageUrl !== imageUrl ? (
           <img
             src={imageUrl}
             alt={map.name}
             draggable={false}
+            onError={() => setFailedImageUrl(imageUrl)}
             style={{
               width: `${map.imageWidth || stageWidth}px`,
               height: `${map.imageHeight || stageHeight}px`,
