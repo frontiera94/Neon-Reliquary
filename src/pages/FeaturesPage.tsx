@@ -89,7 +89,7 @@ export function FeaturesPage() {
             placeholder={t('features.searchPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-surface-container/80 border border-white/10 rounded-xl pl-9 pr-8 py-1.5 text-xs sm:text-sm text-white placeholder-tertiary focus:outline-none focus:border-primary/50 transition-colors"
+            className="w-full h-10 bg-surface-container/80 border border-white/10 rounded-xl pl-10 pr-9 font-label text-sm text-white placeholder-tertiary focus:outline-none focus:border-primary/50 transition-colors"
           />
           {searchQuery && (
             <button

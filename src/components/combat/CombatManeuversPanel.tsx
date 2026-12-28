@@ -222,7 +222,7 @@ export function CombatManeuversPanel({ maneuversCalc, openRoll }: CombatManeuver
           {/* Search & Filter Bar */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
             <div className="relative flex-1">
-              <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-tertiary text-sm select-none pointer-events-none">
+              <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-tertiary text-base select-none pointer-events-none">
                 search
               </span>
               <input
@@ -231,7 +231,7 @@ export function CombatManeuversPanel({ maneuversCalc, openRoll }: CombatManeuver
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t('combat.searchManeuvers')}
                 aria-label={t('combat.searchManeuvers')}
-                className="w-full bg-surface-container-lowest/90 border border-white/10 focus:border-primary/60 focus:shadow-[0_0_15px_rgba(0,240,255,0.25)] rounded-xl pl-9 pr-8 py-2 text-xs text-white placeholder-tertiary/70 outline-none transition-all font-label"
+                className="w-full h-10 bg-surface-container-lowest/90 border border-white/10 focus:border-primary/60 focus:shadow-[0_0_15px_rgba(0,240,255,0.25)] rounded-xl pl-10 pr-9 text-sm text-white placeholder-tertiary/70 outline-none transition-colors font-label"
               />
               {searchQuery && (
                 <button

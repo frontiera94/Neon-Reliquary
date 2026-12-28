@@ -44,7 +44,7 @@ export function HudDefensesBar({
           >
             <div
               data-testid="ac-total"
-              className="px-1.5 sm:px-2 py-1 rounded-lg hover:border-primary/40 hover:bg-surface-container-high transition-all flex flex-col items-center justify-center min-w-[38px] sm:min-w-[42px] cursor-pointer"
+              className="px-1.5 sm:px-2 h-[40px] rounded-lg hover:border-primary/40 hover:bg-surface-container-high transition-colors flex flex-col items-center justify-center min-w-[46px] sm:min-w-[50px] cursor-pointer"
             >
               <span className="font-label text-[10px] uppercase tracking-wider text-tertiary font-semibold leading-none">
                 {t('hud.ac')}
@@ -67,7 +67,7 @@ export function HudDefensesBar({
           >
             <div
               data-testid="ac-touch"
-              className="px-1.5 sm:px-2 py-1 rounded-lg hover:border-primary/40 hover:bg-surface-container-high transition-all flex flex-col items-center justify-center min-w-[38px] sm:min-w-[42px] cursor-pointer"
+              className="px-1.5 sm:px-2 h-[40px] rounded-lg hover:border-primary/40 hover:bg-surface-container-high transition-colors flex flex-col items-center justify-center min-w-[46px] sm:min-w-[50px] cursor-pointer"
             >
               <span className="font-label text-[10px] uppercase tracking-wider text-tertiary font-semibold leading-none">
                 {isIt ? 'CONT' : 'TOUCH'}
@@ -89,7 +89,7 @@ export function HudDefensesBar({
           >
             <div
               data-testid="ac-flat-footed"
-              className="px-1.5 sm:px-2 py-1 rounded-lg hover:border-primary/40 hover:bg-surface-container-high transition-all flex flex-col items-center justify-center min-w-[38px] sm:min-w-[42px] cursor-pointer"
+              className="px-1.5 sm:px-2 h-[40px] rounded-lg hover:border-primary/40 hover:bg-surface-container-high transition-colors flex flex-col items-center justify-center min-w-[46px] sm:min-w-[50px] cursor-pointer"
             >
               <span className="font-label text-[10px] uppercase tracking-wider text-tertiary font-semibold leading-none">
                 {isIt ? 'IMP' : 'FLAT'}
@@ -160,7 +160,7 @@ export function HudDefensesBar({
                     })
                   }}
                   aria-label={`${t('common.roll')} ${save.fullName}`}
-                  className="px-1.5 sm:px-2 py-1 rounded-lg hover:border-secondary/60 hover:bg-secondary/10 active:scale-95 transition-all flex flex-col items-center justify-center min-w-[42px] sm:min-w-[46px] cursor-pointer group"
+                  className="px-1.5 sm:px-2 h-[40px] rounded-lg hover:border-secondary/60 hover:bg-secondary/10 active:scale-95 transition-colors flex flex-col items-center justify-center min-w-[46px] sm:min-w-[50px] cursor-pointer group"
                 >
                   <div className="flex items-center gap-0.5">
                     <span className="font-label text-[10px] uppercase tracking-wider text-secondary group-hover:text-primary transition-colors font-semibold leading-none">

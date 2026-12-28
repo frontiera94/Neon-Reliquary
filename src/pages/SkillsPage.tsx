@@ -98,7 +98,7 @@ export function SkillsPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t('skills.searchPlaceholder')}
-                className="w-full bg-surface-container-high/90 rounded-xl pl-10 pr-4 py-2.5 font-label text-sm text-on-surface placeholder:text-tertiary/70 outline-none border border-white/15 focus:border-primary transition-colors"
+                className="w-full h-10 bg-surface-container-high/90 rounded-xl pl-10 pr-9 font-label text-sm text-on-surface placeholder:text-tertiary/70 outline-none border border-white/15 focus:border-primary transition-colors"
               />
             </div>
             {/* Filter */}

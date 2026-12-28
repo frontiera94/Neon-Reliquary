@@ -198,7 +198,7 @@ const { locale, t } = useTranslation()
                 type="button"
                 onClick={() => onAttackRoll(idx)}
                 title={`${t('common.roll')} ${idx + 1}° ${t('combat.attack')}`}
-                className={`${attackClass} min-w-[78px] flex-1 sm:flex-initial`}
+                className={`${attackClass} min-w-[88px] flex-1 sm:flex-initial`}
               >
                 <span className="font-label text-[10px] uppercase tracking-wider text-primary font-semibold">
                   {idx + 1}° {t('combat.attack')}
@@ -237,7 +237,7 @@ const { locale, t } = useTranslation()
               onClick={kiFlurryRider.onRollKiAttack ?? (() => onAttackRoll(effective.attackBonus.length))}
               title={`Roll Ki Flurry extra attack (${kiFlurryRider.bonus >= 0 ? `+${kiFlurryRider.bonus}` : kiFlurryRider.bonus})`}
               aria-label={`Roll Ki Flurry extra attack (${kiFlurryRider.bonus >= 0 ? `+${kiFlurryRider.bonus}` : kiFlurryRider.bonus})`}
-              className={`${actionClass} min-w-[84px] border-secondary/50 bg-secondary/15 text-white hover:border-secondary hover:bg-secondary/25 shadow-[0_0_12px_rgba(217,70,239,0.3)]`}
+              className={`${actionClass} min-w-[88px] border-secondary/50 bg-secondary/15 text-white hover:border-secondary hover:bg-secondary/25 shadow-[0_0_12px_rgba(217,70,239,0.3)]`}
             >
               <span className="flex items-center gap-1 font-label text-[10px] uppercase tracking-wider text-secondary font-bold">
                 <span className="material-symbols-outlined text-[11px]" aria-hidden="true">sports_martial_arts</span>
@@ -254,7 +254,7 @@ const { locale, t } = useTranslation()
               type="button"
               onClick={onOffhandRoll}
               title={`${t('common.roll')} ${t('combat.offHand')} (${offhandBonus >= 0 ? `+${offhandBonus}` : offhandBonus})`}
-              className={`${actionClass} min-w-[84px] flex-1 sm:flex-initial border-secondary/35 bg-secondary/10 text-white hover:border-secondary/70 hover:bg-secondary/20`}
+              className={`${actionClass} min-w-[88px] flex-1 sm:flex-initial border-secondary/35 bg-secondary/10 text-white hover:border-secondary/70 hover:bg-secondary/20`}
             >
               <span className="font-label text-[10px] uppercase tracking-wider text-secondary font-semibold">
                 {t('combat.offHand')}
@@ -276,7 +276,7 @@ const { locale, t } = useTranslation()
             type="button"
             onClick={onDamageRoll}
             title={`${t('common.roll')} ${t('combat.damage')} (${damageText})`}
-            className={`${damageClass} min-w-[104px] flex-1 sm:flex-initial`}
+            className={`${damageClass} min-w-[108px] flex-1 sm:flex-initial`}
           >
             <span className="font-label text-[10px] uppercase tracking-wider text-secondary font-semibold">
               {t('combat.damage')}
@@ -298,7 +298,7 @@ const { locale, t } = useTranslation()
               type="button"
               onClick={onSneakAttackRoll}
               title={`${t('common.roll')} ${extraDiceLabel ?? (isIt ? 'danni extra' : 'extra damage')}`}
-              className={`${actionClass} min-w-[84px] border-error/35 bg-error/10 text-white hover:border-error/70 hover:bg-error/20`}
+              className={`${actionClass} min-w-[88px] border-error/35 bg-error/10 text-white hover:border-error/70 hover:bg-error/20`}
             >
               <span className="font-label text-[10px] uppercase tracking-wider text-error/90">
                 {extraDiceLabel ?? (isIt ? 'Danni Extra' : 'Extra Dmg')}

@@ -312,7 +312,7 @@ export function CompanionPage() {
               )}
             </div>
 
-            <h1 className="font-headline text-2xl sm:text-3xl font-bold text-white mt-1.5">
+            <h1 className="font-headline text-2xl sm:text-3xl font-black text-white mt-1.5 tracking-tight">
               {activeCompanion.name}
             </h1>
             <p className="font-label text-xs text-tertiary tracking-wider mt-0.5">
