@@ -941,8 +941,53 @@ describe('stat-calc engine', () => {
 
       expect(shieldOfFaith.acMod).toBe(2)
       expect(shield.acMod).toBe(4)
-      expect(haste).toMatchObject({ attackMod: 1, acMod: 1, saveMod: { ref: 1 } })
+      expect(haste).toMatchObject({ attackMod: 1, acMod: 1, acType: 'dodge', saveMod: { ref: 1 } })
       expect(divineFavor).toMatchObject({ attackMod: 1, damageMod: 1, spellId: 'df' })
+    })
+
+    it('exhausted replaces fatigued instead of stacking to -8 STR/DEX', () => {
+      const res = calcEffectiveAbilities(
+        { str: 16, dex: 14, con: 12, int: 10, wis: 10, cha: 10 },
+        ['fatigued', 'exhausted'],
+        []
+      )
+      expect(res.scores.str).toBe(10)
+      expect(res.scores.dex).toBe(8)
+    })
+
+    it('respects explicit Medium size override on Small races in calcCombatManeuvers', () => {
+      const eff = calcEffectiveAbilities(
+        { str: 12, dex: 16, con: 12, int: 10, wis: 10, cha: 10 },
+        [],
+        []
+      )
+      const res = calcCombatManeuvers(
+        {
+          class: 'Rogue',
+          level: 5,
+          race: 'Halfling',
+          size: 'Medium',
+          baseAttackBonus: [3],
+          armorClass: {
+            total: 15,
+            touch: 13,
+            flatFooted: 12,
+            armorBonus: 2,
+            shieldBonus: 0,
+            dexBonus: 3,
+            naturalArmor: 0,
+            deflection: 0,
+            misc: 0,
+            spellFailureChance: 0,
+          },
+        },
+        eff,
+        [],
+        []
+      )
+      // Medium size should not apply Small -1 penalty
+      expect(res.cmb).toBe(4) // BAB 3 + STR 1
+      expect(res.cmd).toBe(17) // 10 + BAB 3 + STR 1 + DEX 3
     })
   })
 })

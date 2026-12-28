@@ -132,18 +132,17 @@ export function calcEffectiveAbilities(
     cha: [{ label: 'Base', value: baseAbilities.cha }],
   }
 
-  // Conditions affecting ability scores
-  if (conditions.includes('fatigued')) {
-    scores.str -= 2
-    scores.dex -= 2
-    breakdowns.str.push({ label: 'Fatigued', value: -2 })
-    breakdowns.dex.push({ label: 'Fatigued', value: -2 })
-  }
+  // Conditions affecting ability scores (PF1e: exhausted supersedes fatigued; they do not stack)
   if (conditions.includes('exhausted')) {
     scores.str -= 6
     scores.dex -= 6
     breakdowns.str.push({ label: 'Exhausted', value: -6 })
     breakdowns.dex.push({ label: 'Exhausted', value: -6 })
+  } else if (conditions.includes('fatigued')) {
+    scores.str -= 2
+    scores.dex -= 2
+    breakdowns.str.push({ label: 'Fatigued', value: -2 })
+    breakdowns.dex.push({ label: 'Fatigued', value: -2 })
   }
   if (conditions.includes('paralyzed')) {
     // Paralyzed: effective STR and DEX are treated as 0 (-5 mod)
@@ -733,6 +732,8 @@ export function calcCombatManeuvers(
   } else if (charSize.includes('large')) {
     sizeMod = 1
     sizeLabel = 'Large Size'
+  } else if (charSize.includes('medium')) {
+    sizeMod = 0
   } else if (charSize.includes('small') || /halfling|gnome|goblin|kobold/i.test(raceLower)) {
     sizeMod = -1
     sizeLabel = 'Small Size'
@@ -1088,6 +1089,7 @@ export function deriveBuffFromSpell(spell: Spell): BuffToggle {
   } else if (/haste/.test(key)) {
     buff.attackMod = 1
     buff.acMod = 1
+    buff.acType = 'dodge'
     buff.saveMod = { ref: 1 }
   } else if (/bless/.test(key)) {
     buff.attackMod = 1

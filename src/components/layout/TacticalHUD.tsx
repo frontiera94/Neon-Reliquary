@@ -100,7 +100,7 @@ export function TacticalHUD() {
 
   // Multi-track HP math
   const hp = session?.currentHp ?? 0
-  const conScore = char.abilities.con ?? 10
+  const conScore = effective?.effectiveAbilities.scores.con ?? char.abilities.con ?? 10
   const effectiveMaxHp = effective?.effectiveMaxHp ?? (char.maxHp ?? 1)
   const maxHp = effectiveMaxHp
   const tempHp = session?.tempHp ?? 0

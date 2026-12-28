@@ -122,6 +122,7 @@ const GM_PASSCODE_STORAGE_KEY = 'neon_gm_passcode'
 const MAX_UNDO_STACK = 25
 
 const inFlightImages = new Set<string>()
+const inFlightPolls = new Set<'player' | 'master'>()
 let masterMutationSeq = 0
 let playerMutationSeq = 0
 let masterPatchChain: Promise<void> = Promise.resolve()
@@ -229,7 +230,10 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => {
         const res = await fetch(`${getEndpoint()}?authStatus=1`, {
           headers: masterHeaders({ Accept: 'application/json' }),
         })
-        if (!res.ok) return true
+        if (!res.ok) {
+          set({ error: `HTTP ${res.status}` })
+          return
+        } true
         const data = (await res.json()) as { required?: boolean; authenticated?: boolean }
         const needsAuth = Boolean(data.required && !data.authenticated)
         set({
@@ -307,7 +311,10 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => {
           set({ gmAuthRequired: true })
           return
         }
-        if (!res.ok) return
+        if (!res.ok) {
+          set({ error: `HTTP ${res.status}` })
+          return
+        }
         const data = (await res.json()) as { map?: TacticalMapState }
         const img = data.map?.imageData
         if (typeof img === 'string' && img.length > 0) {
@@ -323,6 +330,8 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => {
     },
 
     pollActiveMap: async (role = 'player', force = false) => {
+      if (!force && inFlightPolls.has(role)) return
+      inFlightPolls.add(role)
       const startSeq = role === 'master' ? masterMutationSeq : playerMutationSeq
       const current = role === 'master' ? get().masterMap : get().activeMap
       const sinceParam =
@@ -341,7 +350,10 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => {
           set({ gmAuthRequired: true })
           return
         }
-        if (!res.ok) return
+        if (!res.ok) {
+          set({ error: `HTTP ${res.status}` })
+          return
+        }
         const data = (await res.json()) as {
           unchanged?: boolean
           serverNow?: number
@@ -357,15 +369,16 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => {
         )
 
         if (data.unchanged) {
-          if (data.serverNow !== undefined) {
-            set({ serverClockOffsetMs: nextOffset })
-          }
+          set((s) => ({
+            serverClockOffsetMs: data.serverNow !== undefined ? nextOffset : s.serverClockOffsetMs,
+            error: null,
+          }))
           return
         }
 
         if (!data.map) {
           if (role === 'player') {
-            set({ activeMap: null, serverClockOffsetMs: nextOffset })
+            set({ activeMap: null, serverClockOffsetMs: nextOffset, error: null })
           }
           return
         }
@@ -387,6 +400,8 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => {
         }
       } catch (err) {
         set({ error: err instanceof Error ? err.message : String(err) })
+      } finally {
+        inFlightPolls.delete(role)
       }
     },
 
@@ -642,7 +657,10 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => {
           set({ gmAuthRequired: true })
           return false
         }
-        if (!res.ok) return false
+        if (!res.ok) {
+          set({ error: `HTTP ${res.status}` })
+          return
+        } false
         const data = (await res.json()) as { map?: TacticalMapState }
         const currentSeq = role === 'master' ? masterMutationSeq : playerMutationSeq
         if (data.map && currentSeq === seq) {
@@ -791,7 +809,10 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => {
           set({ gmAuthRequired: true })
           return false
         }
-        if (!res.ok) return false
+        if (!res.ok) {
+          set({ error: `HTTP ${res.status}` })
+          return
+        } false
         const data = (await res.json()) as { map?: TacticalMapState }
         set((s) => ({
           library: s.library.map((m) => ({ ...m, isActive: m.id === mapId })),
@@ -1036,7 +1057,10 @@ export const useBattlemapStore = create<BattlemapStoreState>((set, get) => {
           set({ gmAuthRequired: true })
           return false
         }
-        if (!res.ok) return false
+        if (!res.ok) {
+          set({ error: `HTTP ${res.status}` })
+          return
+        } false
         set((s) => {
           const remaining = s.library.filter((m) => m.id !== mapId)
           const nextMaster = s.masterMap?.id === mapId ? null : s.masterMap

@@ -4,6 +4,7 @@ import { TopBar } from './TopBar'
 import { Sidebar } from './Sidebar'
 import { BottomNav } from './BottomNav'
 import { InspectorDrawer } from '../ui/InspectorDrawer'
+import { ErrorBoundary } from '../ui/ErrorBoundary'
 import { DiceOverlayModal } from '../dice/DiceOverlayModal'
 import { ChatFab } from '../chat/ChatFab'
 import { ChatModal } from '../chat/ChatModal'
@@ -36,7 +37,9 @@ export function MainLayout() {
               initial="initial"
               animate="animate"
             >
-              <Outlet />
+              <ErrorBoundary compact key={location.pathname}>
+                <Outlet />
+              </ErrorBoundary>
             </motion.div>
           </main>
         </div>

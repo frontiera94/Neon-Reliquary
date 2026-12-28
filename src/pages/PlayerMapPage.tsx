@@ -29,7 +29,7 @@ function readAutoFacingPref(): boolean {
 
 export function PlayerMapPage() {
   useSyncRoster()
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
 
   const activeChar = useCharacterStore((s) => s.activeCharacter())
   const characters = useCharacterStore((s) => s.characters)
@@ -38,6 +38,7 @@ export function PlayerMapPage() {
   const {
     activeMap,
     imageCache,
+    error,
     serverClockOffsetMs,
     lastFeedback,
     clearFeedback,
@@ -218,6 +219,31 @@ export function PlayerMapPage() {
           </button>
         </div>
       </div>
+
+      {/* Network / Sync Error Banner */}
+      {error && (
+        <div
+          role="status"
+          data-testid="map-sync-error"
+          className="flex items-center justify-between gap-3 rounded-xl bg-amber-500/15 border border-amber-400/40 px-4 py-2 text-xs text-amber-200 font-medium"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="material-symbols-outlined text-sm flex-shrink-0">wifi_off</span>
+            <span className="truncate">
+              {locale === 'it'
+                ? `Sincronizzazione mappa rallentata (${error}). Nuovo tentativo in corso...`
+                : `Map sync interrupted (${error}). Retrying...`}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void pollActiveMap('player', true)}
+            className="text-amber-100 hover:text-white font-label text-[10px] uppercase tracking-wider font-bold cursor-pointer flex-shrink-0"
+          >
+            {locale === 'it' ? 'Riprova' : 'Retry'}
+          </button>
+        </div>
+      )}
 
       {/* Active Turn Banner */}
       {activeTurnToken && (
