@@ -346,7 +346,8 @@ export function ContextualCombatFeatures({
                   <button
                     type="button"
                     onClick={() => applyDebilitatingInjury(character.id, null)}
-                    title="Rimuovi promemoria"
+                    title={isIt ? 'Rimuovi promemoria' : 'Remove reminder'}
+                    aria-label={isIt ? 'Rimuovi promemoria' : 'Remove reminder'}
                     className="text-tertiary hover:text-error transition-colors cursor-pointer"
                   >
                     <span aria-hidden="true" className="material-symbols-outlined text-xs">close</span>
@@ -375,7 +376,8 @@ export function ContextualCombatFeatures({
             <div className="flex items-center gap-1.5 pt-1">
               <input
                 type="text"
-                placeholder="Nome Bersaglio"
+                placeholder={isIt ? 'Nome Bersaglio' : 'Target Name'}
+                aria-label={isIt ? 'Nome Bersaglio' : 'Target Name'}
                 value={debInjuryTarget}
                 onChange={(e) => setDebInjuryTarget(e.target.value)}
                 className="rounded border border-white/10 bg-surface-container-high px-2 py-0.5 font-label text-xs text-white focus:border-secondary focus:outline-none flex-1 max-w-[160px]"

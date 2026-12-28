@@ -72,7 +72,7 @@ export function InspectorDrawer() {
     <AnimatePresence>
       {isOpen && item && (
         <motion.div
-          className="fixed inset-0 z-[80]"
+          className="fixed inset-0 z-[130]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

@@ -139,8 +139,8 @@ export function InventoryItemCard({
               <button
                 onClick={onRemove}
                 className="p-1.5 rounded-lg text-tertiary hover:text-error hover:bg-error/10 transition-colors cursor-pointer"
-                title={`Rimuovi ${item.name}`}
-                aria-label={`Rimuovi ${item.name}`}
+                title={`${locale === 'it' ? 'Rimuovi' : 'Remove'} ${item.name}`}
+                aria-label={`${locale === 'it' ? 'Rimuovi' : 'Remove'} ${item.name}`}
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-base">delete</span>
               </button>
