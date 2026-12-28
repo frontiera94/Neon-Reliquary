@@ -209,7 +209,7 @@ export function SpellsPage() {
               className="px-3.5 py-1.5 rounded-xl border border-white/10 text-tertiary hover:text-error hover:border-error/40 hover:bg-error/10 font-label text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 self-start sm:self-center"
               title={isIt ? 'Rimuovi tutti gli incantesimi preparati e riparti da zero' : 'Clear all prepared spells and reset preparation from scratch'}
             >
-              <span className="material-symbols-outlined text-sm">restart_alt</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm">restart_alt</span>
               {isIt ? 'Azzera Preparazione' : 'Clear Preparation'}
             </button>
           )}
@@ -217,7 +217,7 @@ export function SpellsPage() {
 
         {arcaneFailure > 0 && (
           <div className="mt-4 px-4 py-3 bg-error-container/20 border border-error/30 rounded-xl flex items-center gap-3">
-            <span className="material-symbols-outlined text-error text-sm">warning</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-error text-sm">warning</span>
             <span className="font-label text-xs text-error uppercase tracking-widest font-bold">
               {t('spells.arcaneFailure')}: {arcaneFailure}%
             </span>
@@ -230,7 +230,7 @@ export function SpellsPage() {
             onClick={() => openRoll({ diceType: 20, count: 1, modifier: concMod, label: isIt ? 'Concentrazione' : 'Concentration' })}
             className="px-4 py-2 bg-surface-container/90 border border-white/10 rounded-xl text-tertiary font-label text-xs uppercase tracking-widest hover:text-primary hover:border-primary/50 hover:shadow-[0_0_12px_rgba(0,240,255,0.25)] transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
           >
-            <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>electric_bolt</span>
+            <span aria-hidden="true" className="material-symbols-outlined" style={{ fontSize: '14px' }}>electric_bolt</span>
             {isIt ? 'Concentrazione' : 'Concentration'} ({concMod >= 0 ? `+${concMod}` : concMod})
           </button>
           {hasCombatCasting && (
@@ -238,7 +238,7 @@ export function SpellsPage() {
               onClick={() => openRoll({ diceType: 20, count: 1, modifier: concMod + 4, label: isIt ? 'Concentrazione (Difensiva)' : 'Concentration (Defensive)' })}
               className="px-4 py-2 bg-surface-container/90 border border-white/10 rounded-xl text-tertiary font-label text-xs uppercase tracking-widest hover:text-secondary hover:border-secondary/50 hover:shadow-[0_0_12px_rgba(217,70,239,0.3)] transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
             >
-              <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>electric_bolt</span>
+              <span aria-hidden="true" className="material-symbols-outlined" style={{ fontSize: '14px' }}>electric_bolt</span>
               {isIt ? 'Difensiva' : 'Defensive'} ({defensiveConcMod >= 0 ? `+${defensiveConcMod}` : defensiveConcMod})
             </button>
           )}
@@ -374,7 +374,7 @@ export function SpellsPage() {
       {/* Filter bar */}
       <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-6">
         <div className="relative w-full sm:w-64">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-primary/60 text-sm">search</span>
+          <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-primary/60 text-sm">search</span>
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -633,7 +633,7 @@ function SpellRow({
             title={!isPrepared && !canPrepareMore ? (isIt ? 'Capacità di preparazione esaurita per questo livello' : 'All preparation capacity used for this level') : undefined}
           >
             {isPrepared && (
-              <span className="material-symbols-outlined text-black leading-none font-bold" style={{ fontSize: '14px' }}>check</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-black leading-none font-bold" style={{ fontSize: '14px' }}>check</span>
             )}
           </button>
         )}
@@ -735,7 +735,7 @@ function SpellRow({
             {spell.castingTime} · {spell.range} · {spell.duration}
           </p>
         </div>
-        <span className="material-symbols-outlined text-primary/60 group-open:rotate-180 transition-transform flex-shrink-0">
+        <span aria-hidden="true" className="material-symbols-outlined text-primary/60 group-open:rotate-180 transition-transform flex-shrink-0">
           expand_more
         </span>
       </summary>

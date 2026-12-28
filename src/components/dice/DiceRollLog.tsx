@@ -26,10 +26,10 @@ const { t } = useTranslation()
   }
 
   return (
-    <section aria-label={t('dice.rollLog')} className="rounded-2xl border border-white/10 bg-[#11131c] overflow-hidden">
+    <section aria-label={t('dice.rollLog')} className="rounded-2xl border border-white/10 bg-surface-group overflow-hidden">
       <header className="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-white/10">
         <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-primary text-sm">casino</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-primary text-sm">casino</span>
           <h3 className="font-headline text-xs uppercase tracking-widest text-secondary font-bold">
             {t('dice.rollLog')}
           </h3>
@@ -39,7 +39,7 @@ const { t } = useTranslation()
           <button
             type="button"
             onClick={clearHistory}
-            className="min-h-[28px] px-2 rounded-lg border border-white/10 text-tertiary hover:text-error hover:border-error/40 font-label text-[9px] uppercase tracking-widest transition-colors cursor-pointer"
+            className="min-h-[28px] px-2 rounded-lg border border-white/10 text-tertiary hover:text-error hover:border-error/40 font-label text-[10px] uppercase tracking-widest transition-colors cursor-pointer"
           >
             {t('common.clear')}
           </button>

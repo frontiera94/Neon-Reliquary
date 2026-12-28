@@ -39,7 +39,7 @@ export function EquipmentSlotCell({
         <div>
           <div className="flex items-center justify-between gap-1.5">
             <div className="flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-secondary text-base">{icon}</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-secondary text-base">{icon}</span>
               <span className="font-label text-[10px] uppercase tracking-wider text-secondary font-semibold">{label}</span>
             </div>
             {onUnequip && (
@@ -49,7 +49,7 @@ export function EquipmentSlotCell({
                 title={locale === 'it' ? `Rimuovi ${item.name}` : `Unequip ${item.name}`}
                 aria-label={`Unequip ${item.name}`}
               >
-                <span className="material-symbols-outlined text-sm">close</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">close</span>
               </button>
             )}
           </div>
@@ -65,7 +65,7 @@ export function EquipmentSlotCell({
   return (
     <div className="bg-surface-container/55 border border-white/10 border-l-4 border-l-outline-variant/50 rounded-xl p-3 min-h-[88px] flex flex-col gap-1">
       <div className="flex items-center gap-1.5">
-        <span className="material-symbols-outlined text-tertiary text-base">{icon}</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-tertiary text-base">{icon}</span>
         <span className="font-label text-[11px] uppercase tracking-wider text-tertiary">{label}</span>
       </div>
       <span className="font-headline text-base text-tertiary/80">—</span>

@@ -95,9 +95,9 @@ export function StepCard({
             }`}
           >
             {isDone ? (
-              <span className="material-symbols-outlined text-sm">check</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm">check</span>
             ) : isSkipped ? (
-              <span className="material-symbols-outlined text-sm">remove</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm">remove</span>
             ) : (
               stepNumber
             )}
@@ -112,7 +112,7 @@ export function StepCard({
                 {title}
               </h3>
               <span
-                className={`rounded-full border px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wider ${BADGE_COLORS[actionColor]}`}
+                className={`rounded-full border px-2 py-0.5 font-label text-[10px] font-bold uppercase tracking-wider ${BADGE_COLORS[actionColor]}`}
               >
                 {actionBadge}
               </span>
@@ -136,7 +136,7 @@ export function StepCard({
               {skipLabel}
             </button>
           )}
-          <span
+          <span aria-hidden="true"
             className={`material-symbols-outlined text-base text-tertiary transition-transform ${
               isExpanded ? 'rotate-180' : ''
             }`}

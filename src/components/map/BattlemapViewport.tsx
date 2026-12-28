@@ -1446,7 +1446,7 @@ export function BattlemapViewport({
           title={isFullscreen ? t('battlemap.exitFullscreen') : t('battlemap.fullscreen')}
           className="px-2 py-1 rounded-lg text-xs text-tertiary hover:text-primary hover:bg-white/5 cursor-pointer"
         >
-          <span className="material-symbols-outlined text-sm leading-none align-middle">
+          <span aria-hidden="true" className="material-symbols-outlined text-sm leading-none align-middle">
             {isFullscreen ? 'fullscreen_exit' : 'fullscreen'}
           </span>
         </button>
@@ -2222,7 +2222,7 @@ export function BattlemapViewport({
                 {conditionLabels.length > 0 && (
                   <span
                     data-testid={`token-conditions-${tok.id}`}
-                    className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-error text-[9px] font-bold text-white leading-none shadow"
+                    className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-error text-[10px] font-bold text-white leading-none shadow"
                   >
                     !{conditionLabels.length}
                   </span>
@@ -2242,14 +2242,14 @@ export function BattlemapViewport({
                 {role === 'master' && tok.type === 'enemy' && tok.isHidden && (
                   <span
                     data-testid={`token-hidden-badge-${tok.id}`}
-                    className="absolute -top-1 -left-1 px-1 py-0.5 rounded bg-purple-600 text-[8px] font-bold uppercase text-white leading-none"
+                    className="absolute -top-1 -left-1 px-1 py-0.5 rounded bg-purple-600 text-[10px] font-bold uppercase text-white leading-none"
                   >
                     INV
                   </span>
                 )}
 
                 {/* Bottom Nameplate / Enemy Status */}
-                <span className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap px-1.5 py-0.5 rounded bg-black/85 border border-white/10 text-[9px] font-label text-on-surface leading-none pointer-events-none">
+                <span className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap px-1.5 py-0.5 rounded bg-black/85 border border-white/10 text-[10px] font-label text-on-surface leading-none pointer-events-none">
                   {tok.name}
                   {tok.type === 'enemy' &&
                     (role === 'master'

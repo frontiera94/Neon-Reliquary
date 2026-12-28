@@ -107,7 +107,7 @@ const { locale, t } = useTranslation()
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="material-symbols-outlined text-lg text-primary/70">
+              <span aria-hidden="true" className="material-symbols-outlined text-lg text-primary/70">
                 {isMelee ? 'swords' : 'my_location'}
               </span>
               <h3 className="truncate font-headline text-lg font-bold text-white md:text-xl">
@@ -239,7 +239,7 @@ const { locale, t } = useTranslation()
               aria-label={`Roll Ki Flurry extra attack (${kiFlurryRider.bonus >= 0 ? `+${kiFlurryRider.bonus}` : kiFlurryRider.bonus})`}
               className={`${actionClass} min-w-[84px] border-secondary/50 bg-secondary/15 text-white hover:border-secondary hover:bg-secondary/25 shadow-[0_0_12px_rgba(217,70,239,0.3)]`}
             >
-              <span className="flex items-center gap-1 font-label text-[9px] uppercase tracking-wider text-secondary font-bold">
+              <span className="flex items-center gap-1 font-label text-[10px] uppercase tracking-wider text-secondary font-bold">
                 <span className="material-symbols-outlined text-[11px]" aria-hidden="true">sports_martial_arts</span>
                 Ki Flurry
               </span>
@@ -300,7 +300,7 @@ const { locale, t } = useTranslation()
               title={`${t('common.roll')} ${extraDiceLabel ?? (isIt ? 'danni extra' : 'extra damage')}`}
               className={`${actionClass} min-w-[84px] border-error/35 bg-error/10 text-white hover:border-error/70 hover:bg-error/20`}
             >
-              <span className="font-label text-[9px] uppercase tracking-wider text-error/90">
+              <span className="font-label text-[10px] uppercase tracking-wider text-error/90">
                 {extraDiceLabel ?? (isIt ? 'Danni Extra' : 'Extra Dmg')}
               </span>
               <span className="font-label text-lg font-black tabular-nums text-white">
@@ -314,13 +314,13 @@ const { locale, t } = useTranslation()
         {spellstrikeRider && (
           <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-secondary/40 bg-secondary/15 p-2 shadow-[0_0_12px_rgba(217,70,239,0.2)]">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-secondary text-base">electric_bolt</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-secondary text-base">electric_bolt</span>
               <div>
                 <div className="flex items-center gap-1.5">
                   <span className="font-headline text-xs font-bold text-white">
                     Spellstrike: {spellstrikeRider.spellName}
                   </span>
-                  <span className="rounded-full border border-secondary/40 bg-secondary/20 px-1.5 py-0.2 font-label text-[9px] font-bold text-secondary">
+                  <span className="rounded-full border border-secondary/40 bg-secondary/20 px-1.5 py-0.2 font-label text-[10px] font-bold text-secondary">
                     {spellstrikeRider.chargesRemaining}/{spellstrikeRider.chargesMax} cariche
                   </span>
                 </div>
@@ -359,7 +359,7 @@ const { locale, t } = useTranslation()
                   className="text-tertiary hover:text-white p-1 cursor-pointer"
                   title={t('combat.cancelSpellstrike')}
                 >
-                  <span className="material-symbols-outlined text-sm">close</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-sm">close</span>
                 </button>
               )}
             </div>
@@ -369,8 +369,8 @@ const { locale, t } = useTranslation()
         {/* Quick Spellstrike Arm (when no charge is held on a melee weapon) */}
         {!spellstrikeRider && quickSpellstrikeArm && quickSpellstrikeArm.availableSpells.length > 0 && isMelee && (
           <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-lg border border-white/10 bg-surface-container/60 px-2 py-1.5">
-            <span className="flex items-center gap-1 font-label text-[9px] uppercase tracking-wider text-secondary font-bold">
-              <span className="material-symbols-outlined text-xs">electric_bolt</span>
+            <span className="flex items-center gap-1 font-label text-[10px] uppercase tracking-wider text-secondary font-bold">
+              <span aria-hidden="true" className="material-symbols-outlined text-xs">electric_bolt</span>
               Carica Spellstrike:
             </span>
             {quickSpellstrikeArm.availableSpells.map((sp) => (
@@ -378,7 +378,7 @@ const { locale, t } = useTranslation()
                 key={sp.id}
                 type="button"
                 onClick={() => quickSpellstrikeArm.onArm(sp.id)}
-                className="rounded border border-secondary/30 bg-secondary/10 px-1.5 py-0.5 font-label text-[9px] font-bold text-secondary hover:bg-secondary/25 transition-colors cursor-pointer"
+                className="rounded border border-secondary/30 bg-secondary/10 px-1.5 py-0.5 font-label text-[10px] font-bold text-secondary hover:bg-secondary/25 transition-colors cursor-pointer"
               >
                 {sp.name}
                 {sp.preparedTotal ? ` (${sp.preparedRemaining}/${sp.preparedTotal})` : ''}
@@ -439,7 +439,7 @@ const { locale, t } = useTranslation()
                         : 'border border-secondary/30 bg-secondary/10 text-secondary hover:bg-secondary/20 disabled:opacity-40 disabled:cursor-not-allowed'
                     }`}
                   >
-                    <span className="material-symbols-outlined text-xs">sports_martial_arts</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-xs">sports_martial_arts</span>
                     <span>
                       {kiFlurryRider.active
                         ? 'Extra Attacco ATTIVO'
@@ -470,7 +470,7 @@ const { locale, t } = useTranslation()
             className="mt-2 flex w-full items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2 font-label text-[10px] text-tertiary transition-colors hover:border-primary/30 hover:text-white cursor-pointer"
           >
             <span className="flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-sm text-primary/80">fast_forward</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm text-primary/80">fast_forward</span>
               <span>
                 {isIt ? 'Routine Attacco Completo' : 'Full Attack Routine'} ({formatAttackBonus(effective.attackBonus)}
                 {isHaste ? ` + ${t('combat.haste')} (${effective.attackBonus[0] >= 0 ? `+${effective.attackBonus[0]}` : effective.attackBonus[0]})` : ''}
@@ -478,7 +478,7 @@ const { locale, t } = useTranslation()
                 {showOffhand ? ` / ${isIt ? 'Sec' : 'Off'} ${offhandBonus >= 0 ? `+${offhandBonus}` : offhandBonus}` : ''})
               </span>
             </span>
-            <span className="material-symbols-outlined text-sm text-tertiary">chevron_right</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm text-tertiary">chevron_right</span>
           </button>
         )}
       </div>

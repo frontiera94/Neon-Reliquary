@@ -145,7 +145,7 @@ export function StatusPage() {
               className="lg:col-span-12 bg-surface-container/90 backdrop-blur-sm border border-primary/30 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4"
             >
               <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-primary text-2xl">pets</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-primary text-2xl">pets</span>
                 <div>
                   <p className="font-headline text-sm font-bold text-on-surface">
                     {locale === 'it' ? 'Compagno Legato:' : 'Bonded Companion:'}{' '}
@@ -161,7 +161,7 @@ export function StatusPage() {
                 className="px-4 py-2 bg-primary/10 border border-primary text-primary font-label text-xs uppercase tracking-widest rounded-xl hover:bg-primary/20 hover:shadow-[0_0_15px_rgba(0,240,255,0.3)] transition-all flex items-center gap-2 cursor-pointer"
               >
                 {locale === 'it' ? 'Apri Scheda Compagno' : 'Open Companion Sheet'}
-                <span className="material-symbols-outlined text-xs">arrow_forward</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-xs">arrow_forward</span>
               </Link>
             </motion.div>
           )
@@ -198,7 +198,7 @@ export function StatusPage() {
                         : 'bg-amber-400 text-surface font-bold shadow-[0_0_10px_rgba(251,191,36,0.4)]'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-xs">
+                  <span aria-hidden="true" className="material-symbols-outlined text-xs">
                     {vitalStatus === 'dead' ? 'skull' : 'warning'}
                   </span>
                   {vitalStatus === 'dead'
@@ -301,14 +301,14 @@ export function StatusPage() {
               onClick={() => longRest(char.id, maxHp)}
               className="px-5 py-2.5 bg-surface-container-highest border border-white/15 rounded-xl font-label text-xs font-semibold text-secondary uppercase tracking-wider hover:bg-primary/10 hover:text-primary hover:border-primary/40 hover:shadow-[0_0_15px_rgba(0,240,255,0.3)] transition-all cursor-pointer"
             >
-              <span className="material-symbols-outlined text-sm align-middle mr-1">bedtime</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm align-middle mr-1">bedtime</span>
               {locale === 'it' ? 'Riposo Lungo' : 'Long Rest'}
             </button>
             <button
               onClick={() => setShowBuffModal(true)}
               className="px-5 py-2.5 bg-primary/15 border border-primary/45 text-primary font-label text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-primary/25 hover:shadow-[0_0_15px_rgba(0,240,255,0.3)] transition-all flex items-center gap-1.5 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-sm">tune</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm">tune</span>
               {locale === 'it' ? 'Buff e Preset' : 'Buffs & Presets'}
             </button>
           </div>
@@ -505,7 +505,7 @@ export function StatusPage() {
               onClick={() => setShowBuffModal(true)}
               className="font-label text-xs uppercase tracking-wider text-primary hover:text-white flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-white/5 cursor-pointer transition-colors"
             >
-              <span className="material-symbols-outlined text-sm">tune</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm">tune</span>
               {locale === 'it' ? 'Gestore Completo' : 'Open Full Manager'}
             </button>
           </div>
@@ -536,7 +536,7 @@ export function StatusPage() {
                     aria-label={`${t('hud.inspectCondition')} ${info.name}`}
                     className="min-h-[36px] min-w-[36px] rounded-lg border border-white/10 text-tertiary hover:text-primary hover:border-primary/40 transition-colors cursor-pointer flex items-center justify-center"
                   >
-                    <span className="material-symbols-outlined text-sm">info</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-sm">info</span>
                   </button>
                   {/* Desktop-only hover tooltip (on mobile, tap (i) opens bottom-sheet InspectorDrawer without sticky-hover covering UI) */}
                   <div className="hidden md:block pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 z-50 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
@@ -610,9 +610,9 @@ function DefenseCard({
   const isBuffed = baseValue !== undefined && value > baseValue
   const isPenalized = baseValue !== undefined && value < baseValue
   const valColor = isBuffed
-    ? 'text-[#00daf3]'
+    ? 'text-primary'
     : isPenalized
-    ? 'text-[#ffb4ab]'
+    ? 'text-warning-soft'
     : 'text-on-surface'
 
   const cardContent = (

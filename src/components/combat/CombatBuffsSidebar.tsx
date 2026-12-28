@@ -102,7 +102,7 @@ export function CombatBuffsSidebar({
           onClick={onOpenBuffModal}
           className="flex min-h-[32px] items-center gap-1.5 rounded-lg border border-primary/25 px-2.5 font-label text-[10px] uppercase tracking-wider text-primary transition-colors hover:border-primary/60 hover:bg-primary/10 cursor-pointer"
         >
-          <span className="material-symbols-outlined text-sm">tune</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-sm">tune</span>
           {isIt ? 'Gestisci' : 'Manage'}
         </button>
       </div>
@@ -114,7 +114,7 @@ export function CombatBuffsSidebar({
             <div className="rounded-xl border border-primary/40 bg-primary/10 p-2.5 shadow-[0_0_12px_rgba(0,240,255,0.15)]">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="material-symbols-outlined text-primary text-base">nature</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-primary text-base">nature</span>
                   <span className="font-label text-xs font-bold text-white truncate">
                     Wild Shape: {activeWildShapePreset.name} ({activeWildShapePreset.size})
                   </span>
@@ -137,7 +137,7 @@ export function CombatBuffsSidebar({
             </div>
           ) : (
             <div className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-surface-container/60 p-2">
-              <span className="material-symbols-outlined text-primary text-base flex-shrink-0">nature</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-primary text-base flex-shrink-0">nature</span>
               <select
                 aria-label="Preset Wild Shape"
                 value={selectedWildShapePreset}
@@ -255,7 +255,7 @@ export function CombatBuffsSidebar({
                     <strong>{isIt ? 'Bonus attivi:' : 'Active bonuses:'}</strong> +4 {isIt ? 'FOR' : 'STR'}, +4 {isIt ? 'COS' : 'CON'} (+{bloodrageHpShift} HP), +2 {isIt ? 'Tempra/Volontà' : 'Fort/Will'}, -2 {t('hud.ac')}, <strong>{isIt ? 'Portata 3m (Aberrante)' : '10 ft Reach (Aberrant)'}</strong>.
                   </p>
                   <div className="flex items-center gap-1.5 text-secondary font-bold">
-                    <span className="material-symbols-outlined text-xs">pets</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-xs">pets</span>
                     <span>
                       {isIt
                         ? 'Morso (Ring of Rat Fangs) sbloccato come attacco secondario a -5 (0.5x FOR)!'
@@ -264,13 +264,14 @@ export function CombatBuffsSidebar({
                   </div>
                   {exitSafety && exitSafety.severity !== 'none' && (
                     <div
-                      className={`rounded border p-1.5 font-bold animate-pulse ${
+                      className={`flex items-start gap-1.5 rounded border p-1.5 font-bold ${
                         exitSafety.severity === 'danger'
-                          ? 'border-error bg-error/20 text-error'
+                          ? 'border-error bg-error/20 text-error animate-pulse'
                           : 'border-amber-500/50 bg-amber-950/60 text-amber-300'
                       }`}
                     >
-                      ⚠️ {exitSafety.message}
+                      <span aria-hidden="true" className="material-symbols-outlined text-xs shrink-0 mt-0.5">warning</span>
+                      <span>{exitSafety.message}</span>
                     </div>
                   )}
                 </div>
@@ -334,7 +335,7 @@ export function CombatBuffsSidebar({
             className="flex w-full items-center justify-between py-1 font-label text-[10px] uppercase tracking-wider text-tertiary hover:text-primary transition-colors cursor-pointer"
           >
             <span>{isIt ? 'Risorse & Slot Incantesimi' : 'Resources & Spell Slots'}</span>
-            <span className="material-symbols-outlined text-sm">
+            <span aria-hidden="true" className="material-symbols-outlined text-sm">
               {resourcesOpen ? 'expand_less' : 'expand_more'}
             </span>
           </button>
@@ -378,7 +379,7 @@ export function CombatBuffsSidebar({
                                   ],
                                 })
                               }}
-                              className={`rounded border px-2 py-0.5 font-label text-[9px] font-bold transition-colors ${
+                              className={`rounded border px-2 py-0.5 font-label text-[10px] font-bold transition-colors ${
                                 canUse
                                   ? 'border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 cursor-pointer'
                                   : 'border-white/10 bg-white/5 text-tertiary opacity-50 cursor-not-allowed'
@@ -417,7 +418,7 @@ export function CombatBuffsSidebar({
                         title={isIt ? 'Gestisci incantesimi nel Grimorio' : 'Manage prepared spells in Repository'}
                       >
                         <span>{t('nav.spells')}</span>
-                        <span className="material-symbols-outlined text-[11px] leading-none">arrow_forward</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-[11px] leading-none">arrow_forward</span>
                       </Link>
                     </div>
                   </div>
@@ -440,7 +441,7 @@ export function CombatBuffsSidebar({
 
                         {isMagus && char.dailyResources.some((r) => r.id === 'arcane-pool') && spellAvailability.activeSpellUses.some((u) => u.spent > 0) && (
                           <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-white/5">
-                            <span className="font-label text-[9px] uppercase tracking-wider text-secondary font-bold">Recall:</span>
+                            <span className="font-label text-[10px] uppercase tracking-wider text-secondary font-bold">Recall:</span>
                             {spellAvailability.activeSpellUses
                               .filter((u) => u.spent > 0)
                               .map((spUse) => {
@@ -457,7 +458,7 @@ export function CombatBuffsSidebar({
                                       }
                                     }}
                                     title={isIt ? `Riprepara ${spUse.name} spendendo ${cost} pt Arcane Pool` : `Recall ${spUse.name} for ${cost} Arcane Pool pts`}
-                                    className="rounded border border-secondary/30 bg-secondary/15 px-1.5 py-0.5 font-label text-[9px] font-bold text-secondary hover:bg-secondary/25 transition-colors cursor-pointer"
+                                    className="rounded border border-secondary/30 bg-secondary/15 px-1.5 py-0.5 font-label text-[10px] font-bold text-secondary hover:bg-secondary/25 transition-colors cursor-pointer"
                                   >
                                     {spUse.name} ({cost} pt)
                                   </button>

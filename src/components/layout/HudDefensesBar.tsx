@@ -166,7 +166,7 @@ export function HudDefensesBar({
                     <span className="font-label text-[10px] uppercase tracking-wider text-secondary group-hover:text-primary transition-colors font-semibold leading-none">
                       {save.label}
                     </span>
-                    <span className="material-symbols-outlined text-[10px] text-tertiary group-hover:text-primary transition-colors leading-none">
+                    <span aria-hidden="true" className="material-symbols-outlined text-[10px] text-tertiary group-hover:text-primary transition-colors leading-none">
                       casino
                     </span>
                   </div>

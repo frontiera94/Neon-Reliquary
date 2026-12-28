@@ -55,7 +55,7 @@ export function LandingPage() {
       {/* Top Bar: Terminal HUD & Cloud Status */}
       <header className="relative z-20 flex items-center justify-between w-full">
         <div className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-lg bg-black/60 border border-primary/25 font-mono text-xs text-primary shadow-[0_0_15px_rgba(0,240,255,0.1)]">
-          <span className="w-2 h-2 rounded-full bg-primary animate-pulse shadow-[0_0_8px_#00f0ff]" />
+          <span className="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_#00f0ff]" />
           <span className="text-secondary font-bold">&gt;</span>
           <span className="tracking-wider">reliquary:online</span>
         </div>
@@ -66,7 +66,7 @@ export function LandingPage() {
             onClick={() => navigate('/master-map')}
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/[0.05] border border-white/10 hover:border-secondary/50 hover:text-secondary text-tertiary font-label text-[11px] uppercase tracking-wider transition-colors"
           >
-            <span className="material-symbols-outlined text-sm">map</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm">map</span>
             <span className="hidden sm:inline">{t('battlemap.masterConsoleBadge')}</span>
           </button>
           <LanguageFlagSwitcher variant="pill" />
@@ -244,7 +244,7 @@ export function LandingPage() {
             className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-primary to-primary-container text-black font-label font-bold text-sm uppercase tracking-widest rounded-xl hover:shadow-[0_0_35px_rgba(0,240,255,0.45)] transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2 group"
           >
             <span>{t('landing.enterBtn')}</span>
-            <span className="material-symbols-outlined text-lg group-hover:translate-x-1 transition-transform">
+            <span aria-hidden="true" className="material-symbols-outlined text-lg group-hover:translate-x-1 transition-transform">
               arrow_forward
             </span>
           </button>
@@ -256,7 +256,7 @@ export function LandingPage() {
               aria-label={t('landing.resumeAria', { name: activeChar.name })}
               className="w-full sm:w-auto px-6 py-3.5 bg-surface-container/90 border border-white/15 hover:border-secondary/60 text-white font-label text-xs uppercase tracking-wider rounded-xl hover:bg-secondary/10 hover:shadow-[0_0_25px_rgba(217,70,239,0.25)] transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
             >
-              <span className="material-symbols-outlined text-secondary text-sm">play_arrow</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-secondary text-sm">play_arrow</span>
               <div className="flex flex-col items-start text-left leading-tight">
                 <span className="font-bold text-white">{t('landing.resume', { name: activeChar.name })}</span>
                 <span className="text-[10px] text-tertiary font-mono">

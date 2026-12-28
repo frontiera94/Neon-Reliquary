@@ -44,7 +44,7 @@ export function CloudSyncBadge({ compact = true }: CloudSyncBadgeProps) {
           label: pendingCount > 0 ? `${t('sync.offline')} (${pendingCount})` : t('sync.offline'),
           title: t('sync.cloudUnavailable'),
           className:
-            'text-[#ffb4ab] border-error/40 bg-error/15 hover:bg-error/25',
+            'text-warning-soft border-error/40 bg-error/15 hover:bg-error/25',
           spin: false,
         }
       case 'unconfigured':
@@ -70,7 +70,7 @@ export function CloudSyncBadge({ compact = true }: CloudSyncBadgeProps) {
       aria-label={config.title}
       className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-1.5 font-label text-[10px] uppercase tracking-widest cursor-pointer lg:min-w-[84px] ${config.className}`}
     >
-      <span
+      <span aria-hidden="true"
         className={`material-symbols-outlined text-sm leading-none ${
           config.spin ? 'animate-spin' : ''
         }`}

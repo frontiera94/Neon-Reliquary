@@ -48,6 +48,15 @@ export function SettingsPanel({ isOpen, onClose, initialTab = 'tools' }: Setting
     }
   }, [isOpen, fetchSheets])
 
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onClose])
+
   return (
     <>
       {/* Backdrop */}
@@ -84,7 +93,7 @@ export function SettingsPanel({ isOpen, onClose, initialTab = 'tools' }: Setting
             className="text-tertiary hover:text-primary transition-colors p-1 rounded-lg hover:bg-white/5 cursor-pointer"
             aria-label={t('settings.close')}
           >
-            <span className="material-symbols-outlined">close</span>
+            <span aria-hidden="true" className="material-symbols-outlined">close</span>
           </button>
         </div>
 
@@ -99,7 +108,7 @@ export function SettingsPanel({ isOpen, onClose, initialTab = 'tools' }: Setting
                 : 'text-tertiary hover:text-white bg-surface-container-high/40 border border-white/5'
             }`}
           >
-            <span className="material-symbols-outlined text-sm">casino</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm">casino</span>
             <span>{t('settings.tools')}</span>
           </button>
 
@@ -112,12 +121,12 @@ export function SettingsPanel({ isOpen, onClose, initialTab = 'tools' }: Setting
                 : 'text-tertiary hover:text-white bg-surface-container-high/40 border border-white/5'
             }`}
           >
-            <span className="material-symbols-outlined text-sm">folder_shared</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm">folder_shared</span>
             <span>{t('settings.sheetQueue')}</span>
             {newSheetsCount > 0 && (
               <span
                 data-testid="settings-sheets-badge"
-                className="ml-1 px-1.5 py-0.2 rounded-full bg-primary text-black font-label text-[9px] font-black animate-pulse"
+                className="ml-1 px-1.5 py-0.2 rounded-full bg-primary text-black font-label text-[10px] font-black"
               >
                 {newSheetsCount}
               </span>
@@ -139,7 +148,7 @@ export function SettingsPanel({ isOpen, onClose, initialTab = 'tools' }: Setting
                     : 'text-tertiary hover:text-white'
                 }`}
               >
-                <span className="material-symbols-outlined text-xs">inventory_2</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-xs">inventory_2</span>
                 <span>{t('settings.queueArchive')}</span>
               </button>
 
@@ -152,7 +161,7 @@ export function SettingsPanel({ isOpen, onClose, initialTab = 'tools' }: Setting
                     : 'text-tertiary hover:text-white'
                 }`}
               >
-                <span className="material-symbols-outlined text-xs">upload_file</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-xs">upload_file</span>
                 <span>{t('settings.uploadNewSheet')}</span>
               </button>
             </div>
@@ -232,7 +241,8 @@ export function SettingsPanel({ isOpen, onClose, initialTab = 'tools' }: Setting
                   type="text"
                   value={rollLabel}
                   onChange={(e) => setRollLabel(e.target.value)}
-                  placeholder="Label (optional)"
+                  aria-label={locale === 'it' ? 'Etichetta lancio (opzionale)' : 'Roll label (optional)'}
+                  placeholder={locale === 'it' ? 'Etichetta (opzionale)' : 'Label (optional)'}
                   className="flex-1 bg-surface-container-high px-3 py-2 font-label text-xs text-on-surface placeholder:text-tertiary/50 rounded-xl border border-white/10 focus:border-primary/50 focus:outline-none transition-colors"
                 />
                 <button
@@ -305,7 +315,7 @@ export function SettingsPanel({ isOpen, onClose, initialTab = 'tools' }: Setting
                   onClick={() => window.open(activeChar.pdfPath, '_blank', 'noopener,noreferrer')}
                   className="flex items-center gap-1.5 font-label text-[10px] uppercase tracking-widest text-tertiary hover:text-primary transition-colors cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-base">picture_as_pdf</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">picture_as_pdf</span>
                   Open PDF
                 </button>
               </div>
@@ -341,7 +351,7 @@ export function SettingsPanel({ isOpen, onClose, initialTab = 'tools' }: Setting
                       </div>
                       <div className="flex items-center gap-2 flex-shrink-0">
                         {roll.isCriticalThreat && (
-                          <span className="font-label text-[9px] uppercase tracking-widest text-secondary border border-secondary/50 bg-secondary/15 px-2 py-0.5 rounded-full font-bold">
+                          <span className="font-label text-[10px] uppercase tracking-widest text-secondary border border-secondary/50 bg-secondary/15 px-2 py-0.5 rounded-full font-bold">
                             CRIT
                           </span>
                         )}

@@ -108,7 +108,7 @@ export function SheetUploadForm({ onSuccess }: SheetUploadFormProps) {
       {/* Success banner */}
       {uploadSuccessMessage && (
         <div className="p-3 rounded-xl bg-primary/10 border border-primary/30 flex items-start gap-2.5">
-          <span className="material-symbols-outlined text-primary text-sm flex-shrink-0 mt-0.5">
+          <span aria-hidden="true" className="material-symbols-outlined text-primary text-sm flex-shrink-0 mt-0.5">
             check_circle
           </span>
           <p className="font-label text-xs text-primary leading-relaxed">{uploadSuccessMessage}</p>
@@ -118,7 +118,7 @@ export function SheetUploadForm({ onSuccess }: SheetUploadFormProps) {
       {/* Error banner */}
       {(error || fileError) && (
         <div className="p-3 rounded-xl bg-error/10 border border-error/30 flex items-start gap-2.5">
-          <span className="material-symbols-outlined text-error text-sm flex-shrink-0 mt-0.5">
+          <span aria-hidden="true" className="material-symbols-outlined text-error text-sm flex-shrink-0 mt-0.5">
             error
           </span>
           <p className="font-label text-xs text-error leading-relaxed">{error || fileError}</p>
@@ -207,7 +207,7 @@ export function SheetUploadForm({ onSuccess }: SheetUploadFormProps) {
               : 'bg-surface-container-high/40 border-white/15 hover:border-primary/40 hover:bg-surface-container-high/70'
           }`}
         >
-          <span
+          <span aria-hidden="true"
             className={`material-symbols-outlined text-2xl mb-1 ${
               selectedFile ? 'text-primary' : 'text-tertiary'
             }`}
@@ -283,7 +283,7 @@ export function SheetUploadForm({ onSuccess }: SheetUploadFormProps) {
           </>
         ) : (
           <>
-            <span className="material-symbols-outlined text-base">send</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-base">send</span>
             <span>{t('sheets.submitBtn')}</span>
           </>
         )}

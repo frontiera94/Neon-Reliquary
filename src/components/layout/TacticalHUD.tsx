@@ -69,7 +69,7 @@ export function TacticalHUD() {
               onClick={() => navigate('/characters')}
               className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 bg-surface-container/90 backdrop-blur-sm border border-white/15 text-white font-label text-xs sm:text-sm rounded-xl hover:border-primary/50 hover:bg-primary/10 hover:text-primary transition-all cursor-pointer"
             >
-              <span className="material-symbols-outlined text-sm text-primary">account_circle</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm text-primary">account_circle</span>
               <span className="hidden sm:inline">{t('hud.characterSwitcher')}</span>
             </button>
             <button
@@ -77,11 +77,11 @@ export function TacticalHUD() {
               aria-label={t('hud.settings')}
               className="p-1.5 text-tertiary hover:text-primary transition-all duration-300 rounded-lg hover:bg-white/5 cursor-pointer relative"
             >
-              <span className="material-symbols-outlined text-base md:text-lg">settings</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base md:text-lg">settings</span>
               {newSheetsCount > 0 && (
                 <span
                   data-testid="sheets-notification-badge"
-                  className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-primary text-black font-label text-[10px] font-black flex items-center justify-center shadow-[0_0_8px_rgba(0,240,255,0.6)] animate-pulse"
+                  className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-primary text-black font-label text-[10px] font-black flex items-center justify-center shadow-[0_0_8px_rgba(0,240,255,0.6)]"
                 >
                   {newSheetsCount}
                 </span>
@@ -135,7 +135,7 @@ export function TacticalHUD() {
               aria-label="Home"
               className="lg:hidden w-7 h-7 rounded-lg bg-primary/10 border border-primary/30 text-primary flex items-center justify-center flex-shrink-0 hover:bg-primary/20 transition-colors cursor-pointer"
             >
-              <span className="material-symbols-outlined text-base">hexagon</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">hexagon</span>
             </button>
             <span
               className="hidden lg:inline text-xl xl:text-2xl font-black tracking-tighter text-primary uppercase font-headline cursor-pointer neon-glow-cyan-soft select-none whitespace-nowrap"
@@ -230,7 +230,7 @@ export function TacticalHUD() {
                       </span>
                     )}
                     {nonlethalDamage > 0 && (
-                      <span className="font-label text-[11px] text-[#ffb4ab] font-semibold bg-[#ffb4ab]/15 border border-[#ffb4ab]/35 px-1.5 rounded tabular-nums">
+                      <span className="font-label text-[11px] text-warning-soft font-semibold bg-warning-soft/15 border border-warning-soft/35 px-1.5 rounded tabular-nums">
                         {nonlethalDamage} NL
                       </span>
                     )}
@@ -253,7 +253,7 @@ export function TacticalHUD() {
                       </span>
                     )}
                     {isUnconscious && (
-                      <span className="font-label text-[11px] font-bold uppercase text-[#ffb4ab] bg-[#ffb4ab]/15 border border-[#ffb4ab]/35 px-1.5 py-0.5 rounded animate-pulse">
+                      <span className="font-label text-[11px] font-bold uppercase text-warning-soft bg-warning-soft/15 border border-warning-soft/35 px-1.5 py-0.5 rounded animate-pulse">
                         {locale === 'it' ? 'PRIVO DI SENSI' : 'UNCONSCIOUS'}
                       </span>
                     )}
@@ -313,14 +313,14 @@ export function TacticalHUD() {
                   aria-label={t('hud.previousCharacter')}
                   className="p-1.5 text-tertiary hover:text-primary transition-all duration-300 rounded-lg hover:bg-white/5 cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-base md:text-lg">chevron_left</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base md:text-lg">chevron_left</span>
                 </button>
                 <button
                   onClick={() => cycleTo(1)}
                   aria-label={t('hud.nextCharacter')}
                   className="p-1.5 text-tertiary hover:text-primary transition-all duration-300 rounded-lg hover:bg-white/5 cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-base md:text-lg">chevron_right</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base md:text-lg">chevron_right</span>
                 </button>
               </div>
             )}
@@ -334,11 +334,11 @@ export function TacticalHUD() {
               aria-label={t('hud.settings')}
               className="p-1.5 text-tertiary hover:text-primary transition-all duration-300 rounded-lg hover:bg-white/5 cursor-pointer relative"
             >
-              <span className="material-symbols-outlined text-base md:text-lg">settings</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base md:text-lg">settings</span>
               {newSheetsCount > 0 && (
                 <span
                   data-testid="sheets-notification-badge"
-                  className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-primary text-black font-label text-[10px] font-black flex items-center justify-center shadow-[0_0_8px_rgba(0,240,255,0.6)] animate-pulse"
+                  className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-primary text-black font-label text-[10px] font-black flex items-center justify-center shadow-[0_0_8px_rgba(0,240,255,0.6)]"
                 >
                   {newSheetsCount}
                 </span>

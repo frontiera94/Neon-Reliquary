@@ -105,7 +105,7 @@ export function LanguageFlagSwitcher({
             }`}
           >
             <Flag className="w-4 h-2.5" />
-            <span className="font-label text-[9px] uppercase tracking-wider hidden sm:inline">
+            <span className="font-label text-[10px] uppercase tracking-wider hidden sm:inline">
               {code}
             </span>
           </button>

@@ -189,7 +189,7 @@ const {
         {/* Quick actions & stats */}
         <div className="flex items-center gap-3">
           <div className="px-3.5 py-2 rounded-xl bg-surface-container border border-white/10 flex items-center gap-2">
-            <span className="material-symbols-outlined text-sm text-primary">fitness_center</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm text-primary">fitness_center</span>
             <span className="font-label text-xs text-tertiary uppercase tracking-wider">{locale === 'it' ? 'Peso:' : 'Weight:'}</span>
             <span className="font-label text-xs font-bold text-white tabular-nums">
               {totalWeight.toFixed(1)} lbs
@@ -201,7 +201,7 @@ const {
             onClick={() => setShowAddModal(true)}
             className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-primary/20 to-secondary/20 hover:from-primary/30 hover:to-secondary/30 border border-primary/40 text-white font-label text-xs font-bold uppercase tracking-wider shadow-[0_0_15px_rgba(0,240,255,0.2)] transition-all active:scale-95 cursor-pointer"
           >
-            <span className="material-symbols-outlined text-sm text-primary">add</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm text-primary">add</span>
             <span>{locale === 'it' ? '+ Aggiungi Loot' : '+ Add Loot'}</span>
           </button>
         </div>
@@ -210,7 +210,7 @@ const {
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 bg-surface-container/60 rounded-2xl border border-white/10">
         <div className="relative flex-1 max-w-md">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-tertiary text-sm">
+          <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-tertiary text-sm">
             search
           </span>
           <input
@@ -377,7 +377,7 @@ const {
                   onClick={() => setShowAddModal(false)}
                   className="p-1 rounded-lg text-tertiary hover:text-white hover:bg-white/10 cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-lg">close</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-lg">close</span>
                 </button>
               </div>
 

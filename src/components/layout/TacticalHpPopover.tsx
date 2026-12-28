@@ -104,7 +104,7 @@ export function TacticalHpPopover({
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-white/10">
         <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-primary text-sm">favorite</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-primary text-sm">favorite</span>
           <h2 className="font-headline text-xs font-bold uppercase tracking-wider text-white">
             {locale === 'it' ? 'Gestione Tattica PF' : 'Tactical HP Adjust'}
           </h2>
@@ -139,8 +139,8 @@ export function TacticalHpPopover({
         )}
         {nonlethalDamage > 0 && (
           <div className="flex flex-col items-center">
-            <span className="font-label text-[10px] text-[#ffb4ab] uppercase tracking-wider">{t('hud.nonlethal')}</span>
-            <span className="font-label text-xs font-bold text-[#ffb4ab]">{nonlethalDamage} NL</span>
+            <span className="font-label text-[10px] text-warning-soft uppercase tracking-wider">{t('hud.nonlethal')}</span>
+            <span className="font-label text-xs font-bold text-warning-soft">{nonlethalDamage} NL</span>
           </div>
         )}
         <div className="flex flex-col items-end">
@@ -168,7 +168,7 @@ export function TacticalHpPopover({
         </div>
       )}
       {isUnconscious && (
-        <div className="mb-3 px-3 py-1.5 rounded-lg bg-[#ffb4ab] text-black font-label text-xs font-bold uppercase tracking-wider text-center animate-pulse">
+        <div className="mb-3 px-3 py-1.5 rounded-lg bg-warning-soft text-black font-label text-xs font-bold uppercase tracking-wider text-center animate-pulse">
           {locale === 'it'
             ? `💤 Privo di Sensi (Danni NL ${nonlethalDamage} > PF Attuali ${currentHp})`
             : `💤 Unconscious (NL Damage ${nonlethalDamage} > Current HP ${currentHp})`}
@@ -280,17 +280,17 @@ export function TacticalHpPopover({
         </div>
 
         <div className="flex items-center justify-between gap-1 text-[11px] font-label">
-          <span className="text-[#ffb4ab] font-semibold w-16">{t('hud.nonlethal')}</span>
+          <span className="text-warning-soft font-semibold w-16">{t('hud.nonlethal')}</span>
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => handleAddNonlethal(5)}
-              className="px-2 py-0.5 rounded-lg bg-surface-container-high border border-white/10 hover:border-[#ffb4ab] text-[#ffb4ab] transition-all cursor-pointer"
+              className="px-2 py-0.5 rounded-lg bg-surface-container-high border border-white/10 hover:border-warning-soft text-warning-soft transition-all cursor-pointer"
             >
               +5 NL
             </button>
             <button
               onClick={() => handleAddNonlethal(10)}
-              className="px-2 py-0.5 rounded-lg bg-surface-container-high border border-white/10 hover:border-[#ffb4ab] text-[#ffb4ab] transition-all cursor-pointer"
+              className="px-2 py-0.5 rounded-lg bg-surface-container-high border border-white/10 hover:border-warning-soft text-warning-soft transition-all cursor-pointer"
             >
               +10 NL
             </button>

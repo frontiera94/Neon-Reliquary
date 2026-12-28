@@ -62,7 +62,7 @@ export function Sidebar({ forceHidden = false }: { forceHidden?: boolean }) {
                       className="absolute inset-0 rounded-xl bg-primary/10 border border-primary/30 pointer-events-none"
                     />
                   )}
-                  <span
+                  <span aria-hidden="true"
                     className="material-symbols-outlined text-lg"
                     style={isActive ? { filter: 'drop-shadow(0 0 6px #00f0ff)' } : undefined}
                   >
@@ -83,7 +83,7 @@ export function Sidebar({ forceHidden = false }: { forceHidden?: boolean }) {
         {char ? (
           <div>
             <span className="text-secondary font-bold">{char.name}</span>
-            <div className="text-[9px] text-tertiary/40">PF1e Companion</div>
+            <div className="text-[10px] text-tertiary/40">PF1e Companion</div>
           </div>
         ) : (
           <span>Neon Reliquary</span>

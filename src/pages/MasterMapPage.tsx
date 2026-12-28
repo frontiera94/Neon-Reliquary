@@ -767,7 +767,7 @@ export function MasterMapPage() {
           className="w-full max-w-sm rounded-2xl bg-surface-container/90 backdrop-blur-xl border border-white/10 p-6 space-y-4 shadow-2xl"
         >
           <div className="flex items-center gap-2 text-secondary">
-            <span className="material-symbols-outlined text-2xl">lock</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-2xl">lock</span>
             <h1 className="font-headline text-base font-bold uppercase tracking-wider">
               {t('battlemap.gmPasscodeTitle')}
             </h1>
@@ -806,7 +806,7 @@ export function MasterMapPage() {
             to="/characters"
             className="px-2.5 py-1 rounded-lg bg-white/[0.05] border border-white/10 hover:border-primary/40 text-tertiary hover:text-primary font-label text-xs uppercase tracking-wider transition-colors flex items-center gap-1"
           >
-            <span className="material-symbols-outlined text-sm">arrow_back</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm">arrow_back</span>
             <span className="hidden sm:inline">{t('nav.status')}</span>
           </Link>
           <span className="px-2.5 py-1 rounded-lg bg-secondary/15 border border-secondary/40 font-mono text-xs text-secondary font-bold uppercase">
@@ -846,7 +846,7 @@ export function MasterMapPage() {
                 className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container-high/60 border border-white/10 hover:border-primary/40 text-xs text-tertiary hover:text-on-surface cursor-pointer"
               >
                 <span className="truncate max-w-[200px]">{masterMap.name}</span>
-                <span className="material-symbols-outlined text-xs">edit</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-xs">edit</span>
               </button>
             ))}
         </div>
@@ -865,7 +865,7 @@ export function MasterMapPage() {
             onClick={() => fileInputRef.current?.click()}
             className="px-3 py-1.5 rounded-xl bg-surface-container-high border border-white/15 hover:border-primary/50 text-xs font-label uppercase tracking-wider text-on-surface flex items-center gap-1.5 cursor-pointer"
           >
-            <span className="material-symbols-outlined text-sm text-primary">upload_file</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm text-primary">upload_file</span>
             <span>
               {masterMap && masterMap.imageHash !== 'blank'
                 ? t('battlemap.replaceImage')
@@ -885,7 +885,7 @@ export function MasterMapPage() {
                   : 'bg-primary/20 text-primary border-primary/50 hover:bg-primary/30 shadow-[0_0_15px_rgba(0,240,255,0.25)]'
               }`}
             >
-              <span className="material-symbols-outlined text-sm">
+              <span aria-hidden="true" className="material-symbols-outlined text-sm">
                 {masterMap.isActive ? 'sensors' : 'cast'}
               </span>
               <span>
@@ -1116,7 +1116,7 @@ export function MasterMapPage() {
                 onClick={() => void handleDeployParty()}
                 className="w-full py-2 px-3 rounded-xl bg-primary/15 border border-primary/40 text-primary font-label text-xs font-bold uppercase tracking-wider hover:bg-primary/25 cursor-pointer flex items-center justify-center gap-1.5"
               >
-                <span className="material-symbols-outlined text-sm">groups</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">groups</span>
                 <span>{t('battlemap.deployParty')}</span>
               </button>
 
@@ -1192,7 +1192,7 @@ export function MasterMapPage() {
                             : 'bg-surface-container-high/50 text-tertiary border-white/10 hover:text-white'
                         }`}
                       >
-                        <span className="material-symbols-outlined text-sm">{btn.icon}</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-sm">{btn.icon}</span>
                         <span>{btn.label}</span>
                       </button>
                     )
@@ -1320,7 +1320,7 @@ export function MasterMapPage() {
                     onClick={() => void undoLastMasterAction()}
                     className="px-2.5 py-1.5 rounded-xl bg-surface-container-high/60 border border-white/10 hover:border-primary/50 text-on-surface font-label text-[10px] uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
                   >
-                    <span className="material-symbols-outlined text-xs">undo</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-xs">undo</span>
                     <span>{t('battlemap.undoAction')}</span>
                   </button>
 
@@ -1386,7 +1386,7 @@ export function MasterMapPage() {
             </>
           ) : (
             <div className="rounded-2xl bg-surface-container/80 border border-white/10 p-12 text-center space-y-3">
-              <span className="material-symbols-outlined text-4xl text-secondary">
+              <span aria-hidden="true" className="material-symbols-outlined text-4xl text-secondary">
                 add_photo_alternate
               </span>
               <p className="text-sm text-tertiary">
@@ -1620,7 +1620,7 @@ export function MasterMapPage() {
                                     setCustomHpInputs((prev) => ({ ...prev, [tok.id]: '' }))
                                   }
                                 }}
-                                className="px-1.5 py-0.5 rounded bg-error/20 border border-error/30 text-error text-[9px] font-bold uppercase cursor-pointer"
+                                className="px-1.5 py-0.5 rounded bg-error/20 border border-error/30 text-error text-[10px] font-bold uppercase cursor-pointer"
                               >
                                 −{t('battlemap.applyDamage')}
                               </button>
@@ -1634,7 +1634,7 @@ export function MasterMapPage() {
                                     setCustomHpInputs((prev) => ({ ...prev, [tok.id]: '' }))
                                   }
                                 }}
-                                className="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[9px] font-bold uppercase cursor-pointer"
+                                className="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold uppercase cursor-pointer"
                               >
                                 +{t('battlemap.applyHeal')}
                               </button>
@@ -1643,7 +1643,7 @@ export function MasterMapPage() {
                                 data-testid={`enemy-defeat-${tok.id}`}
                                 title={t('battlemap.defeatEnemy')}
                                 onClick={() => handleSetEnemyHp(tok.id, 0)}
-                                className="ml-auto px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-tertiary hover:text-error text-[9px] font-bold uppercase cursor-pointer"
+                                className="ml-auto px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-tertiary hover:text-error text-[10px] font-bold uppercase cursor-pointer"
                               >
                                 0 HP
                               </button>
@@ -1673,7 +1673,7 @@ export function MasterMapPage() {
                           activeTurnTokenId: selectedToken.id,
                         })
                       }
-                      className="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[9px] font-bold uppercase cursor-pointer"
+                      className="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[10px] font-bold uppercase cursor-pointer"
                     >
                       ★ {t('battlemap.activeTurnBadge')}
                     </button>

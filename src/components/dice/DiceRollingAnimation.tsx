@@ -45,7 +45,7 @@ export function DiceRollingAnimation({ diceType }: Props) {
           className="relative z-10"
           style={{ filter: 'drop-shadow(0 0 20px rgba(0,240,255,0.85))' }}
         >
-          <span className="material-symbols-outlined text-primary" style={{ fontSize: '5rem' }}>
+          <span aria-hidden="true" className="material-symbols-outlined text-primary" style={{ fontSize: '5rem' }}>
             casino
           </span>
         </motion.div>

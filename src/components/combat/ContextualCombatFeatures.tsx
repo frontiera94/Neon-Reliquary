@@ -208,7 +208,7 @@ export function ContextualCombatFeatures({
         </div>
         <div className="flex flex-shrink-0 items-center gap-2">
           {collapsible && (
-            <span className={`material-symbols-outlined text-tertiary transition-transform ${isCollapsed ? '' : 'rotate-180'}`}>
+            <span aria-hidden="true" className={`material-symbols-outlined text-tertiary transition-transform ${isCollapsed ? '' : 'rotate-180'}`}>
               expand_more
             </span>
           )}
@@ -241,7 +241,7 @@ export function ContextualCombatFeatures({
                     <div
                       key={feature.id}
                       data-testid="combat-feature"
-                      className={`bg-[#181b26] border rounded-xl p-2.5 flex flex-col gap-1.5 ${
+                      className={`bg-surface-card border rounded-xl p-2.5 flex flex-col gap-1.5 ${
                         signature ? 'border-secondary/40' : 'border-white/10'
                       }`}
                     >
@@ -302,7 +302,7 @@ export function ContextualCombatFeatures({
                             {feature.remainingUses}/{feature.maxUses}
                           </button>
                         ) : feature.isDefensive ? (
-                          <span className="font-label text-[10px] text-[#00daf3] uppercase tracking-wider">
+                          <span className="font-label text-[10px] text-primary uppercase tracking-wider">
                             {isIt ? 'Difensiva' : 'Defensive'}
                           </span>
                         ) : null}
@@ -322,7 +322,7 @@ export function ContextualCombatFeatures({
         <div className="space-y-2.5 rounded-xl border border-secondary/30 bg-surface-container-high/60 p-3 mt-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-secondary text-sm">visibility</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-secondary text-sm">visibility</span>
               <span className="font-headline text-xs font-bold text-white uppercase tracking-wider">
                 Unchained Rogue Tactics
               </span>
@@ -349,7 +349,7 @@ export function ContextualCombatFeatures({
                     title="Rimuovi promemoria"
                     className="text-tertiary hover:text-error transition-colors cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-xs">close</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-xs">close</span>
                   </button>
                 </div>
               )}
@@ -419,7 +419,7 @@ export function ContextualCombatFeatures({
                 <button
                   type="button"
                   onClick={() => setUnderhanded(character.id, true)}
-                  className="rounded border border-white/10 bg-surface-container-high px-1.5 py-0.5 font-label text-[9px] text-tertiary hover:text-white cursor-pointer"
+                  className="rounded border border-white/10 bg-surface-container-high px-1.5 py-0.5 font-label text-[10px] text-tertiary hover:text-white cursor-pointer"
                 >
                   Ripristina
                 </button>

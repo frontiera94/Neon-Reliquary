@@ -43,7 +43,7 @@ export function CoinPurseWidget({
                 title={locale === 'it' ? `Riduci ${label} di 1` : `Decrease ${label} by 1`}
                 aria-label={`Decrease ${labelEn} by 1`}
               >
-                <span className="material-symbols-outlined text-sm">remove</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">remove</span>
               </button>
               <button
                 onClick={() => onAdjust(key, 1)}
@@ -51,7 +51,7 @@ export function CoinPurseWidget({
                 title={locale === 'it' ? `Aumenta ${label} di 1` : `Increase ${label} by 1`}
                 aria-label={`Increase ${labelEn} by 1`}
               >
-                <span className="material-symbols-outlined text-sm">add</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">add</span>
               </button>
               <button
                 onClick={() => onAdjust(key, 10)}

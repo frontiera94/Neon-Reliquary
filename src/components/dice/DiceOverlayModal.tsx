@@ -75,7 +75,7 @@ export function DiceOverlayModal() {
               onClick={close}
               aria-label={t('common.close')}
             >
-              <span className="material-symbols-outlined text-3xl">close</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-3xl">close</span>
             </button>
 
             {/* Header */}
@@ -90,7 +90,7 @@ export function DiceOverlayModal() {
             <div className="flex justify-center gap-6 mt-8">
               <div className="flex flex-col items-center">
                 <div className="w-14 h-14 flex items-center justify-center bg-surface-container-high border border-primary/30 text-primary rounded-xl shadow-[0_0_15px_rgba(0,240,255,0.15)]">
-                  <span className="material-symbols-outlined text-4xl">casino</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-4xl">casino</span>
                 </div>
                 <span className="font-label text-[10px] mt-2 text-tertiary uppercase tracking-widest">
                   d{pendingRoll?.diceType ?? lastResult?.diceType}
@@ -236,7 +236,7 @@ export function DiceOverlayModal() {
                     {confirmationResult !== null ? (
                       <div className="flex flex-col gap-2">
                         <div className="flex items-center justify-center gap-2 py-1 px-3 rounded-lg bg-secondary/15 border border-secondary/30 text-secondary font-label text-xs font-bold">
-                          <span className="material-symbols-outlined text-sm">verified</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-sm">verified</span>
                           <span>
                             {locale === 'it'
                               ? `Tiro di Conferma: ${confirmationResult}`
@@ -262,7 +262,7 @@ export function DiceOverlayModal() {
                               openRoll(finalRoll)
                             }}
                           >
-                            <span className="material-symbols-outlined text-base">colorize</span>
+                            <span aria-hidden="true" className="material-symbols-outlined text-base">colorize</span>
                             <span>
                               {locale === 'it'
                                 ? `Tira Danno Crit (x${pendingRoll.critMultiplier ?? 2})`
@@ -286,7 +286,7 @@ export function DiceOverlayModal() {
                               openRoll(finalRoll)
                             }}
                           >
-                            <span className="material-symbols-outlined text-base text-primary">colorize</span>
+                            <span aria-hidden="true" className="material-symbols-outlined text-base text-primary">colorize</span>
                             <span>{locale === 'it' ? 'Tira Danno Normale' : 'Roll Normal Dmg'}</span>
                           </button>
                         </div>
@@ -312,7 +312,7 @@ const bonus = pendingRoll.critConfirmationBonus ?? 0
                             })
                           }}
                         >
-                          <span className="material-symbols-outlined text-base">verified</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-base">verified</span>
                           {t('dice.confirmCrit')}
                         </button>
                         <button
@@ -332,7 +332,7 @@ const bonus = pendingRoll.critConfirmationBonus ?? 0
                             openRoll(finalRoll)
                           }}
                         >
-                          <span className="material-symbols-outlined text-base text-secondary">colorize</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-base text-secondary">colorize</span>
                           {locale === 'it' ? 'Tira Danno' : 'Roll Damage'}
                         </button>
                       </div>
@@ -358,7 +358,7 @@ const bonus = pendingRoll.critConfirmationBonus ?? 0
                           openRoll(finalRoll)
                         }}
                       >
-                        <span className="material-symbols-outlined text-base">colorize</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-base">colorize</span>
                         <span>
                           {critConfirmed === true
                             ? `${locale === 'it' ? 'Tira Danno Critico' : 'Roll Critical Damage'} (${pendingRoll.followUpLabel ? `${pendingRoll.followUpLabel} x${pendingRoll.critMultiplier ?? 2}` : 'Crit'})`
@@ -374,7 +374,7 @@ const bonus = pendingRoll.critConfirmationBonus ?? 0
                         className="flex-1 py-2.5 bg-surface-container-high hover:bg-surface-container-highest border border-white/10 hover:border-primary/40 text-tertiary hover:text-white font-label text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
                         onClick={() => { setCritConfirmed(null); if (pendingRoll) openRoll({ ...pendingRoll }) }}
                       >
-                        <span className="material-symbols-outlined text-sm">refresh</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-sm">refresh</span>
                         {t('dice.rollAgain')}
                       </button>
                       <button
@@ -382,7 +382,7 @@ const bonus = pendingRoll.critConfirmationBonus ?? 0
                         className="flex-1 py-2.5 border border-white/10 text-tertiary font-label text-xs uppercase tracking-wider rounded-xl hover:bg-white/5 hover:text-white transition-all cursor-pointer flex items-center justify-center gap-1.5"
                         onClick={() => { close(); setCritConfirmed(null) }}
                       >
-                        <span className="material-symbols-outlined text-sm">close</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-sm">close</span>
                         {t('dice.dismiss')}
                       </button>
                     </div>

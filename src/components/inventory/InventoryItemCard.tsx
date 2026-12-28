@@ -60,7 +60,7 @@ export function InventoryItemCard({
               className="flex items-center gap-1 px-2.5 py-1 bg-error/15 border border-error/40 hover:bg-error/30 text-white font-label text-xs uppercase tracking-wider font-bold rounded-xl transition-all active:scale-95 cursor-pointer shadow-[0_0_10px_rgba(255,75,96,0.2)]"
               title={`Usa ${item.name}`}
             >
-              <span className="material-symbols-outlined text-xs text-error">science</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-xs text-error">science</span>
               <span>Usa</span>
             </button>
           )}
@@ -72,7 +72,7 @@ export function InventoryItemCard({
               className="w-8 h-8 rounded-xl flex items-center justify-center text-tertiary hover:text-white hover:bg-white/10 active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
               aria-label={`Decrease ${item.name} quantity`}
             >
-              <span className="material-symbols-outlined text-base">remove</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">remove</span>
             </button>
             <span className="font-label text-sm sm:text-base text-white w-8 text-center font-bold">×{qty}</span>
             <button
@@ -80,7 +80,7 @@ export function InventoryItemCard({
               className="w-8 h-8 rounded-xl flex items-center justify-center text-tertiary hover:text-primary hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
               aria-label={`Increase ${item.name} quantity`}
             >
-              <span className="material-symbols-outlined text-base">add</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">add</span>
             </button>
           </div>
         </div>
@@ -129,7 +129,7 @@ export function InventoryItemCard({
                     : 'bg-white/5 text-tertiary border border-white/10 hover:text-white hover:bg-white/10'
                 }`}
               >
-                <span className="material-symbols-outlined text-sm">
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">
                   {isEquipped ? 'check_circle' : 'radio_button_unchecked'}
                 </span>
                 {isEquipped ? t('inventory.equipped') : t('inventory.equip')}
@@ -142,7 +142,7 @@ export function InventoryItemCard({
                 title={`Rimuovi ${item.name}`}
                 aria-label={`Rimuovi ${item.name}`}
               >
-                <span className="material-symbols-outlined text-base">delete</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-base">delete</span>
               </button>
             )}
           </div>

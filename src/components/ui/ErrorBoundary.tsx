@@ -84,7 +84,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               : 'w-full max-w-lg rounded-2xl border border-error/40 bg-surface-container/95 backdrop-blur-md p-8 text-center space-y-5 shadow-2xl'
           }
         >
-          <span className="material-symbols-outlined text-4xl text-error">error</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-4xl text-error">error</span>
           <div className="space-y-1.5">
             <h2 className="font-headline text-xl font-bold uppercase tracking-wider text-white">
               {isIt ? 'Qualcosa è andato storto' : 'Something went wrong'}
